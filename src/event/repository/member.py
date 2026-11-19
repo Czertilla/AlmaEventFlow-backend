@@ -1,4 +1,5 @@
 from collections.abc import Collection, Sequence
+from datetime import datetime
 from typing import Any
 from uuid import UUID
 
@@ -70,6 +71,17 @@ class MemberRepo(
             members = members.where(self.model.person_id.in_(list(candidates)))
             leaders = leaders.where(CollectiveORM.principal_id.in_(list(candidates)))
         return set((await self.execute(members.union(leaders))).scalars().all())
+
+    async def collective_name(self, collective_id: UUID) -> str | None:
+        stmt = select(CollectiveORM.name).where(CollectiveORM.id == collective_id)
+        return (await self.execute(stmt)).scalar_one_or_none()
+
+    async def active_memberships_of(self, collective_id: UUID) -> dict[UUID, datetime]:
+        """The active members and when each membership became active last."""
+        stmt = select(self.model.person_id, self.model.activated_at).where(
+            self.model.collective_id == collective_id, self.model.is_active.is_(True)
+        )
+        return {row[0]: row[1] for row in (await self.execute(stmt)).all()}
 
     async def active_person_ids_of(self, collective_id: UUID) -> set[UUID]:
         stmt = select(self.model.person_id).where(

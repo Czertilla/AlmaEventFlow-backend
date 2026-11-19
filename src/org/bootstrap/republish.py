@@ -2,11 +2,13 @@
 
     python -m org.bootstrap.republish
     python -m org.bootstrap.republish --dry-run
+    python -m org.bootstrap.republish --collectives
 
 The profile service opens the full name of the head of a university or a faculty
 to every user, so it keeps their `principal_id`. A university or a faculty
 announced before profile stored it carries no head there; this announces them
-again.
+again. With `--collectives` the collectives go too, so that `event` learns their
+university (the search of collectives filters by it).
 """
 
 import argparse
@@ -38,15 +40,23 @@ async def announce(
         rows = (
             await session.execute(
                 text(
-                    "SELECT id, name, type, principal_id FROM organization "
-                    "WHERE type = ANY(:types) ORDER BY id"
+                    "SELECT o.id, o.name, o.type, o.principal_id, "
+                    "COALESCE(c.university_id, f.university_id) AS university_id "
+                    "FROM organization o "
+                    "LEFT JOIN collective c ON c.id = o.id "
+                    "LEFT JOIN faculty f ON f.id = o.id "
+                    "WHERE o.type = ANY(:types) ORDER BY o.id"
                 ),
                 {"types": list(types)},
             )
         ).all()
     organizations = [
         OrganizationData(
-            id=row.id, name=row.name, type=row.type, principal_id=row.principal_id
+            id=row.id,
+            name=row.name,
+            type=row.type,
+            principal_id=row.principal_id,
+            university_id=row.university_id,
         )
         for row in rows
     ]
@@ -58,6 +68,9 @@ async def announce(
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dry-run", action="store_true", help="only count")
+    parser.add_argument(
+        "--collectives", action="store_true", help="announce the collectives too"
+    )
     return parser
 
 
@@ -71,8 +84,9 @@ def main() -> None:
 
         await broker.start()
         try:
+            types = (*UNIT_TYPES, "collective") if args.collectives else UNIT_TYPES
             return await announce(
-                new_session, on_organization_updated, dry_run=args.dry_run
+                new_session, on_organization_updated, types, dry_run=args.dry_run
             )
         finally:
             await broker.stop()

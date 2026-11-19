@@ -26,6 +26,37 @@ class MyContactDTO:
 
 
 @dataclass(frozen=True, slots=True)
+class MyNameVariantDTO:
+    surname: str
+    name: str
+    patronymic: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class MyPassportDTO:
+    number: str
+    expire_date: datetime.date
+    is_foreign: bool = False
+    issued_date: datetime.date | None = None
+    issued_authority: str | None = None
+    name_variant: MyNameVariantDTO | None = None
+    id: UUID | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class MyPassportReadDTO:
+    id: UUID
+    number: str
+    expire_date: datetime.date
+    is_foreign: bool
+    issued_date: datetime.date | None
+    issued_authority: str | None
+    name_variant: MyNameVariantDTO | None
+    created_at: datetime.datetime
+    edited_at: datetime.datetime | None
+
+
+@dataclass(frozen=True, slots=True)
 class MyProfileWriteDTO:
     surname: str
     name: str
@@ -35,6 +66,7 @@ class MyProfileWriteDTO:
     diet_id: int | None = None
     student: MyStudentDTO | None = None
     contacts: list[MyContactDTO] = field(default_factory=list)
+    passports: list[MyPassportDTO] | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -62,3 +94,4 @@ class MyProfileDTO:
     contacts: list[ContactDTO]
     created_at: datetime.datetime
     edited_at: datetime.datetime | None
+    passports: list[MyPassportReadDTO] | None = None

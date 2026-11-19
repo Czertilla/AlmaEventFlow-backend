@@ -28,6 +28,7 @@ async def viewer_context(view: ViewRepo, viewer: ProfileViewerDTO) -> ViewerCont
                 member_id=row.member_id,
                 member_is_active=row.member_is_active,
                 roles=roles.get(row.member_id, []),
+                member_activated_at=row.member_activated_at,
             )
             for row in rows
         ],

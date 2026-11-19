@@ -1,6 +1,7 @@
 from .access_log import SensitiveAccessLogORM
 from .access_request import AccessGrantORM, AccessRequestFieldORM, AccessRequestORM
 from .account import PersonAccountHistoryORM, PersonAccountORM
+from .consent import CollectivePolicyFieldORM, CollectivePolicyORM, PolicyConsentORM
 from .contact import ContactORM
 from .diet import DietORM
 from .organization import OrganizationORM
@@ -16,6 +17,8 @@ __all__ = [
     "AccessGrantORM",
     "AccessRequestFieldORM",
     "AccessRequestORM",
+    "CollectivePolicyFieldORM",
+    "CollectivePolicyORM",
     "ContactORM",
     "DietORM",
     "NameVariantORM",
@@ -28,6 +31,7 @@ __all__ = [
     "PersonFieldVisibilityORM",
     "PersonKeyORM",
     "PersonORM",
+    "PolicyConsentORM",
     "ProfileORM",
     "SensitiveAccessLogORM",
     "StudentDegree",

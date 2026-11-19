@@ -1,7 +1,8 @@
+from datetime import datetime
 from typing import TYPE_CHECKING
 from uuid import UUID
 
-from sqlalchemy import ForeignKey, UniqueConstraint
+from sqlalchemy import FetchedValue, ForeignKey, UniqueConstraint, text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from core.database.sqlalchemy.core import Base
@@ -37,6 +38,9 @@ class MemberORM(ModuleBase, Base, UUIDMixin, TimestampMixin):
         ForeignKey("collective.id", ondelete="CASCADE")
     )
     is_active: Mapped[bool] = mapped_column(default=True)
+    activated_at: Mapped[datetime] = mapped_column(
+        server_default=text("clock_timestamp()"), server_onupdate=FetchedValue()
+    )
 
     collective: Mapped["CollectiveORM"] = relationship(back_populates="members")
     person: Mapped["PersonORM"] = relationship(foreign_keys=[person_id])

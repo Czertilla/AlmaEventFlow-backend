@@ -5,6 +5,7 @@ from core.broker.rpc import rpc_respond
 from core.enum.rpc import EventRPC
 from core.schema.message.core import MQResponse
 from core.schema.message.event import (
+    ActiveMemberData,
     CollectiveActiveMembersRequest,
     CollectiveActiveMembersResponse,
     CollectivePrincipalCheckRequest,
@@ -64,6 +65,12 @@ async def on_collective_active_members(
         members = await CollectiveAccessService(uow).active_members(
             request.collective_id
         )
-        return CollectiveActiveMembersResponse(person_ids=sorted(members))
+        return CollectiveActiveMembersResponse(
+            person_ids=sorted(members),
+            members=[
+                ActiveMemberData(person_id=person_id, activated_at=members[person_id])
+                for person_id in sorted(members)
+            ],
+        )
 
     return await rpc_respond(_call())

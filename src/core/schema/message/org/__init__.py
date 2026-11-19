@@ -10,6 +10,8 @@ class OrganizationData(MQRequest):
     name: str = Field(max_length=128)
     type: str = Field(max_length=16)
     principal_id: UUID | None = None
+    university_id: UUID | None = None
+    """The university of a collective or a faculty."""
 
     model_config = ConfigDict(extra="ignore")
 

@@ -17,6 +17,7 @@ class CollectiveORM(Base):
         ForeignKey("organization.id", ondelete="CASCADE"), primary_key=True
     )
     is_verified: Mapped[bool] = mapped_column(default=False)
+    university_id: Mapped[UUID | None] = mapped_column(index=True)
 
     members: Mapped[list["MemberORM"]] = relationship(
         back_populates="collective"

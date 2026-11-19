@@ -234,6 +234,16 @@ sharing one codebase and one dependency-resolution graph:
   `Reference` names the label of an id (`RegistryRowsRepo`, `PersonalDataService._read_fields`), so a new
   grantable field needs a registry entry and a source, nothing in the export. Requests and exports are limited
   per account and hour in the process (`ACCESS_REQUESTS_PER_HOUR`, `ACCESS_EXPORTS_PER_HOUR`).
+- **A collective's standing access is a versioned policy the members agree to** (ADR 0007,
+  `/profile/v3/collectives/{id}/...`, `service/collective_policy.py`, `service/consent_access.py`).
+  `collective_policy`, `collective_policy_field` and `policy_consent` are append-only; a version keeps the
+  text the member agrees to and its SHA-256, the consent keeps that hash and the user agent. Validity is
+  one rule, `consent_rules.standing`: a consent counts when given no earlier than the membership's
+  `activated_at` (from `rpc.event.collective-active-members`) and not followed by a revocation, which
+  closes every version. The leader reads one field at a time (`.../members/{person_id}/data/{key}`) or the
+  whole collective along the latest version (`.../policy-export`), every time re-checked over RPC and
+  journaled with `via=consent` and `policy_id`. The access requests of ADR 0005 stay for one-off needs.
+  Timestamps compared across transactions use `clock_timestamp()`, never `now()`.
 - **Personal data is described once, in the registry, and read through one policy.**
   `profile/registry` lists every personal field the user sees or sets («ФИО», «Телефон», a passport number): a key,
   the columns it covers, and the audience range `audience_default/min/max` (`private` < `context` < `all_users`).
@@ -447,6 +457,13 @@ is generated in its own subprocess with a pinned env, so a local `.env` cannot c
   works it out (no `edited_at` check): "not marked" is exactly `is_attended == null`. A new place is
   declared with `POST /v2/attendances`, whose answer already has that shape; the v1 `me` endpoint
   answers with the stored value.
+- **«Что сделать» is one request**: `GET /event/v3/me/todo` (`service/todo.py`) lists items with a stable
+  `id` and a `kind` (`attendance`, `consent`, `fill_fields`) and one payload per kind; `event` asks
+  `profile` once per call (`rpc.profile.consent-todo`), and a source that does not answer goes to
+  `unavailable` instead of failing the list. A new kind is a `TodoKind` value, its payload, its source
+  in `TodoService` and, in the frontend, an entry of `utils/todoKinds.ts` and a renderer in
+  `components/layout/TodoModal.vue` (`stores/todo.ts` holds the list; `TodoAlert` is the counter).
+  `member.activated_at` moves only when a membership becomes active again (trigger `member_activation`).
 - `GET /v2/me/context` is the whole picture of an account at start: collectives it leads or belongs to,
   with names, `is_verified`, the membership and its roles. The frontend asks once per minute and
   account (`principal.fetchCollectives`, `force` to skip the cache) and never fetches a collective by id
@@ -489,6 +506,33 @@ is generated in its own subprocess with a pinned env, so a local `.env` cannot c
   nobody was declared to does not appear. The member list holds the active members and the former ones
   who have rows in the period. `rate` of the summary and of a member is `attended / past` (unmarked
   count in `past`), while the UI colours a day by `attended / (attended + absent)`.
+
+## Onboarding and live updates (`src/event`, ADR 0008)
+
+- **A person joins a collective by agreement of both sides** (`service/onboarding.py`, `/event/v3/collectives`,
+  `/event/v3/onboardings`): the candidate asks (`POST /collectives/{id}/onboarding`) or the leader of a confirmed
+  collective invites a person with an account (`POST /collectives/{id}/invites`, `rpc.profile.person-accounts`), the
+  other side accepts or declines, the opener may withdraw, both write. `onboarding` is the state (one open per pair,
+  partial unique index), `onboarding_entry` the append-only feed of messages and decisions without foreign keys. The
+  statuses are a closed machine (`enum/onboarding.py`: `requested`, `invited` open; `accepted`, `declined`,
+  `withdrawn`, `expired`, `cancelled` final); expiry is lazy (`OnboardingRepo.expire_due` before every use). The
+  acceptance makes the member with `ON CONFLICT DO NOTHING`, so a repeat makes none. A superuser reads every
+  onboarding and adds members directly; leaders never do (`POST /event/v1/me/collectives/{id}/members` is
+  superuser-only). Leader, member and former member cannot start one; the side that was refused waits
+  `ONBOARDING_COOLDOWN_DAYS`, the other may open again at once. A closed intake, a person who blocks invitations and
+  a person without an account are one `ONBOARDING_UNAVAILABLE`: the reason is never told. Limits are `ONBOARDING_*`
+  settings counted in the database. A new code path that changes an onboarding writes its entry in the same
+  transaction and calls `_Changes` so both sides hear of it.
+- The leader's contacts reach a candidate only through the visibility policy:
+  `GET /profile/v3/persons/{id}/contacts` (the kinds `PersonalDataPolicy` allows the caller).
+- **Live updates are "what changed", never the data** (`core/utils/live.py`, `api/v3/router/stream.py`). A service
+  publishes after its commit with `live.publish(person_ids, LiveEvent(topic, id, deleted))`; topics are `todo` and
+  `onboarding`, a `deleted` event is a tombstone. The stream `GET /event/v3/me/stream?ticket=` is opened with a
+  one-time ticket (`POST /event/v3/me/stream/ticket`), sends a heartbeat and ends after `LIVE_STREAM_MAX_SECONDS`.
+  `LIVE_HUB=memory` is one process (the monolith, one worker); several workers or `profile` reaching the streams of
+  `event` need `LIVE_HUB=redis`. A publish never fails a request. The client (`stores/live.ts`) reconnects with a new
+  ticket and falls back to polling; after any break it reads everything again. Traefik's `readTimeout` on `websecure`
+  must stay above the stream's lifetime and no `buffering`/`compress` middleware may sit on `event` or `aef`.
 
 ## Org (`src/org`)
 
@@ -722,7 +766,9 @@ is a defect, not a style choice.
   `ui-btn` (+ `--primary`, `--ghost`, `--sm`); `ui-card`, `ui-card-head` and `ui-card-title` (a section
   card; `HomePage`'s own `.section-card` is a copy of it, see the debt below), `ui-count` (the number
   badge in a card head) and `ui-banner` (a tinted line with a close button: the day picked on a
-  heatmap); `ui-att--attended|absent`
+  heatmap); `ui-attention` (the yellow pulse of something to fill: a tab, a field, the todo alert;
+  static under `prefers-reduced-motion`) and `ui-todo-alert` (the «Что сделать» counter at the top
+  right); `ui-att--attended|absent`
   (a filled mark), `ui-att--unmarked` (yellow hatching), `ui-att--upcoming` (a hollow one),
   `ui-att-rate` (a cell filled with the `--att-rate` colour set inline), `ui-att-hatch` (the same
   colour as stripes on the grey ground of `ui-att--unmarked`: a day with unmarked events, its marked
@@ -919,6 +965,21 @@ Rules:
   field named after the kind and built for it, `utils/contactTypes`; the first contact of a kind becomes
   the main one, a star in the field tells which is). Passport data is
   not in it. The admin dossier is `profile/PersonFile` (admin only).
+- **Joining a collective** (ADR 0008): «Мои коллективы» on `/profile` (locked without a person) leads to
+  `/collectives` (`views/CollectivesPage.vue`, search, the user's university by default); `/collective/<id>` shows
+  the collective profile to its leader, members and superusers and `collective/CollectiveJoinCard` (leader's name
+  and contacts as far as they opened them, the request) to everyone else. Both sides talk in
+  `collective/OnboardingChat` (also `/onboarding/<id>`); the leader's side is `collective/CollectiveOnboardings` on
+  the members tab (intake switch, open requests, invitations). A page that shows an onboarding reloads on
+  `useLiveStore().versionOf(id)`; a list reloads on `tick` and `versions`.
+- **Quick start by a collective's link** (ADR 0008): the leader shares `/auth/register?collective=<id>` or its QR
+  (`collective/CollectiveJoinLink` on the members tab, `utils/qr.ts` over `qrcode-generator`). `utils/quickStart.ts`
+  keeps the id in localStorage `pendingCollective` for a week, taken from any `?collective=` and from an anonymous
+  `/collective/<id>`; the confirmation letter carries it as well (`POST /user/v3/auth/request-verify-token` with
+  `collective_id`, its page links to `/auth/login?collective=`): only the id, never a token. The router opens
+  `/collective/<id>` once, after sign-in or on a fresh start at `/`, refreshing the token first when the account got
+  its person meanwhile (an invitation); the card sends a user without a person to `/profile/data`, which comes back to
+  it. There is no second onboarding path.
 - **A field of an admin form can depend on the form**: `FormField.visibleWhen(form)` shows and saves it
   only while it holds (the university of a faculty on the organizations page). The student catalog has
   its own admin pages next to «Студенты»: «Группы» (`/admin/student-groups`) and «Степени»

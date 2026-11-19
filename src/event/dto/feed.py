@@ -100,6 +100,7 @@ class ViewerCollectiveDTO:
     member_id: UUID | None
     member_is_active: bool | None
     roles: list[RolePreviewDTO]
+    member_activated_at: datetime.datetime | None = None
 
 
 @dataclass(frozen=True, slots=True)

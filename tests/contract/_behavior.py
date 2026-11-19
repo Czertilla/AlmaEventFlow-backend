@@ -42,7 +42,8 @@ def generate_behavior() -> dict[str, dict[str, Any]]:
     }
     for name, (package, pairs) in RESPONSES.items():
         jobs[("responses", name)] = ["responses", package, json.dumps(pairs)]
-    with ThreadPoolExecutor(max_workers=len(jobs)) as pool:
+    workers = int(os.environ.get("CONTRACT_WORKERS") or len(jobs))
+    with ThreadPoolExecutor(max_workers=workers) as pool:
         results = list(pool.map(_run, jobs.values()))
     grouped: dict[str, dict[str, Any]] = {"characterize": {}, "responses": {}}
     for (kind, name), result in zip(jobs, results, strict=True):

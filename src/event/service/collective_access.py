@@ -1,3 +1,4 @@
+from datetime import datetime
 from uuid import UUID
 
 from core.service.base import BaseService
@@ -22,6 +23,7 @@ class CollectiveAccessService(BaseService[CollectiveAccessUOW]):
                 is_verified=collective.is_verified,
             )
 
-    async def active_members(self, collective_id: UUID) -> set[UUID]:
+    async def active_members(self, collective_id: UUID) -> dict[UUID, datetime]:
+        """The active members and when each membership became active last."""
         async with self.uow:
-            return await self.uow.members.active_person_ids_of(collective_id)
+            return await self.uow.members.active_memberships_of(collective_id)

@@ -64,8 +64,11 @@ def outbox(monkeypatch: pytest.MonkeyPatch) -> Outbox:
 
         return record
 
-    async def verify(email: str, token: str, *_: Any, **__: Any) -> None:
+    async def verify(
+        email: str, token: str, collective_id: UUID | None = None, **_: Any
+    ) -> None:
         box.verify.append((email, token))
+        box.verify_collectives.append(collective_id)
 
     async def reset(email: str, token: str, *_: Any, **__: Any) -> None:
         box.reset.append((email, token))

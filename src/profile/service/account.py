@@ -100,6 +100,11 @@ class PersonAccountService(BaseService[PersonUOW]):
         async with self.uow:
             return await self._person_of(user_id)
 
+    async def linked(self, person_ids: list[UUID]) -> list[UUID]:
+        """Those of the persons that have an account."""
+        async with self.uow:
+            return await self.uow.account_links.linked(person_ids)
+
     async def link(
         self,
         user_id: UUID,

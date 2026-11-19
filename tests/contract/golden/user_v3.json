@@ -1,0 +1,30 @@
+{
+  "verify.VerifyTokenRequestV3": {
+    "full": {
+      "dump": {
+        "collective_id": "a019a418-4e17-5c0b-b8b2-d305d19c83e6",
+        "email": "user@example.com"
+      },
+      "fields_set": [
+        "collective_id",
+        "email"
+      ],
+      "input": {
+        "collective_id": "a019a418-4e17-5c0b-b8b2-d305d19c83e6",
+        "email": "user@example.com"
+      }
+    },
+    "required": {
+      "dump": {
+        "collective_id": null,
+        "email": "user@example.com"
+      },
+      "fields_set": [
+        "email"
+      ],
+      "input": {
+        "email": "user@example.com"
+      }
+    }
+  }
+}

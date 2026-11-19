@@ -1,4 +1,5 @@
 from collections.abc import Collection
+from datetime import datetime
 from logging import getLogger
 from profile.dto.access_request import CollectiveLeadDTO
 from profile.exc.event import EventUnavailableError
@@ -69,6 +70,12 @@ async def collective_principal(
 
 async def collective_active_members(collective_id: UUID) -> set[UUID]:
     """The active members of the collective now; no retry, no cache."""
+    return set(await collective_memberships(collective_id))
+
+
+async def collective_memberships(collective_id: UUID) -> dict[UUID, datetime | None]:
+    """The active members of the collective now and when each membership became
+    active last (none from an event service that does not tell)."""
     try:
         response = await rpc_call(
             EventRPC.COLLECTIVE_ACTIVE_MEMBERS,
@@ -81,4 +88,7 @@ async def collective_active_members(collective_id: UUID) -> set[UUID]:
             "The event service did not answer %s", EventRPC.COLLECTIVE_ACTIVE_MEMBERS
         )
         raise EventUnavailableError() from exc
-    return set(response.person_ids)
+    activated: dict[UUID, datetime | None] = {
+        member.person_id: member.activated_at for member in response.members
+    }
+    return {person_id: activated.get(person_id) for person_id in response.person_ids}

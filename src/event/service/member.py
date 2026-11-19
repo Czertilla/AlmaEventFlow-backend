@@ -6,7 +6,10 @@ from sqlalchemy.orm import selectinload
 
 from core.dto.base import dto_dict
 from core.dto.pagination import PageDTO, PageParamDTO, PaginationDTO
+from core.enum.notify import NotificationCategory
+from core.schema.message.notify import NotificationRequest
 from core.service.base import BaseService, required_transaction
+from core.utils.notify import send_notification
 from event.dto.member import (
     MemberCreateDTO,
     MemberDTO,
@@ -71,6 +74,37 @@ class MemberService(BaseService[MemberUOW]):
         return await self.uow.members.get_by_person_id(person_id)
 
     @required_transaction
+    async def _was_active(self, member_id: UUID) -> bool:
+        member = await self.uow.members.get_by_id(member_id)
+        return member is None or member.is_active
+
+    @required_transaction
+    async def _collective_name(self, collective_id: UUID) -> str:
+        return await self.uow.members.collective_name(collective_id) or ""
+
+    async def _tell_returned(self, member: MemberDTO, collective_name: str) -> None:
+        """A member who comes back agrees to the collective's data policy again; the
+        list of things to do says what is left."""
+        try:
+            await send_notification(
+                NotificationRequest(
+                    person_ids=[member.person_id],
+                    category=NotificationCategory.system,
+                    title="Вы снова в коллективе",
+                    body=f"Вас вернули в коллектив «{collective_name}». Если у "
+                    "коллектива есть политика доступа к данным, подтвердите её "
+                    "заново в списке «Что сделать».",
+                    data={
+                        "kind": "member_returned",
+                        "collective_id": str(member.collective_id),
+                        "member_id": str(member.id),
+                    },
+                )
+            )
+        except Exception:
+            logger.exception("The return of member %s was not announced", member.id)
+
+    @required_transaction
     async def _patch_roles(
         self, member_id: UUID, member_data: dict[str, Any]
     ) -> MemberORM:
@@ -112,29 +146,41 @@ class MemberService(BaseService[MemberUOW]):
 
     async def patch(self, member_patch: MemberPatchDTO) -> MemberDTO:
         async with self.uow as uow:
+            was_active = await self._was_active(member_patch.id)
             member_data = dto_dict(member_patch, only_set=True, exclude={"id"})
             member = await self._patch_roles(member_patch.id, member_data)
             result = self._to_dto(member)
+            name = await self._collective_name(result.collective_id)
             await uow.commit()
+        if not was_active and result.is_active:
+            await self._tell_returned(result, name)
         return result
 
     async def patch_roles(
         self, member_id: UUID, patch_data: MemberPatchRolesDTO
     ) -> MemberDTO:
         async with self.uow as uow:
+            was_active = await self._was_active(member_id)
             member = await self._patch_roles(
                 member_id, dto_dict(patch_data, only_set=True)
             )
             result = self._to_dto(member)
+            name = await self._collective_name(result.collective_id)
             await uow.commit()
+        if not was_active and result.is_active:
+            await self._tell_returned(result, name)
         return result
 
     async def put(self, member_put: MemberPutDTO) -> MemberDTO:
         async with self.uow as uow:
+            was_active = await self._was_active(member_put.id)
             member_data = dto_dict(member_put, exclude={"id"})
             member = await self._patch_roles(member_put.id, member_data)
             result = self._to_dto(member)
+            name = await self._collective_name(result.collective_id)
             await uow.commit()
+        if not was_active and result.is_active:
+            await self._tell_returned(result, name)
         return result
 
     async def delete(self, member_id: UUID) -> None:

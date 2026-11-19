@@ -76,10 +76,11 @@ def access_entry(
     via: Via | None = None,
     request_id: UUID | None = None,
     grant_id: UUID | None = None,
+    policy_id: UUID | None = None,
     notified: bool = False,
 ) -> dict[str, Any]:
     """One row of the journal; `subject` is none only for an operation over a
-    whole access request, `viewer` only for an operator's job."""
+    whole access request or policy, `viewer` only for an operator's job."""
     if via is None:
         via = (
             Via.NONE
@@ -92,6 +93,7 @@ def access_entry(
         "subject_person_id": subject,
         "request_id": request_id,
         "grant_id": grant_id,
+        "policy_id": policy_id,
         "action": action.value,
         "via": via.value,
         "fields": _ordered(keys),

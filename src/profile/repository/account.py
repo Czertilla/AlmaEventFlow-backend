@@ -21,3 +21,9 @@ class PersonAccountRepo(SQLAlchemyRepository[Model]):
         await self.execute(
             delete(self.model).where(self.model.person_id == person_id), flush=True
         )
+
+    async def linked(self, person_ids: list[UUID]) -> list[UUID]:
+        if not person_ids:
+            return []
+        stmt = select(self.model.person_id).where(self.model.person_id.in_(person_ids))
+        return list((await self.execute(stmt)).scalars().all())

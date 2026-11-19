@@ -581,6 +581,8 @@ services:
     - "--providers.docker=true"
     - "--providers.docker.exposedbydefault=false"
     - "--entryPoints.websecure.address=:443"
+    # live updates (SSE) stay open up to LIVE_STREAM_MAX_SECONDS; the v3 default of 60s cut them
+    - "--entryPoints.websecure.transport.respondingTimeouts.readTimeout=900s"
     - "--entryPoints.kafka.address=:${KAFKA_EXTERNAL_PORT:-9093}"
     - "--certificatesresolvers.myresolver.acme.tlschallenge=true"
     - "--certificatesresolvers.myresolver.acme.email=${ACME_EMAIL}"

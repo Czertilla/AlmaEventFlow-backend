@@ -7,7 +7,11 @@ from core.broker.kafka import KafkaRouter
 from core.broker.rpc import rpc_respond
 from core.enum.rpc import ProfileRPC
 from core.schema.message.core import Ack, MQResponse
-from core.schema.message.profile import LinkAccountRequest
+from core.schema.message.profile import (
+    LinkAccountRequest,
+    PersonAccountsRequest,
+    PersonAccountsResponse,
+)
 
 router = KafkaRouter()
 
@@ -29,5 +33,18 @@ async def on_link_account(
             actor_id=request.actor_id,
         )
         return Ack()
+
+    return await rpc_respond(_call())
+
+
+@router.subscriber(ProfileRPC.PERSON_ACCOUNTS)
+async def on_person_accounts(
+    request: PersonAccountsRequest, uow: PersonUOW = PersonUOWDep
+) -> MQResponse[PersonAccountsResponse]:
+    from profile.service.account import PersonAccountService
+
+    async def _call() -> PersonAccountsResponse:
+        linked = await PersonAccountService(uow).linked(request.person_ids)
+        return PersonAccountsResponse(person_ids=linked)
 
     return await rpc_respond(_call())

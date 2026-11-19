@@ -1,0 +1,1432 @@
+{
+  "person.VisibleContactRead": {
+    "full": {
+      "dump": {
+        "is_main": true,
+        "type": "email",
+        "value": "x"
+      },
+      "fields_set": [
+        "is_main",
+        "type",
+        "value"
+      ],
+      "input": {
+        "is_main": true,
+        "type": "email",
+        "value": "x"
+      }
+    },
+    "required": {
+      "dump": {
+        "is_main": true,
+        "type": "email",
+        "value": "x"
+      },
+      "fields_set": [
+        "is_main",
+        "type",
+        "value"
+      ],
+      "input": {
+        "is_main": true,
+        "type": "email",
+        "value": "x"
+      }
+    }
+  },
+  "policy.CollectivePolicyRead": {
+    "full": {
+      "dump": {
+        "collective_id": "7dc05e3f-4fb3-5653-a628-c3825182c883",
+        "collective_name": "x",
+        "comment": "x",
+        "created_at": "2026-01-01T10:00:00Z",
+        "fields": [
+          {
+            "key": "x",
+            "label": "x"
+          }
+        ],
+        "id": "39ca2904-827c-512d-9513-04e0bc07a17e",
+        "purpose": "x",
+        "text": "x",
+        "text_hash": "x",
+        "version": 1
+      },
+      "fields_set": [
+        "collective_id",
+        "collective_name",
+        "comment",
+        "created_at",
+        "fields",
+        "id",
+        "purpose",
+        "text",
+        "text_hash",
+        "version"
+      ],
+      "input": {
+        "collective_id": "7dc05e3f-4fb3-5653-a628-c3825182c883",
+        "collective_name": "x",
+        "comment": "x",
+        "created_at": "2026-01-01T10:00:00Z",
+        "fields": [
+          {
+            "key": "x",
+            "label": "x"
+          }
+        ],
+        "id": "39ca2904-827c-512d-9513-04e0bc07a17e",
+        "purpose": "x",
+        "text": "x",
+        "text_hash": "x",
+        "version": 1
+      }
+    },
+    "required": {
+      "dump": {
+        "collective_id": "7dc05e3f-4fb3-5653-a628-c3825182c883",
+        "collective_name": "x",
+        "comment": "x",
+        "created_at": "2026-01-01T10:00:00Z",
+        "fields": [
+          {
+            "key": "x",
+            "label": "x"
+          }
+        ],
+        "id": "39ca2904-827c-512d-9513-04e0bc07a17e",
+        "purpose": "x",
+        "text": "x",
+        "text_hash": "x",
+        "version": 1
+      },
+      "fields_set": [
+        "collective_id",
+        "collective_name",
+        "comment",
+        "created_at",
+        "fields",
+        "id",
+        "purpose",
+        "text",
+        "text_hash",
+        "version"
+      ],
+      "input": {
+        "collective_id": "7dc05e3f-4fb3-5653-a628-c3825182c883",
+        "collective_name": "x",
+        "comment": "x",
+        "created_at": "2026-01-01T10:00:00Z",
+        "fields": [
+          {
+            "key": "x",
+            "label": "x"
+          }
+        ],
+        "id": "39ca2904-827c-512d-9513-04e0bc07a17e",
+        "purpose": "x",
+        "text": "x",
+        "text_hash": "x",
+        "version": 1
+      }
+    }
+  },
+  "policy.ConsentCreate": {
+    "full": {
+      "dto": {
+        "dropped": [],
+        "mapped": {
+          "policy_id": "10c57191-8547-5d60-82b0-9a7d298e00d5",
+          "text_hash": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      },
+      "dump": {
+        "policy_id": "10c57191-8547-5d60-82b0-9a7d298e00d5",
+        "text_hash": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      },
+      "fields_set": [
+        "policy_id",
+        "text_hash"
+      ],
+      "input": {
+        "policy_id": "10c57191-8547-5d60-82b0-9a7d298e00d5",
+        "text_hash": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      }
+    },
+    "required": {
+      "dto": {
+        "dropped": [],
+        "mapped": {
+          "policy_id": "10c57191-8547-5d60-82b0-9a7d298e00d5",
+          "text_hash": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      },
+      "dump": {
+        "policy_id": "10c57191-8547-5d60-82b0-9a7d298e00d5",
+        "text_hash": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      },
+      "fields_set": [
+        "policy_id",
+        "text_hash"
+      ],
+      "input": {
+        "policy_id": "10c57191-8547-5d60-82b0-9a7d298e00d5",
+        "text_hash": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      }
+    }
+  },
+  "policy.ConsentStateRead": {
+    "full": {
+      "dump": {
+        "collective_id": "eb7392c4-c954-54ee-9610-a44e5dd6f64f",
+        "consented_versions": [
+          1
+        ],
+        "empty_fields": [
+          {
+            "key": "x",
+            "label": "x"
+          }
+        ],
+        "given_at": "2026-01-01T10:00:00Z",
+        "policy": {
+          "collective_id": "d60ac026-019e-5521-acca-e26e05bb2cc4",
+          "collective_name": "x",
+          "comment": "x",
+          "created_at": "2026-01-01T10:00:00Z",
+          "fields": [
+            {
+              "key": "x",
+              "label": "x"
+            }
+          ],
+          "id": "f9da7d8e-65c1-50c3-b594-976d61b88631",
+          "purpose": "x",
+          "text": "x",
+          "text_hash": "x",
+          "version": 1
+        },
+        "state": "current"
+      },
+      "fields_set": [
+        "collective_id",
+        "consented_versions",
+        "empty_fields",
+        "given_at",
+        "policy",
+        "state"
+      ],
+      "input": {
+        "collective_id": "eb7392c4-c954-54ee-9610-a44e5dd6f64f",
+        "consented_versions": [
+          1
+        ],
+        "empty_fields": [
+          {
+            "key": "x",
+            "label": "x"
+          }
+        ],
+        "given_at": "2026-01-01T10:00:00Z",
+        "policy": {
+          "collective_id": "d60ac026-019e-5521-acca-e26e05bb2cc4",
+          "collective_name": "x",
+          "comment": "x",
+          "created_at": "2026-01-01T10:00:00Z",
+          "fields": [
+            {
+              "key": "x",
+              "label": "x"
+            }
+          ],
+          "id": "f9da7d8e-65c1-50c3-b594-976d61b88631",
+          "purpose": "x",
+          "text": "x",
+          "text_hash": "x",
+          "version": 1
+        },
+        "state": "current"
+      }
+    },
+    "required": {
+      "dump": {
+        "collective_id": "eb7392c4-c954-54ee-9610-a44e5dd6f64f",
+        "consented_versions": [
+          1
+        ],
+        "empty_fields": [
+          {
+            "key": "x",
+            "label": "x"
+          }
+        ],
+        "given_at": "2026-01-01T10:00:00Z",
+        "policy": {
+          "collective_id": "d60ac026-019e-5521-acca-e26e05bb2cc4",
+          "collective_name": "x",
+          "comment": "x",
+          "created_at": "2026-01-01T10:00:00Z",
+          "fields": [
+            {
+              "key": "x",
+              "label": "x"
+            }
+          ],
+          "id": "f9da7d8e-65c1-50c3-b594-976d61b88631",
+          "purpose": "x",
+          "text": "x",
+          "text_hash": "x",
+          "version": 1
+        },
+        "state": "current"
+      },
+      "fields_set": [
+        "collective_id",
+        "consented_versions",
+        "empty_fields",
+        "given_at",
+        "policy",
+        "state"
+      ],
+      "input": {
+        "collective_id": "eb7392c4-c954-54ee-9610-a44e5dd6f64f",
+        "consented_versions": [
+          1
+        ],
+        "empty_fields": [
+          {
+            "key": "x",
+            "label": "x"
+          }
+        ],
+        "given_at": "2026-01-01T10:00:00Z",
+        "policy": {
+          "collective_id": "d60ac026-019e-5521-acca-e26e05bb2cc4",
+          "collective_name": "x",
+          "comment": "x",
+          "created_at": "2026-01-01T10:00:00Z",
+          "fields": [
+            {
+              "key": "x",
+              "label": "x"
+            }
+          ],
+          "id": "f9da7d8e-65c1-50c3-b594-976d61b88631",
+          "purpose": "x",
+          "text": "x",
+          "text_hash": "x",
+          "version": 1
+        },
+        "state": "current"
+      }
+    }
+  },
+  "policy.ConsentSubjectRead": {
+    "full": {
+      "dump": {
+        "missing_fields": [
+          "x"
+        ],
+        "person_id": "48ccb229-1c24-50b7-b03c-0bcca7d930b0",
+        "reason": "current",
+        "records": [
+          {}
+        ]
+      },
+      "fields_set": [
+        "missing_fields",
+        "person_id",
+        "reason",
+        "records"
+      ],
+      "input": {
+        "missing_fields": [
+          "x"
+        ],
+        "person_id": "48ccb229-1c24-50b7-b03c-0bcca7d930b0",
+        "reason": "current",
+        "records": [
+          {}
+        ]
+      }
+    },
+    "required": {
+      "dump": {
+        "missing_fields": [
+          "x"
+        ],
+        "person_id": "48ccb229-1c24-50b7-b03c-0bcca7d930b0",
+        "reason": "current",
+        "records": [
+          {}
+        ]
+      },
+      "fields_set": [
+        "missing_fields",
+        "person_id",
+        "reason",
+        "records"
+      ],
+      "input": {
+        "missing_fields": [
+          "x"
+        ],
+        "person_id": "48ccb229-1c24-50b7-b03c-0bcca7d930b0",
+        "reason": "current",
+        "records": [
+          {}
+        ]
+      }
+    }
+  },
+  "policy.MemberDataRead": {
+    "full": {
+      "dump": {
+        "collective_id": "a852476c-a7bb-5585-bd91-f763f6bfe0f8",
+        "consented_versions": [
+          1
+        ],
+        "fields": [
+          {
+            "available": true,
+            "key": "x",
+            "label": "x"
+          }
+        ],
+        "person_id": "34d26ea5-f8c7-5dac-819a-c3ee6572760f",
+        "state": "current"
+      },
+      "fields_set": [
+        "collective_id",
+        "consented_versions",
+        "fields",
+        "person_id",
+        "state"
+      ],
+      "input": {
+        "collective_id": "a852476c-a7bb-5585-bd91-f763f6bfe0f8",
+        "consented_versions": [
+          1
+        ],
+        "fields": [
+          {
+            "available": true,
+            "key": "x",
+            "label": "x"
+          }
+        ],
+        "person_id": "34d26ea5-f8c7-5dac-819a-c3ee6572760f",
+        "state": "current"
+      }
+    },
+    "required": {
+      "dump": {
+        "collective_id": "a852476c-a7bb-5585-bd91-f763f6bfe0f8",
+        "consented_versions": [
+          1
+        ],
+        "fields": [
+          {
+            "available": true,
+            "key": "x",
+            "label": "x"
+          }
+        ],
+        "person_id": "34d26ea5-f8c7-5dac-819a-c3ee6572760f",
+        "state": "current"
+      },
+      "fields_set": [
+        "collective_id",
+        "consented_versions",
+        "fields",
+        "person_id",
+        "state"
+      ],
+      "input": {
+        "collective_id": "a852476c-a7bb-5585-bd91-f763f6bfe0f8",
+        "consented_versions": [
+          1
+        ],
+        "fields": [
+          {
+            "available": true,
+            "key": "x",
+            "label": "x"
+          }
+        ],
+        "person_id": "34d26ea5-f8c7-5dac-819a-c3ee6572760f",
+        "state": "current"
+      }
+    }
+  },
+  "policy.MemberFieldRead": {
+    "full": {
+      "dump": {
+        "available": true,
+        "key": "x",
+        "label": "x"
+      },
+      "fields_set": [
+        "available",
+        "key",
+        "label"
+      ],
+      "input": {
+        "available": true,
+        "key": "x",
+        "label": "x"
+      }
+    },
+    "required": {
+      "dump": {
+        "available": true,
+        "key": "x",
+        "label": "x"
+      },
+      "fields_set": [
+        "available",
+        "key",
+        "label"
+      ],
+      "input": {
+        "available": true,
+        "key": "x",
+        "label": "x"
+      }
+    }
+  },
+  "policy.MyConsentRead": {
+    "full": {
+      "dump": {
+        "collective_id": "079784e8-4636-56aa-b5c1-8f6a71900f44",
+        "collective_name": "x",
+        "given_at": "2026-01-01T10:00:00Z",
+        "is_revoked": true,
+        "revoked_at": "2026-01-01T10:00:00Z",
+        "version": 1
+      },
+      "fields_set": [
+        "collective_id",
+        "collective_name",
+        "given_at",
+        "is_revoked",
+        "revoked_at",
+        "version"
+      ],
+      "input": {
+        "collective_id": "079784e8-4636-56aa-b5c1-8f6a71900f44",
+        "collective_name": "x",
+        "given_at": "2026-01-01T10:00:00Z",
+        "is_revoked": true,
+        "revoked_at": "2026-01-01T10:00:00Z",
+        "version": 1
+      }
+    },
+    "required": {
+      "dump": {
+        "collective_id": "079784e8-4636-56aa-b5c1-8f6a71900f44",
+        "collective_name": "x",
+        "given_at": "2026-01-01T10:00:00Z",
+        "is_revoked": true,
+        "revoked_at": "2026-01-01T10:00:00Z",
+        "version": 1
+      },
+      "fields_set": [
+        "collective_id",
+        "collective_name",
+        "given_at",
+        "is_revoked",
+        "revoked_at",
+        "version"
+      ],
+      "input": {
+        "collective_id": "079784e8-4636-56aa-b5c1-8f6a71900f44",
+        "collective_name": "x",
+        "given_at": "2026-01-01T10:00:00Z",
+        "is_revoked": true,
+        "revoked_at": "2026-01-01T10:00:00Z",
+        "version": 1
+      }
+    }
+  },
+  "policy.PolicyCreate": {
+    "full": {
+      "dto": {
+        "dropped": [],
+        "mapped": {
+          "comment": "x",
+          "fields": [
+            "x"
+          ],
+          "purpose": "x"
+        }
+      },
+      "dump": {
+        "comment": "x",
+        "fields": [
+          "x"
+        ],
+        "purpose": "x"
+      },
+      "fields_set": [
+        "comment",
+        "fields",
+        "purpose"
+      ],
+      "input": {
+        "comment": "x",
+        "fields": [
+          "x"
+        ],
+        "purpose": "x"
+      }
+    },
+    "required": {
+      "dto": {
+        "dropped": [],
+        "mapped": {
+          "comment": null,
+          "fields": [
+            "x"
+          ],
+          "purpose": "x"
+        }
+      },
+      "dump": {
+        "comment": null,
+        "fields": [
+          "x"
+        ],
+        "purpose": "x"
+      },
+      "fields_set": [
+        "fields",
+        "purpose"
+      ],
+      "input": {
+        "fields": [
+          "x"
+        ],
+        "purpose": "x"
+      }
+    }
+  },
+  "policy.PolicyExportRead": {
+    "full": {
+      "dump": {
+        "exported_at": "2026-01-01T10:00:00Z",
+        "fields": [
+          {
+            "key": "x",
+            "label": "x"
+          }
+        ],
+        "policy_id": "7408c770-4300-5a19-a26d-1ddb69a79aa5",
+        "subjects": [
+          {
+            "missing_fields": [
+              "x"
+            ],
+            "person_id": "2701b46d-f00a-54e5-8cda-acd8ab37d0dc",
+            "reason": "current",
+            "records": [
+              {}
+            ]
+          }
+        ],
+        "version": 1
+      },
+      "fields_set": [
+        "exported_at",
+        "fields",
+        "policy_id",
+        "subjects",
+        "version"
+      ],
+      "input": {
+        "exported_at": "2026-01-01T10:00:00Z",
+        "fields": [
+          {
+            "key": "x",
+            "label": "x"
+          }
+        ],
+        "policy_id": "7408c770-4300-5a19-a26d-1ddb69a79aa5",
+        "subjects": [
+          {
+            "missing_fields": [
+              "x"
+            ],
+            "person_id": "2701b46d-f00a-54e5-8cda-acd8ab37d0dc",
+            "reason": "current",
+            "records": [
+              {}
+            ]
+          }
+        ],
+        "version": 1
+      }
+    },
+    "required": {
+      "dump": {
+        "exported_at": "2026-01-01T10:00:00Z",
+        "fields": [
+          {
+            "key": "x",
+            "label": "x"
+          }
+        ],
+        "policy_id": "7408c770-4300-5a19-a26d-1ddb69a79aa5",
+        "subjects": [
+          {
+            "missing_fields": [
+              "x"
+            ],
+            "person_id": "2701b46d-f00a-54e5-8cda-acd8ab37d0dc",
+            "reason": "current",
+            "records": [
+              {}
+            ]
+          }
+        ],
+        "version": 1
+      },
+      "fields_set": [
+        "exported_at",
+        "fields",
+        "policy_id",
+        "subjects",
+        "version"
+      ],
+      "input": {
+        "exported_at": "2026-01-01T10:00:00Z",
+        "fields": [
+          {
+            "key": "x",
+            "label": "x"
+          }
+        ],
+        "policy_id": "7408c770-4300-5a19-a26d-1ddb69a79aa5",
+        "subjects": [
+          {
+            "missing_fields": [
+              "x"
+            ],
+            "person_id": "2701b46d-f00a-54e5-8cda-acd8ab37d0dc",
+            "reason": "current",
+            "records": [
+              {}
+            ]
+          }
+        ],
+        "version": 1
+      }
+    }
+  },
+  "policy.RevealedFieldRead": {
+    "full": {
+      "dump": {
+        "key": "x",
+        "label": "x",
+        "policy_version": 1,
+        "values": [
+          null
+        ]
+      },
+      "fields_set": [
+        "key",
+        "label",
+        "policy_version",
+        "values"
+      ],
+      "input": {
+        "key": "x",
+        "label": "x",
+        "policy_version": 1,
+        "values": [
+          null
+        ]
+      }
+    },
+    "required": {
+      "dump": {
+        "key": "x",
+        "label": "x",
+        "policy_version": 1,
+        "values": [
+          null
+        ]
+      },
+      "fields_set": [
+        "key",
+        "label",
+        "policy_version",
+        "values"
+      ],
+      "input": {
+        "key": "x",
+        "label": "x",
+        "policy_version": 1,
+        "values": [
+          null
+        ]
+      }
+    }
+  },
+  "profile.MyNameVariantData": {
+    "full": {
+      "dto": {
+        "dropped": [],
+        "mapped": {
+          "name": "x",
+          "patronymic": "x",
+          "surname": "x"
+        }
+      },
+      "dump": {
+        "name": "x",
+        "patronymic": "x",
+        "surname": "x"
+      },
+      "fields_set": [
+        "name",
+        "patronymic",
+        "surname"
+      ],
+      "input": {
+        "name": "x",
+        "patronymic": "x",
+        "surname": "x"
+      }
+    },
+    "required": {
+      "dto": {
+        "dropped": [],
+        "mapped": {
+          "name": "x",
+          "patronymic": null,
+          "surname": "x"
+        }
+      },
+      "dump": {
+        "name": "x",
+        "patronymic": null,
+        "surname": "x"
+      },
+      "fields_set": [
+        "name",
+        "surname"
+      ],
+      "input": {
+        "name": "x",
+        "surname": "x"
+      }
+    }
+  },
+  "profile.MyNameVariantRead": {
+    "full": {
+      "dump": {
+        "name": "x",
+        "patronymic": "x",
+        "surname": "x"
+      },
+      "fields_set": [
+        "name",
+        "patronymic",
+        "surname"
+      ],
+      "input": {
+        "name": "x",
+        "patronymic": "x",
+        "surname": "x"
+      }
+    },
+    "required": {
+      "dump": {
+        "name": "x",
+        "patronymic": "x",
+        "surname": "x"
+      },
+      "fields_set": [
+        "name",
+        "patronymic",
+        "surname"
+      ],
+      "input": {
+        "name": "x",
+        "patronymic": "x",
+        "surname": "x"
+      }
+    }
+  },
+  "profile.MyPassportData": {
+    "full": {
+      "dto": {
+        "dropped": [],
+        "mapped": {
+          "expire_date": "2026-01-01",
+          "id": "f6de6c25-c0f0-5044-809f-2a1ba88b6a11",
+          "is_foreign": true,
+          "issued_authority": "x",
+          "issued_date": "2026-01-01",
+          "name_variant": {
+            "name": "x",
+            "patronymic": "x",
+            "surname": "x"
+          },
+          "number": "x"
+        }
+      },
+      "dump": {
+        "expire_date": "2026-01-01",
+        "id": "f6de6c25-c0f0-5044-809f-2a1ba88b6a11",
+        "is_foreign": true,
+        "issued_authority": "x",
+        "issued_date": "2026-01-01",
+        "name_variant": {
+          "name": "x",
+          "patronymic": "x",
+          "surname": "x"
+        },
+        "number": "x"
+      },
+      "fields_set": [
+        "expire_date",
+        "id",
+        "is_foreign",
+        "issued_authority",
+        "issued_date",
+        "name_variant",
+        "number"
+      ],
+      "input": {
+        "expire_date": "2026-01-01",
+        "id": "f6de6c25-c0f0-5044-809f-2a1ba88b6a11",
+        "is_foreign": true,
+        "issued_authority": "x",
+        "issued_date": "2026-01-01",
+        "name_variant": {
+          "name": "x",
+          "patronymic": "x",
+          "surname": "x"
+        },
+        "number": "x"
+      }
+    },
+    "required": {
+      "dto": {
+        "dropped": [],
+        "mapped": {
+          "expire_date": "2026-01-01",
+          "id": null,
+          "is_foreign": false,
+          "issued_authority": null,
+          "issued_date": null,
+          "name_variant": null,
+          "number": "x"
+        }
+      },
+      "dump": {
+        "expire_date": "2026-01-01",
+        "id": null,
+        "is_foreign": false,
+        "issued_authority": null,
+        "issued_date": null,
+        "name_variant": null,
+        "number": "x"
+      },
+      "fields_set": [
+        "expire_date",
+        "number"
+      ],
+      "input": {
+        "expire_date": "2026-01-01",
+        "number": "x"
+      }
+    }
+  },
+  "profile.MyPassportRead": {
+    "full": {
+      "dump": {
+        "created_at": "2026-01-01T10:00:00Z",
+        "edited_at": "2026-01-01T10:00:00Z",
+        "expire_date": "2026-01-01",
+        "id": "11496981-0859-55d1-8c3b-aed56dc4dac1",
+        "is_foreign": true,
+        "issued_authority": "x",
+        "issued_date": "2026-01-01",
+        "name_variant": {
+          "name": "x",
+          "patronymic": "x",
+          "surname": "x"
+        },
+        "number": "x"
+      },
+      "fields_set": [
+        "created_at",
+        "edited_at",
+        "expire_date",
+        "id",
+        "is_foreign",
+        "issued_authority",
+        "issued_date",
+        "name_variant",
+        "number"
+      ],
+      "input": {
+        "created_at": "2026-01-01T10:00:00Z",
+        "edited_at": "2026-01-01T10:00:00Z",
+        "expire_date": "2026-01-01",
+        "id": "11496981-0859-55d1-8c3b-aed56dc4dac1",
+        "is_foreign": true,
+        "issued_authority": "x",
+        "issued_date": "2026-01-01",
+        "name_variant": {
+          "name": "x",
+          "patronymic": "x",
+          "surname": "x"
+        },
+        "number": "x"
+      }
+    },
+    "required": {
+      "dump": {
+        "created_at": "2026-01-01T10:00:00Z",
+        "edited_at": "2026-01-01T10:00:00Z",
+        "expire_date": "2026-01-01",
+        "id": "11496981-0859-55d1-8c3b-aed56dc4dac1",
+        "is_foreign": true,
+        "issued_authority": "x",
+        "issued_date": "2026-01-01",
+        "name_variant": {
+          "name": "x",
+          "patronymic": "x",
+          "surname": "x"
+        },
+        "number": "x"
+      },
+      "fields_set": [
+        "created_at",
+        "edited_at",
+        "expire_date",
+        "id",
+        "is_foreign",
+        "issued_authority",
+        "issued_date",
+        "name_variant",
+        "number"
+      ],
+      "input": {
+        "created_at": "2026-01-01T10:00:00Z",
+        "edited_at": "2026-01-01T10:00:00Z",
+        "expire_date": "2026-01-01",
+        "id": "11496981-0859-55d1-8c3b-aed56dc4dac1",
+        "is_foreign": true,
+        "issued_authority": "x",
+        "issued_date": "2026-01-01",
+        "name_variant": {
+          "name": "x",
+          "patronymic": "x",
+          "surname": "x"
+        },
+        "number": "x"
+      }
+    }
+  },
+  "profile.MyProfileReadV3": {
+    "full": {
+      "dump": {
+        "birthdate": "2026-01-01",
+        "contacts": [
+          {
+            "id": "57eaeb83-40d0-5aa1-8775-597c78fd4043",
+            "is_main": true,
+            "type": "email",
+            "value": "x"
+          }
+        ],
+        "created_at": "2026-01-01T10:00:00Z",
+        "diet": {
+          "description": "x",
+          "id": 1,
+          "name": "x"
+        },
+        "diet_id": 1,
+        "edited_at": "2026-01-01T10:00:00Z",
+        "id": "c3245a14-da9f-508c-9b4e-bad6f17cbc31",
+        "name": "x",
+        "passports": [
+          {
+            "created_at": "2026-01-01T10:00:00Z",
+            "edited_at": "2026-01-01T10:00:00Z",
+            "expire_date": "2026-01-01",
+            "id": "b0d96c81-39a5-5324-8d29-577c9e6e5de7",
+            "is_foreign": true,
+            "issued_authority": "x",
+            "issued_date": "2026-01-01",
+            "name_variant": {
+              "name": "x",
+              "patronymic": "x",
+              "surname": "x"
+            },
+            "number": "x"
+          }
+        ],
+        "patronymic": "x",
+        "student": {
+          "faculty_id": "4b66284a-fe6a-5a2f-b1b3-e40880765a57",
+          "group": {
+            "degree_id": 1,
+            "faculty_id": "47895967-e378-5d8b-9ddf-33c7c2f3036e",
+            "grade": 1,
+            "id": 1,
+            "name": "x"
+          },
+          "group_id": 1,
+          "is_active": true,
+          "is_budget": true,
+          "is_full": true,
+          "student_id": "x"
+        },
+        "surname": "x",
+        "workplace_id": "a4044a2c-577c-5c88-8d9b-d6c88ef77c96"
+      },
+      "fields_set": [
+        "birthdate",
+        "contacts",
+        "created_at",
+        "diet",
+        "diet_id",
+        "edited_at",
+        "id",
+        "name",
+        "passports",
+        "patronymic",
+        "student",
+        "surname",
+        "workplace_id"
+      ],
+      "input": {
+        "birthdate": "2026-01-01",
+        "contacts": [
+          {
+            "id": "57eaeb83-40d0-5aa1-8775-597c78fd4043",
+            "is_main": true,
+            "type": "email",
+            "value": "x"
+          }
+        ],
+        "created_at": "2026-01-01T10:00:00Z",
+        "diet": {
+          "description": "x",
+          "id": 1,
+          "name": "x"
+        },
+        "diet_id": 1,
+        "edited_at": "2026-01-01T10:00:00Z",
+        "id": "c3245a14-da9f-508c-9b4e-bad6f17cbc31",
+        "name": "x",
+        "passports": [
+          {
+            "created_at": "2026-01-01T10:00:00Z",
+            "edited_at": "2026-01-01T10:00:00Z",
+            "expire_date": "2026-01-01",
+            "id": "b0d96c81-39a5-5324-8d29-577c9e6e5de7",
+            "is_foreign": true,
+            "issued_authority": "x",
+            "issued_date": "2026-01-01",
+            "name_variant": {
+              "name": "x",
+              "patronymic": "x",
+              "surname": "x"
+            },
+            "number": "x"
+          }
+        ],
+        "patronymic": "x",
+        "student": {
+          "faculty_id": "4b66284a-fe6a-5a2f-b1b3-e40880765a57",
+          "group": {
+            "degree_id": 1,
+            "faculty_id": "47895967-e378-5d8b-9ddf-33c7c2f3036e",
+            "grade": 1,
+            "id": 1,
+            "name": "x"
+          },
+          "group_id": 1,
+          "is_active": true,
+          "is_budget": true,
+          "is_full": true,
+          "student_id": "x"
+        },
+        "surname": "x",
+        "workplace_id": "a4044a2c-577c-5c88-8d9b-d6c88ef77c96"
+      }
+    },
+    "required": {
+      "dump": {
+        "birthdate": "2026-01-01",
+        "contacts": [
+          {
+            "id": "57eaeb83-40d0-5aa1-8775-597c78fd4043",
+            "is_main": false,
+            "type": "email",
+            "value": "x"
+          }
+        ],
+        "created_at": "2026-01-01T10:00:00Z",
+        "diet": {
+          "description": null,
+          "id": 1,
+          "name": "x"
+        },
+        "diet_id": 1,
+        "edited_at": "2026-01-01T10:00:00Z",
+        "id": "c3245a14-da9f-508c-9b4e-bad6f17cbc31",
+        "name": "x",
+        "passports": "<generated>",
+        "patronymic": "x",
+        "student": {
+          "faculty_id": "4b66284a-fe6a-5a2f-b1b3-e40880765a57",
+          "group": {
+            "degree_id": 1,
+            "faculty_id": "47895967-e378-5d8b-9ddf-33c7c2f3036e",
+            "grade": 1,
+            "id": 1,
+            "name": "x"
+          },
+          "group_id": 1,
+          "is_active": true,
+          "is_budget": true,
+          "is_full": true,
+          "student_id": "x"
+        },
+        "surname": "x",
+        "workplace_id": "a4044a2c-577c-5c88-8d9b-d6c88ef77c96"
+      },
+      "fields_set": [
+        "birthdate",
+        "contacts",
+        "created_at",
+        "diet",
+        "diet_id",
+        "edited_at",
+        "id",
+        "name",
+        "patronymic",
+        "student",
+        "surname",
+        "workplace_id"
+      ],
+      "input": {
+        "birthdate": "2026-01-01",
+        "contacts": [
+          {
+            "id": "57eaeb83-40d0-5aa1-8775-597c78fd4043",
+            "type": "email",
+            "value": "x"
+          }
+        ],
+        "created_at": "2026-01-01T10:00:00Z",
+        "diet": {
+          "id": 1,
+          "name": "x"
+        },
+        "diet_id": 1,
+        "edited_at": "2026-01-01T10:00:00Z",
+        "id": "c3245a14-da9f-508c-9b4e-bad6f17cbc31",
+        "name": "x",
+        "patronymic": "x",
+        "student": {
+          "faculty_id": "4b66284a-fe6a-5a2f-b1b3-e40880765a57",
+          "group": {
+            "degree_id": 1,
+            "faculty_id": "47895967-e378-5d8b-9ddf-33c7c2f3036e",
+            "grade": 1,
+            "id": 1,
+            "name": "x"
+          },
+          "group_id": 1,
+          "is_active": true,
+          "is_budget": true,
+          "is_full": true,
+          "student_id": "x"
+        },
+        "surname": "x",
+        "workplace_id": "a4044a2c-577c-5c88-8d9b-d6c88ef77c96"
+      }
+    }
+  },
+  "profile.MyProfileWriteV3": {
+    "full": {
+      "dto": {
+        "dropped": [],
+        "mapped": {
+          "birthdate": "2026-01-01",
+          "contacts": [
+            {
+              "id": "fbd14794-73b9-5b29-b497-63b3c81120fe",
+              "is_main": true,
+              "type": "email",
+              "value": "x"
+            }
+          ],
+          "diet_id": 1,
+          "name": "x",
+          "passports": [
+            {
+              "expire_date": "2026-01-01",
+              "id": "d1c571ad-724c-5f5f-9f68-4e2b6504cd04",
+              "is_foreign": true,
+              "issued_authority": "x",
+              "issued_date": "2026-01-01",
+              "name_variant": {
+                "name": "x",
+                "patronymic": "x",
+                "surname": "x"
+              },
+              "number": "x"
+            }
+          ],
+          "patronymic": "x",
+          "student": {
+            "faculty_id": "c79856eb-67f8-514d-b761-7d019bc430b9",
+            "group_id": 1,
+            "is_active": true,
+            "is_budget": true,
+            "is_full": true,
+            "student_id": "x"
+          },
+          "surname": "x",
+          "workplace_id": "55558af6-7d5a-5421-acd4-e40c449f4172"
+        }
+      },
+      "dump": {
+        "birthdate": "2026-01-01",
+        "contacts": [
+          {
+            "id": "fbd14794-73b9-5b29-b497-63b3c81120fe",
+            "is_main": true,
+            "type": "email",
+            "value": "x"
+          }
+        ],
+        "diet_id": 1,
+        "name": "x",
+        "passports": [
+          {
+            "expire_date": "2026-01-01",
+            "id": "d1c571ad-724c-5f5f-9f68-4e2b6504cd04",
+            "is_foreign": true,
+            "issued_authority": "x",
+            "issued_date": "2026-01-01",
+            "name_variant": {
+              "name": "x",
+              "patronymic": "x",
+              "surname": "x"
+            },
+            "number": "x"
+          }
+        ],
+        "patronymic": "x",
+        "student": {
+          "faculty_id": "c79856eb-67f8-514d-b761-7d019bc430b9",
+          "group_id": 1,
+          "is_active": true,
+          "is_budget": true,
+          "is_full": true,
+          "student_id": "x"
+        },
+        "surname": "x",
+        "workplace_id": "55558af6-7d5a-5421-acd4-e40c449f4172"
+      },
+      "fields_set": [
+        "birthdate",
+        "contacts",
+        "diet_id",
+        "name",
+        "passports",
+        "patronymic",
+        "student",
+        "surname",
+        "workplace_id"
+      ],
+      "input": {
+        "birthdate": "2026-01-01",
+        "contacts": [
+          {
+            "id": "fbd14794-73b9-5b29-b497-63b3c81120fe",
+            "is_main": true,
+            "type": "email",
+            "value": "x"
+          }
+        ],
+        "diet_id": 1,
+        "name": "x",
+        "passports": [
+          {
+            "expire_date": "2026-01-01",
+            "id": "d1c571ad-724c-5f5f-9f68-4e2b6504cd04",
+            "is_foreign": true,
+            "issued_authority": "x",
+            "issued_date": "2026-01-01",
+            "name_variant": {
+              "name": "x",
+              "patronymic": "x",
+              "surname": "x"
+            },
+            "number": "x"
+          }
+        ],
+        "patronymic": "x",
+        "student": {
+          "faculty_id": "c79856eb-67f8-514d-b761-7d019bc430b9",
+          "group_id": 1,
+          "is_active": true,
+          "is_budget": true,
+          "is_full": true,
+          "student_id": "x"
+        },
+        "surname": "x",
+        "workplace_id": "55558af6-7d5a-5421-acd4-e40c449f4172"
+      }
+    },
+    "required": {
+      "dto": {
+        "dropped": [],
+        "mapped": {
+          "birthdate": null,
+          "contacts": "<generated>",
+          "diet_id": null,
+          "name": "x",
+          "passports": "<generated>",
+          "patronymic": null,
+          "student": null,
+          "surname": "x",
+          "workplace_id": null
+        }
+      },
+      "dump": {
+        "birthdate": null,
+        "contacts": "<generated>",
+        "diet_id": null,
+        "name": "x",
+        "passports": "<generated>",
+        "patronymic": null,
+        "student": null,
+        "surname": "x",
+        "workplace_id": null
+      },
+      "fields_set": [
+        "name",
+        "surname"
+      ],
+      "input": {
+        "name": "x",
+        "surname": "x"
+      }
+    }
+  }
+}

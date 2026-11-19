@@ -7,6 +7,7 @@ class Via(StrEnum):
     SUPERUSER = "superuser"
     AUDIENCE = "audience"
     GRANT = "grant"
+    CONSENT = "consent"
     NONE = "none"
 
 

@@ -1,6 +1,8 @@
 from datetime import datetime
 from uuid import UUID
 
+from pydantic import Field
+
 from core.schema.message.core import MQRequest
 
 
@@ -43,8 +45,16 @@ class CollectiveActiveMembersRequest(MQRequest):
     collective_id: UUID
 
 
+class ActiveMemberData(MQRequest):
+    person_id: UUID
+    activated_at: datetime = Field(
+        description="When the membership became active last: made, or returned to."
+    )
+
+
 class CollectiveActiveMembersResponse(MQRequest):
     person_ids: list[UUID]
+    members: list[ActiveMemberData] = Field(default_factory=list)
 
 
 class MyAttendanceRequest(MQRequest):

@@ -1,10 +1,22 @@
 from collections.abc import Collection, Hashable
 from profile.models.person import PersonORM
-from profile.registry import Reference, Source
+from profile.registry import PersonalField, Reference, Source, source_of
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import ColumnClause, column, delete, select, table, update
+from sqlalchemy import (
+    ColumnClause,
+    String,
+    cast,
+    column,
+    delete,
+    exists,
+    literal,
+    or_,
+    select,
+    table,
+    update,
+)
 
 from core.database.sqlalchemy.core import SQLAlchemyRepository
 
@@ -80,3 +92,50 @@ class RegistryRowsRepo(SQLAlchemyRepository[PersonORM]):
             ref_table.c[ref.key].in_(list(keys))
         )
         return {row[0]: row[1] for row in (await self.execute(stmt)).all()}
+
+    async def filled(
+        self, person_id: UUID, fields: Collection[PersonalField]
+    ) -> set[str]:
+        """The keys of `fields` the person has a value for: a stored row that
+        matches the field and holds any of its columns. One `EXISTS` per field,
+        nothing is read or decrypted."""
+        checks: list[tuple[str, Any]] = []
+        for field in fields:
+            first = field.columns[0]
+            source = source_of(first.table)
+            names = {column.column for column in field.columns}
+            if first.where is not None:
+                names.add(first.where[0])
+            own = table(
+                source.table,
+                _column(source.row),
+                *(_column(name) for name in sorted(names)),
+                *((_column(source.person),) if source.person else ()),
+            )
+            if source.person is not None:
+                belongs = own.c[source.person] == person_id
+                stmt = select(literal(1)).select_from(own)
+            else:
+                assert source.parent is not None
+                parent = source_of(source.parent)
+                assert parent.person is not None
+                up = table(parent.table, _column(parent.row), _column(parent.person))
+                belongs = up.c[parent.person] == person_id
+                stmt = select(literal(1)).select_from(
+                    own.join(up, up.c[parent.row] == own.c[source.row])
+                )
+            conditions = [
+                belongs,
+                or_(*(own.c[column.column].is_not(None) for column in field.columns)),
+            ]
+            if first.where is not None:
+                conditions.append(cast(own.c[first.where[0]], String) == first.where[1])
+            checks.append((field.key, exists(stmt.where(*conditions))))
+        if not checks:
+            return set()
+        row = (
+            await self.execute(
+                select(*(check.label(f"f{n}") for n, (_, check) in enumerate(checks)))
+            )
+        ).one()
+        return {key for (key, _), found in zip(checks, row, strict=True) if found}

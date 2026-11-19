@@ -432,6 +432,7 @@ class ViewRepo(SQLAlchemyRepository[EventORM]):
                 CollectiveORM.principal_id,
                 MemberORM.id.label("member_id"),
                 MemberORM.is_active.label("member_is_active"),
+                MemberORM.activated_at.label("member_activated_at"),
             )
             .select_from(CollectiveORM)
             .outerjoin(

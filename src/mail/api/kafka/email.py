@@ -57,7 +57,10 @@ async def _send(subject: str, recipients: list[str], html: str, what: str) -> No
 
 @router.subscriber(EmailQueue.VERIFY)
 async def send_verify_message(request: SendVerifyMessageRequest) -> None:
-    html = render_template("verify_message", {"token": request.token})
+    collective = str(request.collective_id) if request.collective_id else ""
+    html = render_template(
+        "verify_message", {"token": request.token, "collective_id": collective}
+    )
     await _send(
         "Alma Event Flow email confirmation",
         [request.email],

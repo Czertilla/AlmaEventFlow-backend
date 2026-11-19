@@ -1,3 +1,4 @@
+from collections.abc import Collection
 from logging import getLogger
 from profile.dto.contact import (
     ContactCreateDTO,
@@ -119,6 +120,17 @@ class ContactService(BaseService[ContactUOW | PersonContactUOW]):
                     page=page_params.page, limit=page_params.limit, total=total
                 ),
             )
+
+    async def of_kinds(
+        self, person_id: UUID, kinds: Collection[str]
+    ) -> list[ContactDTO]:
+        """The person's contacts of the given kinds, the main one of a kind first."""
+        if not kinds:
+            return []
+        async with self.uow as uow:
+            contacts = await uow.contacts.by_person(person_id)
+            found = [self._to_dto(c) for c in contacts if c.type.value in kinds]
+        return sorted(found, key=lambda c: (c.type.value, not c.is_main))
 
     async def patch(self, contact_patch: ContactPatchDTO) -> ContactDTO:
         async with self.uow as uow:

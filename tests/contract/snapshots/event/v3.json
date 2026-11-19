@@ -1,0 +1,3811 @@
+{
+  "components": {
+    "schemas": {
+      "AttendanceReadV2": {
+        "properties": {
+          "comment": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comment"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "edited_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Edited At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_attended": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "`null` until someone marks the place.",
+            "title": "Is Attended"
+          },
+          "is_verified": {
+            "title": "Is Verified",
+            "type": "boolean"
+          },
+          "member_id": {
+            "format": "uuid",
+            "title": "Member Id",
+            "type": "string"
+          },
+          "participation_id": {
+            "format": "uuid",
+            "title": "Participation Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "created_at",
+          "edited_at",
+          "member_id",
+          "participation_id",
+          "is_attended",
+          "is_verified",
+          "comment"
+        ],
+        "title": "AttendanceReadV2",
+        "type": "object"
+      },
+      "CollectiveCard": {
+        "properties": {
+          "can_request": {
+            "default": false,
+            "description": "Whether the caller may ask to join now; why not is not told beyond `relation` and `retry_after`.",
+            "title": "Can Request",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_verified": {
+            "title": "Is Verified",
+            "type": "boolean"
+          },
+          "member_count": {
+            "description": "Active members.",
+            "title": "Member Count",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "onboarding_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The caller's open onboarding with it.",
+            "title": "Onboarding Id"
+          },
+          "principal_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The leader; their name and contacts come from profile, as far as they opened them.",
+            "title": "Principal Id"
+          },
+          "relation": {
+            "$ref": "#/components/schemas/CollectiveRelation",
+            "description": "How the caller stands to it."
+          },
+          "retry_after": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the caller may ask again after a declined or withdrawn request.",
+            "title": "Retry After"
+          },
+          "university_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "University Id"
+          },
+          "university_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "University Name"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "university_id",
+          "university_name",
+          "is_verified",
+          "principal_id",
+          "member_count",
+          "relation"
+        ],
+        "title": "CollectiveCard",
+        "type": "object"
+      },
+      "CollectiveIntake": {
+        "properties": {
+          "collective_id": {
+            "format": "uuid",
+            "title": "Collective Id",
+            "type": "string"
+          },
+          "is_open": {
+            "description": "Whether the collective takes requests.",
+            "title": "Is Open",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "collective_id",
+          "is_open"
+        ],
+        "title": "CollectiveIntake",
+        "type": "object"
+      },
+      "CollectiveIntakeWrite": {
+        "properties": {
+          "is_open": {
+            "title": "Is Open",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "is_open"
+        ],
+        "title": "CollectiveIntakeWrite",
+        "type": "object"
+      },
+      "CollectiveRelation": {
+        "description": "How the viewer stands to a collective of the directory.",
+        "enum": [
+          "principal",
+          "member",
+          "former",
+          "requested",
+          "invited",
+          "none"
+        ],
+        "title": "CollectiveRelation",
+        "type": "string"
+      },
+      "ConsentState": {
+        "description": "Where a member stands with the latest policy of a collective.",
+        "enum": [
+          "current",
+          "consent_missing",
+          "consent_outdated"
+        ],
+        "title": "ConsentState",
+        "type": "string"
+      },
+      "ConsentTodo": {
+        "properties": {
+          "comment": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comment"
+          },
+          "fields": {
+            "items": {
+              "$ref": "#/components/schemas/TodoField"
+            },
+            "title": "Fields",
+            "type": "array"
+          },
+          "policy_id": {
+            "format": "uuid",
+            "title": "Policy Id",
+            "type": "string"
+          },
+          "purpose": {
+            "title": "Purpose",
+            "type": "string"
+          },
+          "state": {
+            "$ref": "#/components/schemas/ConsentState",
+            "description": "`consent_missing`: no valid consent (none yet, revoked, or given before the member came back); `consent_outdated`: a newer version."
+          },
+          "text": {
+            "description": "What the member agrees to.",
+            "title": "Text",
+            "type": "string"
+          },
+          "text_hash": {
+            "description": "SHA-256 of `text`, to send back on consent.",
+            "title": "Text Hash",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "policy_id",
+          "version",
+          "state",
+          "purpose",
+          "comment",
+          "text",
+          "text_hash",
+          "fields"
+        ],
+        "title": "ConsentTodo",
+        "type": "object"
+      },
+      "ErrorModel": {
+        "properties": {
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              }
+            ],
+            "title": "Detail"
+          }
+        },
+        "required": [
+          "detail"
+        ],
+        "title": "ErrorModel",
+        "type": "object"
+      },
+      "EventCard": {
+        "description": "An event as a list shows it. Only the collectives of the caller take part\nin `participations`; `edited_at ?? created_at` tells which copy is newer.",
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date"
+          },
+          "edited_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Edited At"
+          },
+          "ends_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The last stage end (its start when open-ended).",
+            "title": "Ends At"
+          },
+          "format": {
+            "$ref": "#/components/schemas/EventFormatEnumV1"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "level": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EventLevelEnumV1"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "location": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EventPlace"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "participations": {
+            "items": {
+              "$ref": "#/components/schemas/EventCardParticipation"
+            },
+            "title": "Participations",
+            "type": "array"
+          },
+          "starts_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The first stage start, if the event has stages.",
+            "title": "Starts At"
+          },
+          "status": {
+            "$ref": "#/components/schemas/EventStatusEnumV1"
+          },
+          "type": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EventTypeEnumV1"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "updated_at": {
+            "description": "When the event or a place of its participations last changed: of two copies of a card the greater one is the newer. A deleted place leaves no trace in it.",
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "date",
+          "status",
+          "level",
+          "type",
+          "format",
+          "location",
+          "starts_at",
+          "ends_at",
+          "participations",
+          "created_at",
+          "edited_at",
+          "updated_at"
+        ],
+        "title": "EventCard",
+        "type": "object"
+      },
+      "EventCardParticipation": {
+        "properties": {
+          "attended_count": {
+            "description": "Places of the participation marked as attended.",
+            "title": "Attended Count",
+            "type": "integer"
+          },
+          "collective_id": {
+            "format": "uuid",
+            "title": "Collective Id",
+            "type": "string"
+          },
+          "collective_name": {
+            "title": "Collective Name",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "my_attendance": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AttendanceReadV2"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The caller's own place, when they are a member of the collective."
+          },
+          "total_count": {
+            "description": "Places declared for the participation.",
+            "title": "Total Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "collective_id",
+          "collective_name",
+          "attended_count",
+          "total_count",
+          "my_attendance"
+        ],
+        "title": "EventCardParticipation",
+        "type": "object"
+      },
+      "EventFormatEnumV1": {
+        "enum": [
+          "online",
+          "offline"
+        ],
+        "title": "EventFormatEnumV1",
+        "type": "string"
+      },
+      "EventLevelEnumV1": {
+        "enum": [
+          "internal",
+          "regional",
+          "national",
+          "international"
+        ],
+        "title": "EventLevelEnumV1",
+        "type": "string"
+      },
+      "EventPlace": {
+        "description": "Where an event is, as geo last told: the text to show and a point on the map.",
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "lat": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lat"
+          },
+          "lon": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lon"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "lat",
+          "lon"
+        ],
+        "title": "EventPlace",
+        "type": "object"
+      },
+      "EventStatusEnumV1": {
+        "enum": [
+          "draft",
+          "template",
+          "planned",
+          "active",
+          "archived"
+        ],
+        "title": "EventStatusEnumV1",
+        "type": "string"
+      },
+      "EventTypeEnumV1": {
+        "enum": [
+          "rehearsal",
+          "competition",
+          "concert",
+          "festival",
+          "play",
+          "performance"
+        ],
+        "title": "EventTypeEnumV1",
+        "type": "string"
+      },
+      "FillFieldsTodo": {
+        "properties": {
+          "fields": {
+            "description": "Fields the member agreed to share and has no value for.",
+            "items": {
+              "$ref": "#/components/schemas/TodoField"
+            },
+            "title": "Fields",
+            "type": "array"
+          }
+        },
+        "required": [
+          "fields"
+        ],
+        "title": "FillFieldsTodo",
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "OnboardingActions": {
+        "properties": {
+          "accept": {
+            "title": "Accept",
+            "type": "boolean"
+          },
+          "decline": {
+            "title": "Decline",
+            "type": "boolean"
+          },
+          "message": {
+            "title": "Message",
+            "type": "boolean"
+          },
+          "report": {
+            "title": "Report",
+            "type": "boolean"
+          },
+          "withdraw": {
+            "title": "Withdraw",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "accept",
+          "decline",
+          "withdraw",
+          "message",
+          "report"
+        ],
+        "title": "OnboardingActions",
+        "type": "object"
+      },
+      "OnboardingDecision": {
+        "properties": {
+          "comment": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comment"
+          }
+        },
+        "title": "OnboardingDecision",
+        "type": "object"
+      },
+      "OnboardingDetail": {
+        "properties": {
+          "actions": {
+            "$ref": "#/components/schemas/OnboardingActions",
+            "description": "What the caller may do now."
+          },
+          "entries": {
+            "description": "The feed, oldest first.",
+            "items": {
+              "$ref": "#/components/schemas/OnboardingEntry"
+            },
+            "title": "Entries",
+            "type": "array"
+          },
+          "onboarding": {
+            "$ref": "#/components/schemas/OnboardingRead"
+          }
+        },
+        "required": [
+          "onboarding",
+          "entries",
+          "actions"
+        ],
+        "title": "OnboardingDetail",
+        "type": "object"
+      },
+      "OnboardingEntry": {
+        "properties": {
+          "author_person_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "None for the system.",
+            "title": "Author Person Id"
+          },
+          "author_side": {
+            "$ref": "#/components/schemas/OnboardingSide"
+          },
+          "body": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Body"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/OnboardingEntryKind",
+            "description": "`message`, or the decision that moved the status."
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "author_side",
+          "author_person_id",
+          "body",
+          "created_at"
+        ],
+        "title": "OnboardingEntry",
+        "type": "object"
+      },
+      "OnboardingEntryKind": {
+        "description": "A line of the feed: a message, or a decision that moved the status.",
+        "enum": [
+          "message",
+          "request",
+          "invite",
+          "accept",
+          "decline",
+          "withdraw",
+          "expire",
+          "cancel"
+        ],
+        "title": "OnboardingEntryKind",
+        "type": "string"
+      },
+      "OnboardingInviteCreate": {
+        "properties": {
+          "comment": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comment"
+          },
+          "person_id": {
+            "description": "A person who has an account.",
+            "format": "uuid",
+            "title": "Person Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "person_id"
+        ],
+        "title": "OnboardingInviteCreate",
+        "type": "object"
+      },
+      "OnboardingMessageCreate": {
+        "properties": {
+          "body": {
+            "maxLength": 1000,
+            "title": "Body",
+            "type": "string"
+          }
+        },
+        "required": [
+          "body"
+        ],
+        "title": "OnboardingMessageCreate",
+        "type": "object"
+      },
+      "OnboardingPerson": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "patronymic": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Patronymic"
+          },
+          "surname": {
+            "title": "Surname",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "surname",
+          "name"
+        ],
+        "title": "OnboardingPerson",
+        "type": "object"
+      },
+      "OnboardingRead": {
+        "properties": {
+          "awaiting": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OnboardingSide"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The side whose answer it waits for; none once closed."
+          },
+          "closed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed At"
+          },
+          "collective_id": {
+            "format": "uuid",
+            "title": "Collective Id",
+            "type": "string"
+          },
+          "collective_name": {
+            "title": "Collective Name",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "edited_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Edited At"
+          },
+          "expires_at": {
+            "format": "date-time",
+            "title": "Expires At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "last_entry": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OnboardingEntry"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "member_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The member made by the acceptance.",
+            "title": "Member Id"
+          },
+          "my_side": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OnboardingSide"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The caller's side; none for a superuser who only reads."
+          },
+          "opened_by": {
+            "$ref": "#/components/schemas/OnboardingSide"
+          },
+          "person": {
+            "$ref": "#/components/schemas/OnboardingPerson",
+            "description": "The candidate."
+          },
+          "status": {
+            "$ref": "#/components/schemas/OnboardingStatus"
+          }
+        },
+        "required": [
+          "id",
+          "collective_id",
+          "collective_name",
+          "person",
+          "status",
+          "opened_by",
+          "awaiting",
+          "my_side",
+          "expires_at",
+          "closed_at",
+          "member_id",
+          "created_at",
+          "edited_at"
+        ],
+        "title": "OnboardingRead",
+        "type": "object"
+      },
+      "OnboardingReportCreate": {
+        "properties": {
+          "reason": {
+            "maxLength": 1000,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "OnboardingReportCreate",
+        "type": "object"
+      },
+      "OnboardingReportRead": {
+        "properties": {
+          "collective_id": {
+            "format": "uuid",
+            "title": "Collective Id",
+            "type": "string"
+          },
+          "collective_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Collective Name"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "onboarding_id": {
+            "format": "uuid",
+            "title": "Onboarding Id",
+            "type": "string"
+          },
+          "person_id": {
+            "format": "uuid",
+            "title": "Person Id",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "reporter_person_id": {
+            "format": "uuid",
+            "title": "Reporter Person Id",
+            "type": "string"
+          },
+          "reporter_side": {
+            "$ref": "#/components/schemas/OnboardingSide"
+          }
+        },
+        "required": [
+          "id",
+          "onboarding_id",
+          "collective_id",
+          "collective_name",
+          "person_id",
+          "reporter_person_id",
+          "reporter_side",
+          "reason",
+          "created_at"
+        ],
+        "title": "OnboardingReportRead",
+        "type": "object"
+      },
+      "OnboardingRequestCreate": {
+        "properties": {
+          "comment": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comment"
+          }
+        },
+        "title": "OnboardingRequestCreate",
+        "type": "object"
+      },
+      "OnboardingSide": {
+        "enum": [
+          "candidate",
+          "leader",
+          "system"
+        ],
+        "title": "OnboardingSide",
+        "type": "string"
+      },
+      "OnboardingStatus": {
+        "enum": [
+          "requested",
+          "invited",
+          "accepted",
+          "declined",
+          "withdrawn",
+          "expired",
+          "cancelled"
+        ],
+        "title": "OnboardingStatus",
+        "type": "string"
+      },
+      "PageV1_CollectiveCard_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CollectiveCard"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "pagination": {
+            "$ref": "#/components/schemas/PaginationV1"
+          }
+        },
+        "required": [
+          "items",
+          "pagination"
+        ],
+        "title": "PageV1[CollectiveCard]",
+        "type": "object"
+      },
+      "PageV1_OnboardingRead_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/OnboardingRead"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "pagination": {
+            "$ref": "#/components/schemas/PaginationV1"
+          }
+        },
+        "required": [
+          "items",
+          "pagination"
+        ],
+        "title": "PageV1[OnboardingRead]",
+        "type": "object"
+      },
+      "PageV1_OnboardingReportRead_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/OnboardingReportRead"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "pagination": {
+            "$ref": "#/components/schemas/PaginationV1"
+          }
+        },
+        "required": [
+          "items",
+          "pagination"
+        ],
+        "title": "PageV1[OnboardingReportRead]",
+        "type": "object"
+      },
+      "PaginationV1": {
+        "properties": {
+          "limit": {
+            "default": 10,
+            "exclusiveMinimum": 0.0,
+            "maximum": 100.0,
+            "title": "Limit",
+            "type": "integer"
+          },
+          "page": {
+            "default": 0,
+            "title": "Page",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total"
+        ],
+        "title": "PaginationV1",
+        "type": "object"
+      },
+      "PersonIntake": {
+        "properties": {
+          "accepts_invites": {
+            "description": "Off: leaders cannot invite the person; they are not told why.",
+            "title": "Accepts Invites",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "accepts_invites"
+        ],
+        "title": "PersonIntake",
+        "type": "object"
+      },
+      "PersonIntakeWrite": {
+        "properties": {
+          "accepts_invites": {
+            "title": "Accepts Invites",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "accepts_invites"
+        ],
+        "title": "PersonIntakeWrite",
+        "type": "object"
+      },
+      "StreamTicket": {
+        "properties": {
+          "expires_in": {
+            "description": "Seconds the ticket stays valid.",
+            "title": "Expires In",
+            "type": "integer"
+          },
+          "ticket": {
+            "description": "Opens one stream once: `GET /event/v3/me/stream?ticket=...`.",
+            "title": "Ticket",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ticket",
+          "expires_in"
+        ],
+        "title": "StreamTicket",
+        "type": "object"
+      },
+      "TodoField": {
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "label"
+        ],
+        "title": "TodoField",
+        "type": "object"
+      },
+      "TodoItem": {
+        "properties": {
+          "collective_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Collective Id"
+          },
+          "collective_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Collective Name"
+          },
+          "consent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ConsentTodo"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "`consent` only."
+          },
+          "event": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EventCard"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "`attendance` only."
+          },
+          "fill": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FillFieldsTodo"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "`fill_fields` only."
+          },
+          "id": {
+            "description": "Stable while the thing stays to do.",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/TodoKind"
+          },
+          "onboarding": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OnboardingRead"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "`onboarding` only: a request to a collective the caller leads or an invitation to the caller, waiting for their answer."
+          }
+        },
+        "required": [
+          "id",
+          "kind"
+        ],
+        "title": "TodoItem",
+        "type": "object"
+      },
+      "TodoKind": {
+        "description": "A kind of thing a person has to do. A new kind is a value here, its payload\non `TodoItemDTO` and the source that fills it in `TodoService`.",
+        "enum": [
+          "attendance",
+          "consent",
+          "fill_fields",
+          "onboarding"
+        ],
+        "title": "TodoKind",
+        "type": "string"
+      },
+      "TodoList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/TodoItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "unavailable": {
+            "description": "Kinds that could not be worked out now (a service did not answer); the client keeps what it showed for them.",
+            "items": {
+              "$ref": "#/components/schemas/TodoKind"
+            },
+            "title": "Unavailable",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items",
+          "unavailable"
+        ],
+        "title": "TodoList",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
+      }
+    }
+  },
+  "paths": {
+    "/event/v3/collectives": {
+      "get": {
+        "description": "Collectives to look for and ask to join, by name, with how the caller\nstands to each.",
+        "operationId": "get_collective_directory_event_v3_collectives_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 128,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Search"
+            }
+          },
+          {
+            "in": "query",
+            "name": "university_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "University Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "is_verified",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Is Verified"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 10,
+              "exclusiveMinimum": 0,
+              "maximum": 100,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageV1_CollectiveCard_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "INVALID_AUTHENTICATION_CREDENTIALS": {
+                    "summary": "Token decode failed",
+                    "value": {
+                      "detail": "INVALID_AUTHENTICATION_CREDENTIALS"
+                    }
+                  },
+                  "NOT_AUTHENTICATED": {
+                    "summary": "Missing or invalid authentication token",
+                    "value": {
+                      "detail": "NOT_AUTHENTICATED"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Missing or invalid authentication token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "FORBIDDEN": {
+                    "summary": "Not superuser or not verified",
+                    "value": {
+                      "detail": "FORBIDDEN"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Insufficient permissions"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Collective Directory",
+        "tags": [
+          "onboarding"
+        ]
+      }
+    },
+    "/event/v3/collectives/{collective_id}": {
+      "get": {
+        "operationId": "get_collective_card_event_v3_collectives__collective_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "collective_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Collective Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectiveCard"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "INVALID_AUTHENTICATION_CREDENTIALS": {
+                    "summary": "Token decode failed",
+                    "value": {
+                      "detail": "INVALID_AUTHENTICATION_CREDENTIALS"
+                    }
+                  },
+                  "NOT_AUTHENTICATED": {
+                    "summary": "Missing or invalid authentication token",
+                    "value": {
+                      "detail": "NOT_AUTHENTICATED"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Missing or invalid authentication token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "FORBIDDEN": {
+                    "summary": "Not superuser or not verified",
+                    "value": {
+                      "detail": "FORBIDDEN"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Insufficient permissions"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "COLLECTIVE_NOT_FOUND": {
+                    "summary": "COLLECTIVE_NOT_FOUND",
+                    "value": {
+                      "detail": "COLLECTIVE_NOT_FOUND"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "COLLECTIVE_NOT_FOUND"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Collective Card",
+        "tags": [
+          "onboarding"
+        ]
+      }
+    },
+    "/event/v3/collectives/{collective_id}/intake": {
+      "get": {
+        "operationId": "get_collective_intake_event_v3_collectives__collective_id__intake_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "collective_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Collective Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectiveIntake"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "INVALID_AUTHENTICATION_CREDENTIALS": {
+                    "summary": "Token decode failed",
+                    "value": {
+                      "detail": "INVALID_AUTHENTICATION_CREDENTIALS"
+                    }
+                  },
+                  "NOT_AUTHENTICATED": {
+                    "summary": "Missing or invalid authentication token",
+                    "value": {
+                      "detail": "NOT_AUTHENTICATED"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Missing or invalid authentication token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "FORBIDDEN": {
+                    "summary": "Not superuser or not verified",
+                    "value": {
+                      "detail": "FORBIDDEN"
+                    }
+                  },
+                  "NOT_COLLECTIVE_PRINCIPAL": {
+                    "summary": "NOT_COLLECTIVE_PRINCIPAL",
+                    "value": {
+                      "detail": "NOT_COLLECTIVE_PRINCIPAL"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "FORBIDDEN, NOT_COLLECTIVE_PRINCIPAL"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "COLLECTIVE_NOT_FOUND": {
+                    "summary": "COLLECTIVE_NOT_FOUND",
+                    "value": {
+                      "detail": "COLLECTIVE_NOT_FOUND"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "COLLECTIVE_NOT_FOUND"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Collective Intake",
+        "tags": [
+          "onboarding"
+        ]
+      },
+      "put": {
+        "description": "Closes or opens the collective for requests; invitations still go.",
+        "operationId": "put_collective_intake_event_v3_collectives__collective_id__intake_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "collective_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Collective Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CollectiveIntakeWrite"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectiveIntake"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "INVALID_AUTHENTICATION_CREDENTIALS": {
+                    "summary": "Token decode failed",
+                    "value": {
+                      "detail": "INVALID_AUTHENTICATION_CREDENTIALS"
+                    }
+                  },
+                  "NOT_AUTHENTICATED": {
+                    "summary": "Missing or invalid authentication token",
+                    "value": {
+                      "detail": "NOT_AUTHENTICATED"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Missing or invalid authentication token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "FORBIDDEN": {
+                    "summary": "Not superuser or not verified",
+                    "value": {
+                      "detail": "FORBIDDEN"
+                    }
+                  },
+                  "NOT_COLLECTIVE_PRINCIPAL": {
+                    "summary": "NOT_COLLECTIVE_PRINCIPAL",
+                    "value": {
+                      "detail": "NOT_COLLECTIVE_PRINCIPAL"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "FORBIDDEN, NOT_COLLECTIVE_PRINCIPAL"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "COLLECTIVE_NOT_FOUND": {
+                    "summary": "COLLECTIVE_NOT_FOUND",
+                    "value": {
+                      "detail": "COLLECTIVE_NOT_FOUND"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "COLLECTIVE_NOT_FOUND"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Put Collective Intake",
+        "tags": [
+          "onboarding"
+        ]
+      }
+    },
+    "/event/v3/collectives/{collective_id}/invites": {
+      "post": {
+        "description": "The leader of a confirmed collective invites a person who has an account;\na person who takes no invitations is `ONBOARDING_UNAVAILABLE`, as is one\nwithout an account.",
+        "operationId": "invite_to_collective_event_v3_collectives__collective_id__invites_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "collective_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Collective Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OnboardingInviteCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OnboardingDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "INVALID_AUTHENTICATION_CREDENTIALS": {
+                    "summary": "Token decode failed",
+                    "value": {
+                      "detail": "INVALID_AUTHENTICATION_CREDENTIALS"
+                    }
+                  },
+                  "NOT_AUTHENTICATED": {
+                    "summary": "Missing or invalid authentication token",
+                    "value": {
+                      "detail": "NOT_AUTHENTICATED"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Missing or invalid authentication token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "ATTACHED_PERSON_REQUIRED": {
+                    "summary": "ATTACHED_PERSON_REQUIRED",
+                    "value": {
+                      "detail": "ATTACHED_PERSON_REQUIRED"
+                    }
+                  },
+                  "COLLECTIVE_NOT_VERIFIED": {
+                    "summary": "COLLECTIVE_NOT_VERIFIED",
+                    "value": {
+                      "detail": "COLLECTIVE_NOT_VERIFIED"
+                    }
+                  },
+                  "FORBIDDEN": {
+                    "summary": "Not superuser or not verified",
+                    "value": {
+                      "detail": "FORBIDDEN"
+                    }
+                  },
+                  "NOT_COLLECTIVE_PRINCIPAL": {
+                    "summary": "NOT_COLLECTIVE_PRINCIPAL",
+                    "value": {
+                      "detail": "NOT_COLLECTIVE_PRINCIPAL"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "ATTACHED_PERSON_REQUIRED, COLLECTIVE_NOT_VERIFIED, FORBIDDEN, NOT_COLLECTIVE_PRINCIPAL"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "COLLECTIVE_NOT_FOUND": {
+                    "summary": "COLLECTIVE_NOT_FOUND",
+                    "value": {
+                      "detail": "COLLECTIVE_NOT_FOUND"
+                    }
+                  },
+                  "PERSON_NOT_FOUND": {
+                    "summary": "PERSON_NOT_FOUND",
+                    "value": {
+                      "detail": "PERSON_NOT_FOUND"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "COLLECTIVE_NOT_FOUND, PERSON_NOT_FOUND"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "ONBOARDING_ALREADY_MEMBER": {
+                    "summary": "ONBOARDING_ALREADY_MEMBER",
+                    "value": {
+                      "detail": "ONBOARDING_ALREADY_MEMBER"
+                    }
+                  },
+                  "ONBOARDING_ALREADY_OPEN": {
+                    "summary": "ONBOARDING_ALREADY_OPEN",
+                    "value": {
+                      "detail": "ONBOARDING_ALREADY_OPEN"
+                    }
+                  },
+                  "ONBOARDING_COOLDOWN": {
+                    "summary": "ONBOARDING_COOLDOWN",
+                    "value": {
+                      "detail": "ONBOARDING_COOLDOWN"
+                    }
+                  },
+                  "ONBOARDING_UNAVAILABLE": {
+                    "summary": "ONBOARDING_UNAVAILABLE",
+                    "value": {
+                      "detail": "ONBOARDING_UNAVAILABLE"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "ONBOARDING_ALREADY_MEMBER, ONBOARDING_ALREADY_OPEN, ONBOARDING_UNAVAILABLE, ONBOARDING_COOLDOWN"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "TOO_MANY_REQUESTS": {
+                    "summary": "TOO_MANY_REQUESTS",
+                    "value": {
+                      "detail": "TOO_MANY_REQUESTS"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "TOO_MANY_REQUESTS"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "PROFILE_SERVICE_UNAVAILABLE": {
+                    "summary": "PROFILE_SERVICE_UNAVAILABLE",
+                    "value": {
+                      "detail": "PROFILE_SERVICE_UNAVAILABLE"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "PROFILE_SERVICE_UNAVAILABLE"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Invite To Collective",
+        "tags": [
+          "onboarding"
+        ]
+      }
+    },
+    "/event/v3/collectives/{collective_id}/onboarding": {
+      "post": {
+        "description": "The caller asks to join a confirmed collective that takes requests. Not for\nits leader, a member or a former member (the leader brings them back).",
+        "operationId": "request_onboarding_event_v3_collectives__collective_id__onboarding_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "collective_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Collective Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OnboardingRequestCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OnboardingDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "INVALID_AUTHENTICATION_CREDENTIALS": {
+                    "summary": "Token decode failed",
+                    "value": {
+                      "detail": "INVALID_AUTHENTICATION_CREDENTIALS"
+                    }
+                  },
+                  "NOT_AUTHENTICATED": {
+                    "summary": "Missing or invalid authentication token",
+                    "value": {
+                      "detail": "NOT_AUTHENTICATED"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Missing or invalid authentication token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "ATTACHED_PERSON_REQUIRED": {
+                    "summary": "ATTACHED_PERSON_REQUIRED",
+                    "value": {
+                      "detail": "ATTACHED_PERSON_REQUIRED"
+                    }
+                  },
+                  "FORBIDDEN": {
+                    "summary": "Not superuser or not verified",
+                    "value": {
+                      "detail": "FORBIDDEN"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "ATTACHED_PERSON_REQUIRED, FORBIDDEN"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "COLLECTIVE_NOT_FOUND": {
+                    "summary": "COLLECTIVE_NOT_FOUND",
+                    "value": {
+                      "detail": "COLLECTIVE_NOT_FOUND"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "COLLECTIVE_NOT_FOUND"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "ONBOARDING_ALREADY_MEMBER": {
+                    "summary": "ONBOARDING_ALREADY_MEMBER",
+                    "value": {
+                      "detail": "ONBOARDING_ALREADY_MEMBER"
+                    }
+                  },
+                  "ONBOARDING_ALREADY_OPEN": {
+                    "summary": "ONBOARDING_ALREADY_OPEN",
+                    "value": {
+                      "detail": "ONBOARDING_ALREADY_OPEN"
+                    }
+                  },
+                  "ONBOARDING_COOLDOWN": {
+                    "summary": "ONBOARDING_COOLDOWN",
+                    "value": {
+                      "detail": "ONBOARDING_COOLDOWN"
+                    }
+                  },
+                  "ONBOARDING_UNAVAILABLE": {
+                    "summary": "ONBOARDING_UNAVAILABLE",
+                    "value": {
+                      "detail": "ONBOARDING_UNAVAILABLE"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "ONBOARDING_ALREADY_MEMBER, ONBOARDING_ALREADY_OPEN, ONBOARDING_UNAVAILABLE, ONBOARDING_COOLDOWN"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "TOO_MANY_REQUESTS": {
+                    "summary": "TOO_MANY_REQUESTS",
+                    "value": {
+                      "detail": "TOO_MANY_REQUESTS"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "TOO_MANY_REQUESTS"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Request Onboarding",
+        "tags": [
+          "onboarding"
+        ]
+      }
+    },
+    "/event/v3/me/intake": {
+      "get": {
+        "operationId": "get_my_intake_event_v3_me_intake_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonIntake"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "INVALID_AUTHENTICATION_CREDENTIALS": {
+                    "summary": "Token decode failed",
+                    "value": {
+                      "detail": "INVALID_AUTHENTICATION_CREDENTIALS"
+                    }
+                  },
+                  "NOT_AUTHENTICATED": {
+                    "summary": "Missing or invalid authentication token",
+                    "value": {
+                      "detail": "NOT_AUTHENTICATED"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Missing or invalid authentication token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "ATTACHED_PERSON_REQUIRED": {
+                    "summary": "ATTACHED_PERSON_REQUIRED",
+                    "value": {
+                      "detail": "ATTACHED_PERSON_REQUIRED"
+                    }
+                  },
+                  "FORBIDDEN": {
+                    "summary": "Not superuser or not verified",
+                    "value": {
+                      "detail": "FORBIDDEN"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "ATTACHED_PERSON_REQUIRED, FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get My Intake",
+        "tags": [
+          "me"
+        ]
+      },
+      "put": {
+        "description": "Whether leaders may invite the caller; a leader who tries is not told why\nthey cannot.",
+        "operationId": "put_my_intake_event_v3_me_intake_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PersonIntakeWrite"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonIntake"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "INVALID_AUTHENTICATION_CREDENTIALS": {
+                    "summary": "Token decode failed",
+                    "value": {
+                      "detail": "INVALID_AUTHENTICATION_CREDENTIALS"
+                    }
+                  },
+                  "NOT_AUTHENTICATED": {
+                    "summary": "Missing or invalid authentication token",
+                    "value": {
+                      "detail": "NOT_AUTHENTICATED"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Missing or invalid authentication token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "ATTACHED_PERSON_REQUIRED": {
+                    "summary": "ATTACHED_PERSON_REQUIRED",
+                    "value": {
+                      "detail": "ATTACHED_PERSON_REQUIRED"
+                    }
+                  },
+                  "FORBIDDEN": {
+                    "summary": "Not superuser or not verified",
+                    "value": {
+                      "detail": "FORBIDDEN"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "ATTACHED_PERSON_REQUIRED, FORBIDDEN"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Put My Intake",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/event/v3/me/stream": {
+      "get": {
+        "description": "What changed for the caller, as server-sent events: `changed` with\n`{topic, id, deleted}` (`todo`: read the list again; `onboarding`: read that\none again, or drop it when `deleted`), `ready` once at the start and a comment\nline as a heartbeat. The data is never in the event. The stream ends after a\nwhile; the client opens a new one with a new ticket and reads everything\nagain, as it does after any break.",
+        "operationId": "open_stream_event_v3_me_stream_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "ticket",
+            "required": true,
+            "schema": {
+              "maxLength": 128,
+              "title": "Ticket",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "text/event-stream": {}
+            },
+            "description": "Server-sent events"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "LIVE_TICKET_INVALID": {
+                    "summary": "LIVE_TICKET_INVALID",
+                    "value": {
+                      "detail": "LIVE_TICKET_INVALID"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "LIVE_TICKET_INVALID"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Open Stream",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/event/v3/me/stream/ticket": {
+      "post": {
+        "description": "A ticket for one stream: `EventSource` sends no headers, so the stream is\nopened with this instead of the token. It works once and soon expires.",
+        "operationId": "issue_stream_ticket_event_v3_me_stream_ticket_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StreamTicket"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "INVALID_AUTHENTICATION_CREDENTIALS": {
+                    "summary": "Token decode failed",
+                    "value": {
+                      "detail": "INVALID_AUTHENTICATION_CREDENTIALS"
+                    }
+                  },
+                  "NOT_AUTHENTICATED": {
+                    "summary": "Missing or invalid authentication token",
+                    "value": {
+                      "detail": "NOT_AUTHENTICATED"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Missing or invalid authentication token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "ATTACHED_PERSON_REQUIRED": {
+                    "summary": "ATTACHED_PERSON_REQUIRED",
+                    "value": {
+                      "detail": "ATTACHED_PERSON_REQUIRED"
+                    }
+                  },
+                  "FORBIDDEN": {
+                    "summary": "Not superuser or not verified",
+                    "value": {
+                      "detail": "FORBIDDEN"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "ATTACHED_PERSON_REQUIRED, FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Issue Stream Ticket",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/event/v3/me/todo": {
+      "get": {
+        "description": "Everything the caller has to do, in one answer: places on active events to\nmark, policies of their collectives to agree to (again, after coming back),\nfields those policies need. Each item has a stable `id` and a `kind`.",
+        "operationId": "get_my_todo_event_v3_me_todo_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TodoList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "INVALID_AUTHENTICATION_CREDENTIALS": {
+                    "summary": "Token decode failed",
+                    "value": {
+                      "detail": "INVALID_AUTHENTICATION_CREDENTIALS"
+                    }
+                  },
+                  "NOT_AUTHENTICATED": {
+                    "summary": "Missing or invalid authentication token",
+                    "value": {
+                      "detail": "NOT_AUTHENTICATED"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Missing or invalid authentication token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "FORBIDDEN": {
+                    "summary": "Not superuser or not verified",
+                    "value": {
+                      "detail": "FORBIDDEN"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Insufficient permissions"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get My Todo",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/event/v3/onboarding-reports": {
+      "get": {
+        "description": "Complaints of both sides, the latest first.",
+        "operationId": "get_onboarding_reports_event_v3_onboarding_reports_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 10,
+              "exclusiveMinimum": 0,
+              "maximum": 100,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageV1_OnboardingReportRead_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "INVALID_AUTHENTICATION_CREDENTIALS": {
+                    "summary": "Token decode failed",
+                    "value": {
+                      "detail": "INVALID_AUTHENTICATION_CREDENTIALS"
+                    }
+                  },
+                  "NOT_AUTHENTICATED": {
+                    "summary": "Missing or invalid authentication token",
+                    "value": {
+                      "detail": "NOT_AUTHENTICATED"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Missing or invalid authentication token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "FORBIDDEN": {
+                    "summary": "Not superuser or not verified",
+                    "value": {
+                      "detail": "FORBIDDEN"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Insufficient permissions"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Onboarding Reports",
+        "tags": [
+          "onboarding"
+        ]
+      }
+    },
+    "/event/v3/onboardings": {
+      "get": {
+        "description": "The caller's onboardings, as a candidate and as the leader of their\ncollectives, the latest changed first; superusers see all.",
+        "operationId": "get_onboardings_event_v3_onboardings_get",
+        "parameters": [
+          {
+            "description": "Repeat the key for several.",
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "$ref": "#/components/schemas/OnboardingStatus"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Repeat the key for several.",
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "collective_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Collective Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "person_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Person Id"
+            }
+          },
+          {
+            "description": "`candidate`: the caller's own; `leader`: of the collectives the caller leads. Superusers see all.",
+            "in": "query",
+            "name": "side",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/OnboardingSide"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "`candidate`: the caller's own; `leader`: of the collectives the caller leads. Superusers see all.",
+              "title": "Side"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 10,
+              "exclusiveMinimum": 0,
+              "maximum": 100,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageV1_OnboardingRead_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "INVALID_AUTHENTICATION_CREDENTIALS": {
+                    "summary": "Token decode failed",
+                    "value": {
+                      "detail": "INVALID_AUTHENTICATION_CREDENTIALS"
+                    }
+                  },
+                  "NOT_AUTHENTICATED": {
+                    "summary": "Missing or invalid authentication token",
+                    "value": {
+                      "detail": "NOT_AUTHENTICATED"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Missing or invalid authentication token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "FORBIDDEN": {
+                    "summary": "Not superuser or not verified",
+                    "value": {
+                      "detail": "FORBIDDEN"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Insufficient permissions"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Onboardings",
+        "tags": [
+          "onboarding"
+        ]
+      }
+    },
+    "/event/v3/onboardings/{onboarding_id}": {
+      "get": {
+        "description": "The onboarding with its whole feed and what the caller may do now; for\nits candidate, the leader of its collective and superusers.",
+        "operationId": "get_onboarding_event_v3_onboardings__onboarding_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "onboarding_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Onboarding Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OnboardingDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "INVALID_AUTHENTICATION_CREDENTIALS": {
+                    "summary": "Token decode failed",
+                    "value": {
+                      "detail": "INVALID_AUTHENTICATION_CREDENTIALS"
+                    }
+                  },
+                  "NOT_AUTHENTICATED": {
+                    "summary": "Missing or invalid authentication token",
+                    "value": {
+                      "detail": "NOT_AUTHENTICATED"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Missing or invalid authentication token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "FORBIDDEN": {
+                    "summary": "Not superuser or not verified",
+                    "value": {
+                      "detail": "FORBIDDEN"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Insufficient permissions"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "ONBOARDING_NOT_FOUND": {
+                    "summary": "ONBOARDING_NOT_FOUND",
+                    "value": {
+                      "detail": "ONBOARDING_NOT_FOUND"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "ONBOARDING_NOT_FOUND"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Onboarding",
+        "tags": [
+          "onboarding"
+        ]
+      }
+    },
+    "/event/v3/onboardings/{onboarding_id}/accept": {
+      "post": {
+        "description": "The awaited side agrees and the candidate becomes a member; a repeated\nacceptance answers the same onboarding and makes no second member.",
+        "operationId": "accept_onboarding_event_v3_onboardings__onboarding_id__accept_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "onboarding_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Onboarding Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OnboardingDecision"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OnboardingDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "INVALID_AUTHENTICATION_CREDENTIALS": {
+                    "summary": "Token decode failed",
+                    "value": {
+                      "detail": "INVALID_AUTHENTICATION_CREDENTIALS"
+                    }
+                  },
+                  "NOT_AUTHENTICATED": {
+                    "summary": "Missing or invalid authentication token",
+                    "value": {
+                      "detail": "NOT_AUTHENTICATED"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Missing or invalid authentication token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "COLLECTIVE_NOT_VERIFIED": {
+                    "summary": "COLLECTIVE_NOT_VERIFIED",
+                    "value": {
+                      "detail": "COLLECTIVE_NOT_VERIFIED"
+                    }
+                  },
+                  "FORBIDDEN": {
+                    "summary": "Not superuser or not verified",
+                    "value": {
+                      "detail": "FORBIDDEN"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "COLLECTIVE_NOT_VERIFIED, FORBIDDEN"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "ONBOARDING_NOT_FOUND": {
+                    "summary": "ONBOARDING_NOT_FOUND",
+                    "value": {
+                      "detail": "ONBOARDING_NOT_FOUND"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "ONBOARDING_NOT_FOUND"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "ONBOARDING_CLOSED": {
+                    "summary": "ONBOARDING_CLOSED",
+                    "value": {
+                      "detail": "ONBOARDING_CLOSED"
+                    }
+                  },
+                  "ONBOARDING_NOT_YOUR_TURN": {
+                    "summary": "ONBOARDING_NOT_YOUR_TURN",
+                    "value": {
+                      "detail": "ONBOARDING_NOT_YOUR_TURN"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "ONBOARDING_CLOSED, ONBOARDING_NOT_YOUR_TURN"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Accept Onboarding",
+        "tags": [
+          "onboarding"
+        ]
+      }
+    },
+    "/event/v3/onboardings/{onboarding_id}/decline": {
+      "post": {
+        "description": "The awaited side refuses. It may open the pair again itself at any time;\nthe side that was refused waits for the cooldown.",
+        "operationId": "decline_onboarding_event_v3_onboardings__onboarding_id__decline_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "onboarding_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Onboarding Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OnboardingDecision"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OnboardingDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "INVALID_AUTHENTICATION_CREDENTIALS": {
+                    "summary": "Token decode failed",
+                    "value": {
+                      "detail": "INVALID_AUTHENTICATION_CREDENTIALS"
+                    }
+                  },
+                  "NOT_AUTHENTICATED": {
+                    "summary": "Missing or invalid authentication token",
+                    "value": {
+                      "detail": "NOT_AUTHENTICATED"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Missing or invalid authentication token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "COLLECTIVE_NOT_VERIFIED": {
+                    "summary": "COLLECTIVE_NOT_VERIFIED",
+                    "value": {
+                      "detail": "COLLECTIVE_NOT_VERIFIED"
+                    }
+                  },
+                  "FORBIDDEN": {
+                    "summary": "Not superuser or not verified",
+                    "value": {
+                      "detail": "FORBIDDEN"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "COLLECTIVE_NOT_VERIFIED, FORBIDDEN"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "ONBOARDING_NOT_FOUND": {
+                    "summary": "ONBOARDING_NOT_FOUND",
+                    "value": {
+                      "detail": "ONBOARDING_NOT_FOUND"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "ONBOARDING_NOT_FOUND"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "ONBOARDING_CLOSED": {
+                    "summary": "ONBOARDING_CLOSED",
+                    "value": {
+                      "detail": "ONBOARDING_CLOSED"
+                    }
+                  },
+                  "ONBOARDING_NOT_YOUR_TURN": {
+                    "summary": "ONBOARDING_NOT_YOUR_TURN",
+                    "value": {
+                      "detail": "ONBOARDING_NOT_YOUR_TURN"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "ONBOARDING_CLOSED, ONBOARDING_NOT_YOUR_TURN"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Decline Onboarding",
+        "tags": [
+          "onboarding"
+        ]
+      }
+    },
+    "/event/v3/onboardings/{onboarding_id}/messages": {
+      "post": {
+        "description": "A message of either side while the onboarding is open; limited per hour.",
+        "operationId": "write_onboarding_message_event_v3_onboardings__onboarding_id__messages_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "onboarding_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Onboarding Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OnboardingMessageCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OnboardingDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "INVALID_AUTHENTICATION_CREDENTIALS": {
+                    "summary": "Token decode failed",
+                    "value": {
+                      "detail": "INVALID_AUTHENTICATION_CREDENTIALS"
+                    }
+                  },
+                  "NOT_AUTHENTICATED": {
+                    "summary": "Missing or invalid authentication token",
+                    "value": {
+                      "detail": "NOT_AUTHENTICATED"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Missing or invalid authentication token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "FORBIDDEN": {
+                    "summary": "Not superuser or not verified",
+                    "value": {
+                      "detail": "FORBIDDEN"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Insufficient permissions"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "ONBOARDING_NOT_FOUND": {
+                    "summary": "ONBOARDING_NOT_FOUND",
+                    "value": {
+                      "detail": "ONBOARDING_NOT_FOUND"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "ONBOARDING_NOT_FOUND"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "ONBOARDING_CLOSED": {
+                    "summary": "ONBOARDING_CLOSED",
+                    "value": {
+                      "detail": "ONBOARDING_CLOSED"
+                    }
+                  },
+                  "ONBOARDING_NOT_YOUR_TURN": {
+                    "summary": "ONBOARDING_NOT_YOUR_TURN",
+                    "value": {
+                      "detail": "ONBOARDING_NOT_YOUR_TURN"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "ONBOARDING_CLOSED, ONBOARDING_NOT_YOUR_TURN"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "TOO_MANY_REQUESTS": {
+                    "summary": "TOO_MANY_REQUESTS",
+                    "value": {
+                      "detail": "TOO_MANY_REQUESTS"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "TOO_MANY_REQUESTS"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Write Onboarding Message",
+        "tags": [
+          "onboarding"
+        ]
+      }
+    },
+    "/event/v3/onboardings/{onboarding_id}/report": {
+      "post": {
+        "description": "A complaint about the other side, once per onboarding; superusers read it.",
+        "operationId": "report_onboarding_event_v3_onboardings__onboarding_id__report_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "onboarding_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Onboarding Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OnboardingReportCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "INVALID_AUTHENTICATION_CREDENTIALS": {
+                    "summary": "Token decode failed",
+                    "value": {
+                      "detail": "INVALID_AUTHENTICATION_CREDENTIALS"
+                    }
+                  },
+                  "NOT_AUTHENTICATED": {
+                    "summary": "Missing or invalid authentication token",
+                    "value": {
+                      "detail": "NOT_AUTHENTICATED"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Missing or invalid authentication token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "FORBIDDEN": {
+                    "summary": "Not superuser or not verified",
+                    "value": {
+                      "detail": "FORBIDDEN"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Insufficient permissions"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "ONBOARDING_NOT_FOUND": {
+                    "summary": "ONBOARDING_NOT_FOUND",
+                    "value": {
+                      "detail": "ONBOARDING_NOT_FOUND"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "ONBOARDING_NOT_FOUND"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "ONBOARDING_ALREADY_REPORTED": {
+                    "summary": "ONBOARDING_ALREADY_REPORTED",
+                    "value": {
+                      "detail": "ONBOARDING_ALREADY_REPORTED"
+                    }
+                  },
+                  "ONBOARDING_NOT_YOUR_TURN": {
+                    "summary": "ONBOARDING_NOT_YOUR_TURN",
+                    "value": {
+                      "detail": "ONBOARDING_NOT_YOUR_TURN"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "ONBOARDING_NOT_YOUR_TURN, ONBOARDING_ALREADY_REPORTED"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Report Onboarding",
+        "tags": [
+          "onboarding"
+        ]
+      }
+    },
+    "/event/v3/onboardings/{onboarding_id}/withdraw": {
+      "post": {
+        "description": "The side that opened it changes its mind.",
+        "operationId": "withdraw_onboarding_event_v3_onboardings__onboarding_id__withdraw_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "onboarding_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Onboarding Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OnboardingDecision"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OnboardingDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "INVALID_AUTHENTICATION_CREDENTIALS": {
+                    "summary": "Token decode failed",
+                    "value": {
+                      "detail": "INVALID_AUTHENTICATION_CREDENTIALS"
+                    }
+                  },
+                  "NOT_AUTHENTICATED": {
+                    "summary": "Missing or invalid authentication token",
+                    "value": {
+                      "detail": "NOT_AUTHENTICATED"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Missing or invalid authentication token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "COLLECTIVE_NOT_VERIFIED": {
+                    "summary": "COLLECTIVE_NOT_VERIFIED",
+                    "value": {
+                      "detail": "COLLECTIVE_NOT_VERIFIED"
+                    }
+                  },
+                  "FORBIDDEN": {
+                    "summary": "Not superuser or not verified",
+                    "value": {
+                      "detail": "FORBIDDEN"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "COLLECTIVE_NOT_VERIFIED, FORBIDDEN"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "ONBOARDING_NOT_FOUND": {
+                    "summary": "ONBOARDING_NOT_FOUND",
+                    "value": {
+                      "detail": "ONBOARDING_NOT_FOUND"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "ONBOARDING_NOT_FOUND"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "ONBOARDING_CLOSED": {
+                    "summary": "ONBOARDING_CLOSED",
+                    "value": {
+                      "detail": "ONBOARDING_CLOSED"
+                    }
+                  },
+                  "ONBOARDING_NOT_YOUR_TURN": {
+                    "summary": "ONBOARDING_NOT_YOUR_TURN",
+                    "value": {
+                      "detail": "ONBOARDING_NOT_YOUR_TURN"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "ONBOARDING_CLOSED, ONBOARDING_NOT_YOUR_TURN"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Withdraw Onboarding",
+        "tags": [
+          "onboarding"
+        ]
+      }
+    }
+  }
+}

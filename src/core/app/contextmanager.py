@@ -51,7 +51,9 @@ class AppContextManager:
             )
 
     async def shutdown(self, app: FastAPI | FastStream) -> None:
-        return None
+        from core.utils.live import hub
+
+        await hub.close()
 
     @asynccontextmanager
     async def __call__(self, app: FastAPI | FastStream) -> AsyncGenerator[None]:

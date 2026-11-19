@@ -58,3 +58,28 @@ async def test_a_dry_run_announces_nothing(
 
     assert count == 1
     assert published == []
+
+
+async def test_collectives_go_with_their_university_when_asked(
+    org_engine: AsyncEngine, org_sessionmaker: async_sessionmaker[AsyncSession]
+) -> None:
+    university = await _organization(org_engine, "university", "State", None)
+    choir = await _organization(org_engine, "collective", "Choir", None)
+    async with org_engine.begin() as conn:
+        await conn.execute(
+            text("INSERT INTO university (id) VALUES (:id)"), {"id": university}
+        )
+        await conn.execute(
+            text("INSERT INTO collective (id, university_id) VALUES (:id, :u)"),
+            {"id": choir, "u": university},
+        )
+    published: list[list[OrganizationData]] = []
+
+    async def publish(organizations: list[OrganizationData]) -> None:
+        published.append(organizations)
+
+    await announce(org_sessionmaker, publish, ("university", "faculty", "collective"))
+
+    announced = {item.id: item for item in published[0]}
+    assert announced[choir].university_id == university
+    assert announced[university].university_id is None

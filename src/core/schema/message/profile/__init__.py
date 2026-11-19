@@ -1,8 +1,9 @@
+from datetime import datetime
 from uuid import UUID
 
 from pydantic import Field
 
-from core.enum.profile import PersonLinkSource
+from core.enum.profile import ConsentState, PersonLinkSource
 from core.schema.message.core import MQEvent, MQRequest
 
 
@@ -45,3 +46,48 @@ class PersonDelete(MQRequest):
 
 
 class PersonDeletedEvent(MQEvent[PersonDelete]): ...
+
+
+class MembershipData(MQRequest):
+    collective_id: UUID
+    activated_at: datetime
+
+
+class ConsentTodoRequest(MQRequest):
+    person_id: UUID
+    memberships: list[MembershipData]
+
+
+class PolicyFieldData(MQRequest):
+    key: str
+    label: str
+
+
+class ConsentTodoData(MQRequest):
+    collective_id: UUID
+    collective_name: str
+    policy_id: UUID
+    version: int
+    purpose: str
+    comment: str | None = None
+    text: str
+    text_hash: str
+    fields: list[PolicyFieldData]
+    state: ConsentState
+    missing_fields: list[PolicyFieldData] = Field(
+        default_factory=list,
+        description="Fields of the latest version the person agreed to and left empty.",
+    )
+
+
+class ConsentTodoResponse(MQRequest):
+    items: list[ConsentTodoData]
+
+
+class PersonAccountsRequest(MQRequest):
+    person_ids: list[UUID] = Field(max_length=500)
+
+
+class PersonAccountsResponse(MQRequest):
+    person_ids: list[UUID]
+    """The asked persons that have an account linked."""

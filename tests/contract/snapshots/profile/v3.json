@@ -1,0 +1,3013 @@
+{
+  "components": {
+    "schemas": {
+      "AccessFieldRead": {
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "label"
+        ],
+        "title": "AccessFieldRead",
+        "type": "object"
+      },
+      "CollectivePolicyRead": {
+        "properties": {
+          "collective_id": {
+            "format": "uuid",
+            "title": "Collective Id",
+            "type": "string"
+          },
+          "collective_name": {
+            "title": "Collective Name",
+            "type": "string"
+          },
+          "comment": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comment"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "fields": {
+            "items": {
+              "$ref": "#/components/schemas/AccessFieldRead"
+            },
+            "title": "Fields",
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "purpose": {
+            "title": "Purpose",
+            "type": "string"
+          },
+          "text": {
+            "description": "The text a member agrees to, kept with the version.",
+            "title": "Text",
+            "type": "string"
+          },
+          "text_hash": {
+            "description": "SHA-256 of `text`, hex.",
+            "title": "Text Hash",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "collective_id",
+          "collective_name",
+          "version",
+          "purpose",
+          "comment",
+          "text",
+          "text_hash",
+          "fields",
+          "created_at"
+        ],
+        "title": "CollectivePolicyRead",
+        "type": "object"
+      },
+      "ConsentCreate": {
+        "properties": {
+          "policy_id": {
+            "description": "The latest version of the policy.",
+            "format": "uuid",
+            "title": "Policy Id",
+            "type": "string"
+          },
+          "text_hash": {
+            "description": "SHA-256 of the text shown to the member, hex.",
+            "maxLength": 64,
+            "minLength": 64,
+            "title": "Text Hash",
+            "type": "string"
+          }
+        },
+        "required": [
+          "policy_id",
+          "text_hash"
+        ],
+        "title": "ConsentCreate",
+        "type": "object"
+      },
+      "ConsentState": {
+        "description": "Where a member stands with the latest policy of a collective.",
+        "enum": [
+          "current",
+          "consent_missing",
+          "consent_outdated"
+        ],
+        "title": "ConsentState",
+        "type": "string"
+      },
+      "ConsentStateRead": {
+        "properties": {
+          "collective_id": {
+            "format": "uuid",
+            "title": "Collective Id",
+            "type": "string"
+          },
+          "consented_versions": {
+            "description": "Versions the member's consent is valid for now.",
+            "items": {
+              "type": "integer"
+            },
+            "title": "Consented Versions",
+            "type": "array"
+          },
+          "empty_fields": {
+            "description": "Fields of the latest version the member has no value for yet.",
+            "items": {
+              "$ref": "#/components/schemas/AccessFieldRead"
+            },
+            "title": "Empty Fields",
+            "type": "array"
+          },
+          "given_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Given At"
+          },
+          "policy": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CollectivePolicyRead"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The latest version."
+          },
+          "state": {
+            "$ref": "#/components/schemas/ConsentState"
+          }
+        },
+        "required": [
+          "collective_id",
+          "policy",
+          "state",
+          "consented_versions",
+          "given_at",
+          "empty_fields"
+        ],
+        "title": "ConsentStateRead",
+        "type": "object"
+      },
+      "ConsentSubjectRead": {
+        "properties": {
+          "missing_fields": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Missing Fields",
+            "type": "array"
+          },
+          "person_id": {
+            "format": "uuid",
+            "title": "Person Id",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ConsentState"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why some fields are empty: `consent_missing` or `consent_outdated`."
+          },
+          "records": {
+            "description": "One record per stored row, only of the fields the consent covers.",
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Records",
+            "type": "array"
+          }
+        },
+        "required": [
+          "person_id",
+          "records",
+          "reason",
+          "missing_fields"
+        ],
+        "title": "ConsentSubjectRead",
+        "type": "object"
+      },
+      "ContactItemRead": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_main": {
+            "default": false,
+            "title": "Is Main",
+            "type": "boolean"
+          },
+          "type": {
+            "$ref": "#/components/schemas/ContactType"
+          },
+          "value": {
+            "maxLength": 256,
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "value"
+        ],
+        "title": "ContactItemRead",
+        "type": "object"
+      },
+      "ContactType": {
+        "enum": [
+          "email",
+          "phone",
+          "tg",
+          "vk",
+          "address"
+        ],
+        "title": "ContactType",
+        "type": "string"
+      },
+      "DietRead": {
+        "properties": {
+          "description": {
+            "anyOf": [
+              {
+                "maxLength": 512,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "name": {
+            "maxLength": 128,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "DietRead",
+        "type": "object"
+      },
+      "ErrorModel": {
+        "properties": {
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              }
+            ],
+            "title": "Detail"
+          }
+        },
+        "required": [
+          "detail"
+        ],
+        "title": "ErrorModel",
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "MemberDataRead": {
+        "properties": {
+          "collective_id": {
+            "format": "uuid",
+            "title": "Collective Id",
+            "type": "string"
+          },
+          "consented_versions": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Consented Versions",
+            "type": "array"
+          },
+          "fields": {
+            "description": "Every field of every version of the policy, without values.",
+            "items": {
+              "$ref": "#/components/schemas/MemberFieldRead"
+            },
+            "title": "Fields",
+            "type": "array"
+          },
+          "person_id": {
+            "format": "uuid",
+            "title": "Person Id",
+            "type": "string"
+          },
+          "state": {
+            "$ref": "#/components/schemas/ConsentState"
+          }
+        },
+        "required": [
+          "collective_id",
+          "person_id",
+          "state",
+          "consented_versions",
+          "fields"
+        ],
+        "title": "MemberDataRead",
+        "type": "object"
+      },
+      "MemberFieldRead": {
+        "properties": {
+          "available": {
+            "description": "A valid consent of the member covers it.",
+            "title": "Available",
+            "type": "boolean"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "available"
+        ],
+        "title": "MemberFieldRead",
+        "type": "object"
+      },
+      "MyConsentRead": {
+        "properties": {
+          "collective_id": {
+            "format": "uuid",
+            "title": "Collective Id",
+            "type": "string"
+          },
+          "collective_name": {
+            "title": "Collective Name",
+            "type": "string"
+          },
+          "given_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Given At"
+          },
+          "is_revoked": {
+            "title": "Is Revoked",
+            "type": "boolean"
+          },
+          "revoked_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revoked At"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The version of the last consent.",
+            "title": "Version"
+          }
+        },
+        "required": [
+          "collective_id",
+          "collective_name",
+          "version",
+          "given_at",
+          "revoked_at",
+          "is_revoked"
+        ],
+        "title": "MyConsentRead",
+        "type": "object"
+      },
+      "MyContactData": {
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Keeps and changes an existing contact; one left out is deleted.",
+            "title": "Id"
+          },
+          "is_main": {
+            "default": false,
+            "description": "The main contact of its type. Exactly one of a type is main: the first one marked, else the first of that type.",
+            "title": "Is Main",
+            "type": "boolean"
+          },
+          "type": {
+            "$ref": "#/components/schemas/ContactType"
+          },
+          "value": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "value"
+        ],
+        "title": "MyContactData",
+        "type": "object"
+      },
+      "MyNameVariantData": {
+        "properties": {
+          "name": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "patronymic": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Patronymic"
+          },
+          "surname": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Surname",
+            "type": "string"
+          }
+        },
+        "required": [
+          "surname",
+          "name"
+        ],
+        "title": "MyNameVariantData",
+        "type": "object"
+      },
+      "MyNameVariantRead": {
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "patronymic": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Patronymic"
+          },
+          "surname": {
+            "title": "Surname",
+            "type": "string"
+          }
+        },
+        "required": [
+          "surname",
+          "name",
+          "patronymic"
+        ],
+        "title": "MyNameVariantRead",
+        "type": "object"
+      },
+      "MyPassportData": {
+        "properties": {
+          "expire_date": {
+            "format": "date",
+            "title": "Expire Date",
+            "type": "string"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Keeps and changes an existing passport; one left out is deleted.",
+            "title": "Id"
+          },
+          "is_foreign": {
+            "default": false,
+            "title": "Is Foreign",
+            "type": "boolean"
+          },
+          "issued_authority": {
+            "anyOf": [
+              {
+                "maxLength": 512,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Issued Authority"
+          },
+          "issued_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Issued Date"
+          },
+          "name_variant": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MyNameVariantData"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The name as the passport spells it, when it differs."
+          },
+          "number": {
+            "maxLength": 32,
+            "minLength": 1,
+            "title": "Number",
+            "type": "string"
+          }
+        },
+        "required": [
+          "number",
+          "expire_date"
+        ],
+        "title": "MyPassportData",
+        "type": "object"
+      },
+      "MyPassportRead": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "edited_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Edited At"
+          },
+          "expire_date": {
+            "format": "date",
+            "title": "Expire Date",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_foreign": {
+            "title": "Is Foreign",
+            "type": "boolean"
+          },
+          "issued_authority": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Issued Authority"
+          },
+          "issued_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Issued Date"
+          },
+          "name_variant": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MyNameVariantRead"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "number": {
+            "title": "Number",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "expire_date",
+          "is_foreign",
+          "issued_date",
+          "issued_authority",
+          "name_variant",
+          "created_at",
+          "edited_at"
+        ],
+        "title": "MyPassportRead",
+        "type": "object"
+      },
+      "MyProfileReadV3": {
+        "properties": {
+          "birthdate": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Birthdate"
+          },
+          "contacts": {
+            "items": {
+              "$ref": "#/components/schemas/ContactItemRead"
+            },
+            "title": "Contacts",
+            "type": "array"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "diet": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DietRead"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "diet_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Diet Id"
+          },
+          "edited_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Edited At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "passports": {
+            "description": "Read through the journal of sensitive data, as the owner.",
+            "items": {
+              "$ref": "#/components/schemas/MyPassportRead"
+            },
+            "title": "Passports",
+            "type": "array"
+          },
+          "patronymic": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Patronymic"
+          },
+          "student": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MyStudentRead"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "surname": {
+            "title": "Surname",
+            "type": "string"
+          },
+          "workplace_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Workplace Id"
+          }
+        },
+        "required": [
+          "created_at",
+          "edited_at",
+          "id",
+          "surname",
+          "name",
+          "patronymic",
+          "birthdate",
+          "workplace_id",
+          "diet_id",
+          "diet",
+          "student",
+          "contacts"
+        ],
+        "title": "MyProfileReadV3",
+        "type": "object"
+      },
+      "MyProfileWriteV3": {
+        "properties": {
+          "birthdate": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Birthdate"
+          },
+          "contacts": {
+            "items": {
+              "$ref": "#/components/schemas/MyContactData"
+            },
+            "maxItems": 50,
+            "title": "Contacts",
+            "type": "array"
+          },
+          "diet_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Diet Id"
+          },
+          "name": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "passports": {
+            "items": {
+              "$ref": "#/components/schemas/MyPassportData"
+            },
+            "maxItems": 5,
+            "title": "Passports",
+            "type": "array"
+          },
+          "patronymic": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Patronymic"
+          },
+          "student": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MyStudentData"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Left out or null: the user is not a student."
+          },
+          "surname": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Surname",
+            "type": "string"
+          },
+          "workplace_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Workplace Id"
+          }
+        },
+        "required": [
+          "surname",
+          "name"
+        ],
+        "title": "MyProfileWriteV3",
+        "type": "object"
+      },
+      "MyStudentData": {
+        "properties": {
+          "faculty_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Faculty Id"
+          },
+          "group_id": {
+            "title": "Group Id",
+            "type": "integer"
+          },
+          "is_active": {
+            "default": true,
+            "title": "Is Active",
+            "type": "boolean"
+          },
+          "is_budget": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Budget"
+          },
+          "is_full": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Full"
+          },
+          "student_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Student Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "student_id",
+          "group_id"
+        ],
+        "title": "MyStudentData",
+        "type": "object"
+      },
+      "MyStudentRead": {
+        "properties": {
+          "faculty_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Faculty Id"
+          },
+          "group": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StudentGroupRead"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "group_id": {
+            "title": "Group Id",
+            "type": "integer"
+          },
+          "is_active": {
+            "title": "Is Active",
+            "type": "boolean"
+          },
+          "is_budget": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Budget"
+          },
+          "is_full": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Full"
+          },
+          "student_id": {
+            "title": "Student Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "student_id",
+          "group_id",
+          "faculty_id",
+          "is_budget",
+          "is_full",
+          "is_active",
+          "group"
+        ],
+        "title": "MyStudentRead",
+        "type": "object"
+      },
+      "PolicyCreate": {
+        "properties": {
+          "comment": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comment"
+          },
+          "fields": {
+            "description": "Keys of grantable fields (`GET /profile/v2/access-requests/fields`).",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 64,
+            "minItems": 1,
+            "title": "Fields",
+            "type": "array"
+          },
+          "purpose": {
+            "description": "Why the leader processes the data. Its length after trimming is bounded by the server settings.",
+            "maxLength": 4000,
+            "title": "Purpose",
+            "type": "string"
+          }
+        },
+        "required": [
+          "fields",
+          "purpose"
+        ],
+        "title": "PolicyCreate",
+        "type": "object"
+      },
+      "PolicyExportRead": {
+        "properties": {
+          "exported_at": {
+            "format": "date-time",
+            "title": "Exported At",
+            "type": "string"
+          },
+          "fields": {
+            "description": "The latest version's fields.",
+            "items": {
+              "$ref": "#/components/schemas/AccessFieldRead"
+            },
+            "title": "Fields",
+            "type": "array"
+          },
+          "policy_id": {
+            "format": "uuid",
+            "title": "Policy Id",
+            "type": "string"
+          },
+          "subjects": {
+            "description": "Every active member but the leader, with or without data.",
+            "items": {
+              "$ref": "#/components/schemas/ConsentSubjectRead"
+            },
+            "title": "Subjects",
+            "type": "array"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "policy_id",
+          "version",
+          "exported_at",
+          "fields",
+          "subjects"
+        ],
+        "title": "PolicyExportRead",
+        "type": "object"
+      },
+      "RevealedFieldRead": {
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "policy_version": {
+            "description": "The version whose consent opened it.",
+            "title": "Policy Version",
+            "type": "integer"
+          },
+          "values": {
+            "description": "One value per stored row (each contact, each passport); a field of several columns as an object of them.",
+            "items": {},
+            "title": "Values",
+            "type": "array"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "values",
+          "policy_version"
+        ],
+        "title": "RevealedFieldRead",
+        "type": "object"
+      },
+      "StudentGroupRead": {
+        "properties": {
+          "degree_id": {
+            "title": "Degree Id",
+            "type": "integer"
+          },
+          "faculty_id": {
+            "format": "uuid",
+            "title": "Faculty Id",
+            "type": "string"
+          },
+          "grade": {
+            "title": "Grade",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "name": {
+            "maxLength": 32,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "degree_id",
+          "faculty_id",
+          "grade"
+        ],
+        "title": "StudentGroupRead",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
+      },
+      "VisibleContactRead": {
+        "properties": {
+          "is_main": {
+            "title": "Is Main",
+            "type": "boolean"
+          },
+          "type": {
+            "$ref": "#/components/schemas/ContactType"
+          },
+          "value": {
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "value",
+          "is_main"
+        ],
+        "title": "VisibleContactRead",
+        "type": "object"
+      }
+    }
+  },
+  "paths": {
+    "/profile/v3/collectives/{collective_id}/consent": {
+      "get": {
+        "description": "The latest version as an active member sees it, and whether their consent\nholds: given no earlier than they last joined, and not revoked since.",
+        "operationId": "get_my_consent_profile_v3_collectives__collective_id__consent_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "collective_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Collective Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsentStateRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "INVALID_AUTHENTICATION_CREDENTIALS": {
+                    "summary": "Token decode failed",
+                    "value": {
+                      "detail": "INVALID_AUTHENTICATION_CREDENTIALS"
+                    }
+                  },
+                  "NOT_AUTHENTICATED": {
+                    "summary": "Missing or invalid authentication token",
+                    "value": {
+                      "detail": "NOT_AUTHENTICATED"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Missing or invalid authentication token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "FORBIDDEN": {
+                    "summary": "Not superuser or not verified",
+                    "value": {
+                      "detail": "FORBIDDEN"
+                    }
+                  },
+                  "NOT_COLLECTIVE_MEMBER": {
+                    "summary": "NOT_COLLECTIVE_MEMBER",
+                    "value": {
+                      "detail": "NOT_COLLECTIVE_MEMBER"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "FORBIDDEN, NOT_COLLECTIVE_MEMBER"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "POLICY_NOT_FOUND": {
+                    "summary": "POLICY_NOT_FOUND",
+                    "value": {
+                      "detail": "POLICY_NOT_FOUND"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "POLICY_NOT_FOUND"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "EVENT_SERVICE_UNAVAILABLE": {
+                    "summary": "EVENT_SERVICE_UNAVAILABLE",
+                    "value": {
+                      "detail": "EVENT_SERVICE_UNAVAILABLE"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "EVENT_SERVICE_UNAVAILABLE"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get My Consent",
+        "tags": [
+          "collective-policies"
+        ]
+      },
+      "post": {
+        "description": "Agrees to the latest version as shown: the hash of the text, the time and\nthe user agent are kept as the evidence. Agreeing again changes nothing.",
+        "operationId": "give_consent_profile_v3_collectives__collective_id__consent_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "collective_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Collective Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "user-agent",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "User-Agent"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConsentCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsentStateRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "INVALID_AUTHENTICATION_CREDENTIALS": {
+                    "summary": "Token decode failed",
+                    "value": {
+                      "detail": "INVALID_AUTHENTICATION_CREDENTIALS"
+                    }
+                  },
+                  "NOT_AUTHENTICATED": {
+                    "summary": "Missing or invalid authentication token",
+                    "value": {
+                      "detail": "NOT_AUTHENTICATED"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Missing or invalid authentication token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "FORBIDDEN": {
+                    "summary": "Not superuser or not verified",
+                    "value": {
+                      "detail": "FORBIDDEN"
+                    }
+                  },
+                  "NOT_COLLECTIVE_MEMBER": {
+                    "summary": "NOT_COLLECTIVE_MEMBER",
+                    "value": {
+                      "detail": "NOT_COLLECTIVE_MEMBER"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "FORBIDDEN, NOT_COLLECTIVE_MEMBER"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "POLICY_NOT_FOUND": {
+                    "summary": "POLICY_NOT_FOUND",
+                    "value": {
+                      "detail": "POLICY_NOT_FOUND"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "POLICY_NOT_FOUND"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "CONSENT_COOLDOWN": {
+                    "summary": "CONSENT_COOLDOWN",
+                    "value": {
+                      "detail": "CONSENT_COOLDOWN"
+                    }
+                  },
+                  "POLICY_OUTDATED": {
+                    "summary": "POLICY_OUTDATED",
+                    "value": {
+                      "detail": "POLICY_OUTDATED"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "POLICY_OUTDATED, CONSENT_COOLDOWN"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "POLICY_TEXT_MISMATCH": {
+                    "summary": "POLICY_TEXT_MISMATCH",
+                    "value": {
+                      "detail": "POLICY_TEXT_MISMATCH"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "POLICY_TEXT_MISMATCH"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "EVENT_SERVICE_UNAVAILABLE": {
+                    "summary": "EVENT_SERVICE_UNAVAILABLE",
+                    "value": {
+                      "detail": "EVENT_SERVICE_UNAVAILABLE"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "EVENT_SERVICE_UNAVAILABLE"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Give Consent",
+        "tags": [
+          "collective-policies"
+        ]
+      }
+    },
+    "/profile/v3/collectives/{collective_id}/consent/revoke": {
+      "post": {
+        "description": "Closes the access at once, for every version; the membership stays.",
+        "operationId": "revoke_consent_profile_v3_collectives__collective_id__consent_revoke_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "collective_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Collective Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsentStateRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "INVALID_AUTHENTICATION_CREDENTIALS": {
+                    "summary": "Token decode failed",
+                    "value": {
+                      "detail": "INVALID_AUTHENTICATION_CREDENTIALS"
+                    }
+                  },
+                  "NOT_AUTHENTICATED": {
+                    "summary": "Missing or invalid authentication token",
+                    "value": {
+                      "detail": "NOT_AUTHENTICATED"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Missing or invalid authentication token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "FORBIDDEN": {
+                    "summary": "Not superuser or not verified",
+                    "value": {
+                      "detail": "FORBIDDEN"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Insufficient permissions"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "CONSENT_NOT_GIVEN": {
+                    "summary": "CONSENT_NOT_GIVEN",
+                    "value": {
+                      "detail": "CONSENT_NOT_GIVEN"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "CONSENT_NOT_GIVEN"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Revoke Consent",
+        "tags": [
+          "collective-policies"
+        ]
+      }
+    },
+    "/profile/v3/collectives/{collective_id}/members/{person_id}/data": {
+      "get": {
+        "description": "Which fields of an active member the leader may open; no values.",
+        "operationId": "get_member_data_profile_v3_collectives__collective_id__members__person_id__data_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "collective_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Collective Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "person_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Person Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemberDataRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "INVALID_AUTHENTICATION_CREDENTIALS": {
+                    "summary": "Token decode failed",
+                    "value": {
+                      "detail": "INVALID_AUTHENTICATION_CREDENTIALS"
+                    }
+                  },
+                  "NOT_AUTHENTICATED": {
+                    "summary": "Missing or invalid authentication token",
+                    "value": {
+                      "detail": "NOT_AUTHENTICATED"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Missing or invalid authentication token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "COLLECTIVE_NOT_VERIFIED": {
+                    "summary": "COLLECTIVE_NOT_VERIFIED",
+                    "value": {
+                      "detail": "COLLECTIVE_NOT_VERIFIED"
+                    }
+                  },
+                  "FORBIDDEN": {
+                    "summary": "Not superuser or not verified",
+                    "value": {
+                      "detail": "FORBIDDEN"
+                    }
+                  },
+                  "NOT_COLLECTIVE_PRINCIPAL": {
+                    "summary": "NOT_COLLECTIVE_PRINCIPAL",
+                    "value": {
+                      "detail": "NOT_COLLECTIVE_PRINCIPAL"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "COLLECTIVE_NOT_VERIFIED, FORBIDDEN, NOT_COLLECTIVE_PRINCIPAL"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "PERSON_NOT_FOUND": {
+                    "summary": "PERSON_NOT_FOUND",
+                    "value": {
+                      "detail": "PERSON_NOT_FOUND"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "PERSON_NOT_FOUND"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "EVENT_SERVICE_UNAVAILABLE": {
+                    "summary": "EVENT_SERVICE_UNAVAILABLE",
+                    "value": {
+                      "detail": "EVENT_SERVICE_UNAVAILABLE"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "EVENT_SERVICE_UNAVAILABLE"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Member Data",
+        "tags": [
+          "collective-policies"
+        ]
+      }
+    },
+    "/profile/v3/collectives/{collective_id}/members/{person_id}/data/{field_key}": {
+      "post": {
+        "description": "One field of one member, open when a valid consent of theirs to any version\nnames it. Journaled; the member is told, at most once an hour per leader.",
+        "operationId": "reveal_member_field_profile_v3_collectives__collective_id__members__person_id__data__field_key__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "collective_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Collective Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "person_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Person Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "field_key",
+            "required": true,
+            "schema": {
+              "title": "Field Key",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RevealedFieldRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "INVALID_AUTHENTICATION_CREDENTIALS": {
+                    "summary": "Token decode failed",
+                    "value": {
+                      "detail": "INVALID_AUTHENTICATION_CREDENTIALS"
+                    }
+                  },
+                  "NOT_AUTHENTICATED": {
+                    "summary": "Missing or invalid authentication token",
+                    "value": {
+                      "detail": "NOT_AUTHENTICATED"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Missing or invalid authentication token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "COLLECTIVE_NOT_VERIFIED": {
+                    "summary": "COLLECTIVE_NOT_VERIFIED",
+                    "value": {
+                      "detail": "COLLECTIVE_NOT_VERIFIED"
+                    }
+                  },
+                  "CONSENT_MISSING": {
+                    "summary": "CONSENT_MISSING",
+                    "value": {
+                      "detail": "CONSENT_MISSING"
+                    }
+                  },
+                  "FORBIDDEN": {
+                    "summary": "Not superuser or not verified",
+                    "value": {
+                      "detail": "FORBIDDEN"
+                    }
+                  },
+                  "NOT_COLLECTIVE_PRINCIPAL": {
+                    "summary": "NOT_COLLECTIVE_PRINCIPAL",
+                    "value": {
+                      "detail": "NOT_COLLECTIVE_PRINCIPAL"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "COLLECTIVE_NOT_VERIFIED, CONSENT_MISSING, FORBIDDEN, NOT_COLLECTIVE_PRINCIPAL"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "PERSON_NOT_FOUND": {
+                    "summary": "PERSON_NOT_FOUND",
+                    "value": {
+                      "detail": "PERSON_NOT_FOUND"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "PERSON_NOT_FOUND"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "ACCESS_FIELD_NOT_REQUESTED": {
+                    "summary": "ACCESS_FIELD_NOT_REQUESTED",
+                    "value": {
+                      "detail": "ACCESS_FIELD_NOT_REQUESTED"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "ACCESS_FIELD_NOT_REQUESTED"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "TOO_MANY_REQUESTS": {
+                    "summary": "TOO_MANY_REQUESTS",
+                    "value": {
+                      "detail": "TOO_MANY_REQUESTS"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "TOO_MANY_REQUESTS"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "EVENT_SERVICE_UNAVAILABLE": {
+                    "summary": "EVENT_SERVICE_UNAVAILABLE",
+                    "value": {
+                      "detail": "EVENT_SERVICE_UNAVAILABLE"
+                    }
+                  },
+                  "PERSONAL_DATA_UNAVAILABLE": {
+                    "summary": "PERSONAL_DATA_UNAVAILABLE",
+                    "value": {
+                      "detail": "PERSONAL_DATA_UNAVAILABLE"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "EVENT_SERVICE_UNAVAILABLE, PERSONAL_DATA_UNAVAILABLE"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Reveal Member Field",
+        "tags": [
+          "collective-policies"
+        ]
+      }
+    },
+    "/profile/v3/collectives/{collective_id}/policies": {
+      "get": {
+        "description": "Every version of the collective's policy, the latest first: for its leader,\nits active members and superusers.",
+        "operationId": "get_collective_policies_profile_v3_collectives__collective_id__policies_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "collective_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Collective Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CollectivePolicyRead"
+                  },
+                  "title": "Response Get Collective Policies Profile V3 Collectives  Collective Id  Policies Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "INVALID_AUTHENTICATION_CREDENTIALS": {
+                    "summary": "Token decode failed",
+                    "value": {
+                      "detail": "INVALID_AUTHENTICATION_CREDENTIALS"
+                    }
+                  },
+                  "NOT_AUTHENTICATED": {
+                    "summary": "Missing or invalid authentication token",
+                    "value": {
+                      "detail": "NOT_AUTHENTICATED"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Missing or invalid authentication token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "COLLECTIVE_NOT_VERIFIED": {
+                    "summary": "COLLECTIVE_NOT_VERIFIED",
+                    "value": {
+                      "detail": "COLLECTIVE_NOT_VERIFIED"
+                    }
+                  },
+                  "FORBIDDEN": {
+                    "summary": "Not superuser or not verified",
+                    "value": {
+                      "detail": "FORBIDDEN"
+                    }
+                  },
+                  "NOT_COLLECTIVE_MEMBER": {
+                    "summary": "NOT_COLLECTIVE_MEMBER",
+                    "value": {
+                      "detail": "NOT_COLLECTIVE_MEMBER"
+                    }
+                  },
+                  "NOT_COLLECTIVE_PRINCIPAL": {
+                    "summary": "NOT_COLLECTIVE_PRINCIPAL",
+                    "value": {
+                      "detail": "NOT_COLLECTIVE_PRINCIPAL"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "COLLECTIVE_NOT_VERIFIED, FORBIDDEN, NOT_COLLECTIVE_MEMBER, NOT_COLLECTIVE_PRINCIPAL"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "EVENT_SERVICE_UNAVAILABLE": {
+                    "summary": "EVENT_SERVICE_UNAVAILABLE",
+                    "value": {
+                      "detail": "EVENT_SERVICE_UNAVAILABLE"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "EVENT_SERVICE_UNAVAILABLE"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Collective Policies",
+        "tags": [
+          "collective-policies"
+        ]
+      },
+      "post": {
+        "description": "The leader of a confirmed collective publishes the next version: the fields\nit processes and why. Versions never change; any change of the fields, the\npurpose or the comment is a new version every active member is asked to agree\nto (`409 POLICY_UNCHANGED` when nothing changed).",
+        "operationId": "publish_collective_policy_profile_v3_collectives__collective_id__policies_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "collective_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Collective Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PolicyCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectivePolicyRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "INVALID_AUTHENTICATION_CREDENTIALS": {
+                    "summary": "Token decode failed",
+                    "value": {
+                      "detail": "INVALID_AUTHENTICATION_CREDENTIALS"
+                    }
+                  },
+                  "NOT_AUTHENTICATED": {
+                    "summary": "Missing or invalid authentication token",
+                    "value": {
+                      "detail": "NOT_AUTHENTICATED"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Missing or invalid authentication token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "COLLECTIVE_NOT_VERIFIED": {
+                    "summary": "COLLECTIVE_NOT_VERIFIED",
+                    "value": {
+                      "detail": "COLLECTIVE_NOT_VERIFIED"
+                    }
+                  },
+                  "FORBIDDEN": {
+                    "summary": "Not superuser or not verified",
+                    "value": {
+                      "detail": "FORBIDDEN"
+                    }
+                  },
+                  "NOT_COLLECTIVE_PRINCIPAL": {
+                    "summary": "NOT_COLLECTIVE_PRINCIPAL",
+                    "value": {
+                      "detail": "NOT_COLLECTIVE_PRINCIPAL"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "COLLECTIVE_NOT_VERIFIED, FORBIDDEN, NOT_COLLECTIVE_PRINCIPAL"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "POLICY_UNCHANGED": {
+                    "summary": "POLICY_UNCHANGED",
+                    "value": {
+                      "detail": "POLICY_UNCHANGED"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "POLICY_UNCHANGED"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "ACCESS_COMMENT_LENGTH": {
+                    "summary": "ACCESS_COMMENT_LENGTH",
+                    "value": {
+                      "detail": "ACCESS_COMMENT_LENGTH"
+                    }
+                  },
+                  "ACCESS_FIELD_NOT_GRANTABLE": {
+                    "summary": "ACCESS_FIELD_NOT_GRANTABLE",
+                    "value": {
+                      "detail": "ACCESS_FIELD_NOT_GRANTABLE"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "ACCESS_FIELD_NOT_GRANTABLE, ACCESS_COMMENT_LENGTH"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "TOO_MANY_REQUESTS": {
+                    "summary": "TOO_MANY_REQUESTS",
+                    "value": {
+                      "detail": "TOO_MANY_REQUESTS"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "TOO_MANY_REQUESTS"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "EVENT_SERVICE_UNAVAILABLE": {
+                    "summary": "EVENT_SERVICE_UNAVAILABLE",
+                    "value": {
+                      "detail": "EVENT_SERVICE_UNAVAILABLE"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "EVENT_SERVICE_UNAVAILABLE"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Publish Collective Policy",
+        "tags": [
+          "collective-policies"
+        ]
+      }
+    },
+    "/profile/v3/collectives/{collective_id}/policy-export": {
+      "post": {
+        "description": "The active members along the columns of the latest version: a cell is filled\nwhen a valid consent of the member, of any version, covers its field. Every\nexported member is journaled and told.",
+        "operationId": "export_collective_policy_profile_v3_collectives__collective_id__policy_export_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "collective_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Collective Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PolicyExportRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "INVALID_AUTHENTICATION_CREDENTIALS": {
+                    "summary": "Token decode failed",
+                    "value": {
+                      "detail": "INVALID_AUTHENTICATION_CREDENTIALS"
+                    }
+                  },
+                  "NOT_AUTHENTICATED": {
+                    "summary": "Missing or invalid authentication token",
+                    "value": {
+                      "detail": "NOT_AUTHENTICATED"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Missing or invalid authentication token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "COLLECTIVE_NOT_VERIFIED": {
+                    "summary": "COLLECTIVE_NOT_VERIFIED",
+                    "value": {
+                      "detail": "COLLECTIVE_NOT_VERIFIED"
+                    }
+                  },
+                  "FORBIDDEN": {
+                    "summary": "Not superuser or not verified",
+                    "value": {
+                      "detail": "FORBIDDEN"
+                    }
+                  },
+                  "NOT_COLLECTIVE_PRINCIPAL": {
+                    "summary": "NOT_COLLECTIVE_PRINCIPAL",
+                    "value": {
+                      "detail": "NOT_COLLECTIVE_PRINCIPAL"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "COLLECTIVE_NOT_VERIFIED, FORBIDDEN, NOT_COLLECTIVE_PRINCIPAL"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "POLICY_NOT_FOUND": {
+                    "summary": "POLICY_NOT_FOUND",
+                    "value": {
+                      "detail": "POLICY_NOT_FOUND"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "POLICY_NOT_FOUND"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "TOO_MANY_REQUESTS": {
+                    "summary": "TOO_MANY_REQUESTS",
+                    "value": {
+                      "detail": "TOO_MANY_REQUESTS"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "TOO_MANY_REQUESTS"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "EVENT_SERVICE_UNAVAILABLE": {
+                    "summary": "EVENT_SERVICE_UNAVAILABLE",
+                    "value": {
+                      "detail": "EVENT_SERVICE_UNAVAILABLE"
+                    }
+                  },
+                  "PERSONAL_DATA_UNAVAILABLE": {
+                    "summary": "PERSONAL_DATA_UNAVAILABLE",
+                    "value": {
+                      "detail": "PERSONAL_DATA_UNAVAILABLE"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "EVENT_SERVICE_UNAVAILABLE, PERSONAL_DATA_UNAVAILABLE"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Export Collective Policy",
+        "tags": [
+          "collective-policies"
+        ]
+      }
+    },
+    "/profile/v3/consents/my": {
+      "get": {
+        "description": "The collectives the caller has answered, with their last word to each.",
+        "operationId": "get_my_consents_profile_v3_consents_my_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/MyConsentRead"
+                  },
+                  "title": "Response Get My Consents Profile V3 Consents My Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "INVALID_AUTHENTICATION_CREDENTIALS": {
+                    "summary": "Token decode failed",
+                    "value": {
+                      "detail": "INVALID_AUTHENTICATION_CREDENTIALS"
+                    }
+                  },
+                  "NOT_AUTHENTICATED": {
+                    "summary": "Missing or invalid authentication token",
+                    "value": {
+                      "detail": "NOT_AUTHENTICATED"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Missing or invalid authentication token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "FORBIDDEN": {
+                    "summary": "Not superuser or not verified",
+                    "value": {
+                      "detail": "FORBIDDEN"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Insufficient permissions"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get My Consents",
+        "tags": [
+          "collective-policies"
+        ]
+      }
+    },
+    "/profile/v3/persons/{person_id}/contacts": {
+      "get": {
+        "description": "The contacts of the person the caller may see: their own, everything for a\nsuperuser, else the kinds whose audience the owner opened to the caller. A\nhidden kind and a missing one look the same.",
+        "operationId": "get_visible_contacts_profile_v3_persons__person_id__contacts_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "person_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Person Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/VisibleContactRead"
+                  },
+                  "title": "Response Get Visible Contacts Profile V3 Persons  Person Id  Contacts Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "INVALID_AUTHENTICATION_CREDENTIALS": {
+                    "summary": "Token decode failed",
+                    "value": {
+                      "detail": "INVALID_AUTHENTICATION_CREDENTIALS"
+                    }
+                  },
+                  "NOT_AUTHENTICATED": {
+                    "summary": "Missing or invalid authentication token",
+                    "value": {
+                      "detail": "NOT_AUTHENTICATED"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Missing or invalid authentication token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "FORBIDDEN": {
+                    "summary": "Not superuser or not verified",
+                    "value": {
+                      "detail": "FORBIDDEN"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Insufficient permissions"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Visible Contacts",
+        "tags": [
+          "person"
+        ]
+      }
+    },
+    "/profile/v3/profiles/my": {
+      "get": {
+        "description": "The whole profile of v2 and the passports, read as the owner (journaled).",
+        "operationId": "get_my_profile_v3_profile_v3_profiles_my_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyProfileReadV3"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "INVALID_AUTHENTICATION_CREDENTIALS": {
+                    "summary": "Token decode failed",
+                    "value": {
+                      "detail": "INVALID_AUTHENTICATION_CREDENTIALS"
+                    }
+                  },
+                  "NOT_AUTHENTICATED": {
+                    "summary": "Missing or invalid authentication token",
+                    "value": {
+                      "detail": "NOT_AUTHENTICATED"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Missing or invalid authentication token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "FORBIDDEN": {
+                    "summary": "Not superuser or not verified",
+                    "value": {
+                      "detail": "FORBIDDEN"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Insufficient permissions"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "PROFILE_NOT_FOUND": {
+                    "summary": "PROFILE_NOT_FOUND",
+                    "value": {
+                      "detail": "PROFILE_NOT_FOUND"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "PROFILE_NOT_FOUND"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get My Profile V3",
+        "tags": [
+          "profile"
+        ]
+      },
+      "post": {
+        "description": "As in v2, with the passports sealed in the same transaction.",
+        "operationId": "create_my_profile_v3_profile_v3_profiles_my_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MyProfileWriteV3"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyProfileReadV3"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "INVALID_AUTHENTICATION_CREDENTIALS": {
+                    "summary": "Token decode failed",
+                    "value": {
+                      "detail": "INVALID_AUTHENTICATION_CREDENTIALS"
+                    }
+                  },
+                  "NOT_AUTHENTICATED": {
+                    "summary": "Missing or invalid authentication token",
+                    "value": {
+                      "detail": "NOT_AUTHENTICATED"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Missing or invalid authentication token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "PROFILE_ALREADY_EXISTS": {
+                    "summary": "PROFILE_ALREADY_EXISTS",
+                    "value": {
+                      "detail": "PROFILE_ALREADY_EXISTS"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "PROFILE_ALREADY_EXISTS"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "ACCOUNT_LINK_OUT_OF_SYNC": {
+                    "summary": "ACCOUNT_LINK_OUT_OF_SYNC",
+                    "value": {
+                      "detail": "ACCOUNT_LINK_OUT_OF_SYNC"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "The account claims a person that the profile service has no link for"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create My Profile V3",
+        "tags": [
+          "profile"
+        ]
+      },
+      "put": {
+        "description": "Replaces the whole profile: a student card, a contact or a passport left out\nis removed; a passport that carries its `id` is kept and changed.",
+        "operationId": "put_my_profile_v3_profile_v3_profiles_my_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MyProfileWriteV3"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyProfileReadV3"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "INVALID_AUTHENTICATION_CREDENTIALS": {
+                    "summary": "Token decode failed",
+                    "value": {
+                      "detail": "INVALID_AUTHENTICATION_CREDENTIALS"
+                    }
+                  },
+                  "NOT_AUTHENTICATED": {
+                    "summary": "Missing or invalid authentication token",
+                    "value": {
+                      "detail": "NOT_AUTHENTICATED"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Missing or invalid authentication token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "FORBIDDEN": {
+                    "summary": "Not superuser or not verified",
+                    "value": {
+                      "detail": "FORBIDDEN"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Insufficient permissions"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "PROFILE_NOT_FOUND": {
+                    "summary": "PROFILE_NOT_FOUND",
+                    "value": {
+                      "detail": "PROFILE_NOT_FOUND"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "PROFILE_NOT_FOUND"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Put My Profile V3",
+        "tags": [
+          "profile"
+        ]
+      }
+    }
+  }
+}

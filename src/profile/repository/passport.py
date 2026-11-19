@@ -5,7 +5,7 @@ from typing import Any
 from uuid import UUID
 
 from fastapi_filter.contrib.sqlalchemy import Filter
-from sqlalchemy import ColumnElement, delete
+from sqlalchemy import ColumnElement, delete, select
 from sqlalchemy.orm import joinedload
 from sqlalchemy.sql.base import ExecutableOption
 
@@ -54,6 +54,16 @@ class PassportRepo(
         self, id: UUID, options: tuple[Any, ...] | None = (with_name_variant,)
     ) -> Model | None:
         return await super().get_by_id(id, options)
+
+    async def by_profile(self, profile_id: UUID) -> list[Model]:
+        stmt = (
+            select(Model)
+            .options(self.with_name_variant)
+            .where(Model.profile_id == profile_id)
+            .order_by(Model.created_at, Model.id)
+            .execution_options(populate_existing=True)
+        )
+        return list((await self.execute(stmt)).unique().scalars().all())
 
     async def clear_by_profile(self, profile_id: UUID):
         await self.execute(delete(Model).where(Model.profile_id == profile_id))

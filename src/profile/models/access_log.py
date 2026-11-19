@@ -12,7 +12,7 @@ from core.database.sqlalchemy.mixins.models import UUIDMixin
 from ._base import ModuleBase
 
 ACTIONS = tuple(action.value for action in AccessAction)
-VIAS = ("self", "superuser", "grant", "none")
+VIAS = ("self", "superuser", "grant", "consent", "none")
 
 
 class SensitiveAccessLogORM(ModuleBase, Base, UUIDMixin):
@@ -33,8 +33,10 @@ class SensitiveAccessLogORM(ModuleBase, Base, UUIDMixin):
             "ix_sensitive_access_log_actor_created", "actor_person_id", "created_at"
         ),
         Index("ix_sensitive_access_log_request", "request_id"),
+        Index("ix_sensitive_access_log_policy", "policy_id"),
         CheckConstraint(
-            "subject_person_id IS NOT NULL OR request_id IS NOT NULL",
+            "subject_person_id IS NOT NULL OR request_id IS NOT NULL "
+            "OR policy_id IS NOT NULL",
             name="ck_sensitive_access_log_subject",
         ),
     )
@@ -45,6 +47,7 @@ class SensitiveAccessLogORM(ModuleBase, Base, UUIDMixin):
     subject_person_id: Mapped[UUID | None]
     request_id: Mapped[UUID | None]
     grant_id: Mapped[UUID | None]
+    policy_id: Mapped[UUID | None]
     action: Mapped[str] = mapped_column(String(32))
     via: Mapped[str] = mapped_column(String(16))
     fields: Mapped[list[str]] = mapped_column(ARRAY(String(64)))

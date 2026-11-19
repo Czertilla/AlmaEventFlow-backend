@@ -9,6 +9,13 @@ from .event import EventLevelORM, EventORM, EventStatusORM, EventTypeORM
 from .link import EventLinkORM
 from .location import LocationORM
 from .member import MemberORM
+from .onboarding import (
+    CollectiveIntakeORM,
+    OnboardingEntryORM,
+    OnboardingORM,
+    OnboardingReportORM,
+    PersonIntakeORM,
+)
 from .organization import OrganizationORM
 from .participation import ParticipationORM
 from .person import PersonORM
@@ -21,6 +28,7 @@ __all__ = [
     "CalendarChangeLogORM",
     "CalendarSubscriptionORM",
     "CalendarSubscriptionTypeORM",
+    "CollectiveIntakeORM",
     "CollectiveORM",
     "EventLevelORM",
     "EventLinkORM",
@@ -30,8 +38,12 @@ __all__ = [
     "EventTypeORM",
     "LocationORM",
     "MemberORM",
+    "OnboardingEntryORM",
+    "OnboardingORM",
+    "OnboardingReportORM",
     "OrganizationORM",
     "ParticipationORM",
+    "PersonIntakeORM",
     "PersonORM",
     "RewardORM",
     "RoleORM",

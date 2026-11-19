@@ -247,6 +247,11 @@ class Settings(BaseSettings):
     ACCESS_EXPORTS_PER_HOUR: int = 30
     """Per account and process: how many access requests and exports it may make
     in an hour."""
+    POLICY_VERSIONS_PER_HOUR: int = 10
+    CONSENT_REVEALS_PER_HOUR: int = 120
+    """Per account and process: how many versions of a collective policy a leader
+    may publish and how many single fields of members it may open in an hour; the
+    export of a policy shares `ACCESS_EXPORTS_PER_HOUR`."""
 
     PROFILE_OUTBOX_BATCH_SIZE: int = 100
     PROFILE_OUTBOX_POLL_INTERVAL_SECONDS: float = 2.0
@@ -254,6 +259,29 @@ class Settings(BaseSettings):
     PROFILE_OUTBOX_RETRY_BASE_SECONDS: float = 30.0
     """Notifications of `profile` wait in a table until they are handed to `notify`;
     a failed hand-over is retried after this many seconds, doubling up to an hour."""
+
+    ONBOARDING_TTL_DAYS: int = 30
+    """An onboarding nobody answers closes as `expired` after this many days."""
+    ONBOARDING_COOLDOWN_DAYS: int = 7
+    """The side whose onboarding was declined, or who withdrew it, may open the
+    same pair again only after this many days; the other side may at any time."""
+    ONBOARDING_REQUESTS_PER_DAY: int = 5
+    """Onboardings a person may open as a candidate in 24 hours."""
+    ONBOARDING_INVITES_PER_DAY: int = 20
+    """Invitations a collective may send in 24 hours."""
+    ONBOARDING_MESSAGES_PER_HOUR: int = 20
+    """Messages one side may write into one onboarding in an hour."""
+
+    LIVE_HUB: str = "memory"
+    """Where live updates meet their streams: `memory` (one process: the monolith or
+    a service run with one worker) or `redis` (pub/sub over `REDIS_URL`, for several
+    workers or replicas, and for `profile` reaching the streams of `event`)."""
+    LIVE_HEARTBEAT_SECONDS: float = 15.0
+    LIVE_STREAM_MAX_SECONDS: float = 600.0
+    """A stream ends after this long and the client opens a new one with a new
+    ticket, so a stream never outlives the account's right to it for long."""
+    LIVE_TICKET_TTL_SECONDS: int = 60
+    LIVE_STREAMS_PER_PERSON: int = 5
 
     MAX_PAGE_SIZE: int = 100
     """Maximum number of items to be displayed on a single page.

@@ -121,7 +121,8 @@ def split_by_version(openapi: dict[str, Any]) -> dict[str, dict[str, Any]]:
 
 
 def generate_all() -> dict[str, dict[str, dict[str, Any]]]:
-    with ThreadPoolExecutor(max_workers=len(SERVICES)) as pool:
+    workers = int(os.environ.get("CONTRACT_WORKERS") or len(SERVICES))
+    with ThreadPoolExecutor(max_workers=workers) as pool:
         specs = list(pool.map(_generate, SERVICES))
     return {
         service: split_by_version(spec)

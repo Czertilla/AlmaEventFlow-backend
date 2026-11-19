@@ -1,3 +1,5 @@
+from uuid import UUID
+
 from pydantic import EmailStr, Field
 
 from core.schema.message.core import MQRequest
@@ -6,6 +8,7 @@ from core.schema.message.core import MQRequest
 class SendVerifyMessageRequest(MQRequest):
     token: str
     email: EmailStr
+    collective_id: UUID | None = None
 
 
 class SendResetPasswordMessageRequest(MQRequest):

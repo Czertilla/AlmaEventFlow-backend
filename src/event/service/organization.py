@@ -1,4 +1,5 @@
 from logging import getLogger
+from typing import Any
 
 from core.schema.message.org import OrganizationData
 from core.service.base import required_transaction
@@ -10,9 +11,15 @@ logger = getLogger(__name__)
 
 
 class OrganizationService(OrganizationEventService[OrganizationUOW]):
+    @staticmethod
+    def _data(organization: OrganizationData) -> dict[str, Any]:
+        """Only a collective keeps its university here."""
+        exclude = None if organization.type == "collective" else {"university_id"}
+        return organization.model_dump(exclude=exclude)
+
     @required_transaction
     async def _create(self, organization: OrganizationData):
-        data = organization.model_dump()
+        data = self._data(organization)
         if organization.type == "collective":
             collective = CollectiveORM(**data)
             session = self.uow.organizations.session
@@ -23,7 +30,7 @@ class OrganizationService(OrganizationEventService[OrganizationUOW]):
 
     @required_transaction
     async def _upsert(self, organization: OrganizationData):
-        data = organization.model_dump()
+        data = self._data(organization)
         if organization.type == "collective":
             await self.uow.organizations.session.merge(CollectiveORM(**data))
         else:

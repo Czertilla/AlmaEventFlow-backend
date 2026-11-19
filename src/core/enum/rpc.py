@@ -21,6 +21,8 @@ class OrgRPC(StrEnum):
 @prefix("rpc.profile.")
 class ProfileRPC(StrEnum):
     LINK_ACCOUNT = "link-account"
+    CONSENT_TODO = "consent-todo"
+    PERSON_ACCOUNTS = "person-accounts"
 
 
 @prefix("rpc.event.")

@@ -300,7 +300,9 @@ class UserService(BaseService[UserUOW]):
             await uow.commit()
         await publish_account_deleted(user_id)
 
-    async def request_verify(self, user_id: UUID) -> None:
+    async def request_verify(
+        self, user_id: UUID, *, collective_id: UUID | None = None
+    ) -> None:
         async with self.uow:
             user = await self._get(user_id)
             if not user.is_active:
@@ -318,7 +320,20 @@ class UserService(BaseService[UserUOW]):
                 ACCOUNT_TOKEN_LIFETIME,
             )
         logger.debug("Verification requested for user %s", user_id)
-        await send_verify_message(email=email, token=token)
+        await send_verify_message(email=email, token=token, collective_id=collective_id)
+
+    async def request_verify_by_email(
+        self, email: str, *, collective_id: UUID | None = None
+    ) -> None:
+        try:
+            user = await self.get_by_email(email)
+            await self.request_verify(user.id, collective_id=collective_id)
+        except (
+            AccountNotExistsError,
+            AccountInactiveError,
+            AccountAlreadyVerifiedError,
+        ):
+            return
 
     async def verify(self, token: str) -> UserDTO:
         try:

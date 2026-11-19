@@ -17,7 +17,7 @@ REQUEST_LIMIT = RateLimiter(lambda: settings.ACCESS_REQUESTS_PER_HOUR)
 EXPORT_LIMIT = RateLimiter(lambda: settings.ACCESS_EXPORTS_PER_HOUR)
 
 
-def _limited(limiter: RateLimiter):
+def limited(limiter: RateLimiter):
     async def check(user: UserJWTDep) -> None:
         wait = limiter.allow(user.id)
         if wait is not None:
@@ -26,5 +26,5 @@ def _limited(limiter: RateLimiter):
     return check
 
 
-RequestLimitDep = Annotated[None, Depends(_limited(REQUEST_LIMIT))]
-ExportLimitDep = Annotated[None, Depends(_limited(EXPORT_LIMIT))]
+RequestLimitDep = Annotated[None, Depends(limited(REQUEST_LIMIT))]
+ExportLimitDep = Annotated[None, Depends(limited(EXPORT_LIMIT))]

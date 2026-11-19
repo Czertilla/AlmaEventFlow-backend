@@ -1,3 +1,4 @@
+import json
 import re
 from typing import Any
 
@@ -171,3 +172,37 @@ def test_a_microservice_always_uses_kafka_not_a_shared_broker(
     assert spec["depends_on"]["kafka"]["condition"] == "service_healthy"
     assert spec["healthcheck"]["test"][:2] == ["CMD", "python"]
     assert PROBE in spec["healthcheck"]["test"]
+
+
+def _seconds(value: str) -> float:
+    match = re.fullmatch(r"(\d+)(ms|s|m|h)?", value)
+    assert match is not None, value
+    scale = {"ms": 0.001, "s": 1, "m": 60, "h": 3600, None: 1}[match.group(2)]
+    return int(match.group(1)) * scale
+
+
+def test_a_live_stream_outlasts_neither_traefik_nor_its_own_heartbeat() -> None:
+    from core.config.settings import Settings
+
+    defaults = Settings.model_fields
+    stream = defaults["LIVE_STREAM_MAX_SECONDS"].default
+    heartbeat = defaults["LIVE_HEARTBEAT_SECONDS"].default
+    flags = dict(
+        flag.split("=", 1)
+        for flag in _compose()["services"]["traefik"]["command"]
+        if "=" in flag
+    )
+    read = flags["--entryPoints.websecure.transport.respondingTimeouts.readTimeout"]
+
+    assert _seconds(read) > stream + heartbeat
+    assert heartbeat < 30
+
+
+@pytest.mark.parametrize("service", ["aef", "event"])
+def test_nothing_buffers_the_answers_of_the_service_that_streams(service: str) -> None:
+    labels = _labels(service)
+    middlewares = ",".join(v for k, v in labels.items() if k.endswith(".middlewares"))
+
+    assert "buffering" not in middlewares
+    assert "compress" not in middlewares
+    assert "buffering" not in json.dumps(_failover())

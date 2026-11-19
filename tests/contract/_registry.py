@@ -4,14 +4,17 @@ SCHEMA_PACKAGES = {
     "core_v1": "core.schema.v1",
     "event_v1": "event.api.v1.schema",
     "event_v2": "event.api.v2.schema",
+    "event_v3": "event.api.v3.schema",
     "geo_v1": "geo.api.v1.schema",
     "geo_v2": "geo.api.v2.schema",
     "notify_v1": "notify.api.v1.schema",
     "org_v1": "org.api.v1.schema",
     "profile_v1": "profile.api.v1.schema",
     "profile_v2": "profile.api.v2.schema",
+    "profile_v3": "profile.api.v3.schema",
     "user_v1": "user.api.v1.schema",
     "user_v2": "user.api.v2.schema",
+    "user_v3": "user.api.v3.schema",
 }
 
 RESPONSES: dict[str, tuple[str, dict[str, str]]] = {
@@ -101,6 +104,27 @@ RESPONSES: dict[str, tuple[str, dict[str, str]]] = {
             "member_profile.MemberProfileRead": (
                 "event.dto.member_profile:MemberProfileDTO"
             ),
+        },
+    ),
+    "event_v3": (
+        "event.api.v3.schema",
+        {
+            "collective.CollectiveCard": "event.dto.onboarding:CollectiveCardDTO",
+            "onboarding.CollectiveIntake": "event.dto.onboarding:CollectiveIntakeDTO",
+            "onboarding.OnboardingActions": "event.dto.onboarding:OnboardingActionsDTO",
+            "onboarding.OnboardingDetail": "event.dto.onboarding:OnboardingDetailDTO",
+            "onboarding.OnboardingEntry": "event.dto.onboarding:OnboardingEntryDTO",
+            "onboarding.OnboardingPerson": "event.dto.onboarding:OnboardingPersonDTO",
+            "onboarding.OnboardingRead": "event.dto.onboarding:OnboardingDTO",
+            "onboarding.OnboardingReportRead": (
+                "event.dto.onboarding:OnboardingReportDTO"
+            ),
+            "onboarding.PersonIntake": "event.dto.onboarding:PersonIntakeDTO",
+            "todo.ConsentTodo": "event.dto.todo:ConsentTodoDTO",
+            "todo.FillFieldsTodo": "event.dto.todo:FillFieldsTodoDTO",
+            "todo.TodoField": "event.dto.todo:TodoFieldDTO",
+            "todo.TodoItem": "event.dto.todo:TodoItemDTO",
+            "todo.TodoList": "event.dto.todo:TodoListDTO",
         },
     ),
     "geo_v1": (
@@ -199,6 +223,23 @@ RESPONSES: dict[str, tuple[str, dict[str, str]]] = {
             "visibility.VisibilityEntryRead": (
                 "profile.dto.visibility:VisibilityEntryDTO"
             ),
+        },
+    ),
+    "profile_v3": (
+        "profile.api.v3.schema",
+        {
+            "person.VisibleContactRead": "profile.dto.contact:ContactDTO",
+            "policy.CollectivePolicyRead": "profile.dto.consent:PolicyDTO",
+            "policy.ConsentStateRead": "profile.dto.consent:ConsentStateDTO",
+            "policy.ConsentSubjectRead": "profile.dto.consent:ConsentSubjectDTO",
+            "policy.MemberDataRead": "profile.dto.consent:MemberDataDTO",
+            "policy.MemberFieldRead": "profile.dto.consent:MemberFieldDTO",
+            "policy.MyConsentRead": "profile.dto.consent:MyConsentDTO",
+            "policy.PolicyExportRead": "profile.dto.consent:PolicyExportDTO",
+            "policy.RevealedFieldRead": "profile.dto.consent:RevealedFieldDTO",
+            "profile.MyNameVariantRead": "profile.dto.my_profile:MyNameVariantDTO",
+            "profile.MyPassportRead": "profile.dto.my_profile:MyPassportReadDTO",
+            "profile.MyProfileReadV3": "profile.dto.my_profile:MyProfileDTO",
         },
     ),
     "user_v1": (
