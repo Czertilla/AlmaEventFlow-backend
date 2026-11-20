@@ -757,7 +757,7 @@ is a defect, not a style choice.
   (`ui-field` and its parts: `ui-field-box`, `ui-field-label`, `ui-field-outline`, `ui-field-control`
   for the native `input`/`textarea`/`button` inside it, `ui-field-value` for a value that
   is not typed, `ui-field-foot`; `ui-field-title` for the heading of a group of controls and
-  `ui-toggle-row` for a switch), `ui-menu` and `ui-menu-item` (a list of options under a field),
+  `ui-toggle-row` for a switch, `--flat` for one that is a row of a card's list rather than a field), `ui-menu` and `ui-menu-item` (a list of options under a field),
   `ui-select-trigger` (the button of a select inside a field), `ui-popup` and `ui-option` (the
   floating list of a dropdown, with `ui-option--active|selected|disabled` and a leading
   `ui-option-icon` when the option has an `icon`), `ui-select-pill`
