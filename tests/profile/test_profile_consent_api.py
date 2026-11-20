@@ -703,3 +703,104 @@ async def test_the_owner_keeps_passports_in_the_profile_of_v3(
     assert removed.json()["passports"] == []
     assert journal and {row.via for row in journal} == {"self"}
     assert any("name_variant.fullname" in row.fields for row in journal)
+
+
+async def test_a_passport_may_have_no_expiry_date(
+    api: httpx.AsyncClient, world: World, profile_engine: AsyncEngine
+) -> None:
+    written = await api.put(
+        f"{V3}/profiles/my",
+        json={
+            "surname": "Alice",
+            "name": "Ivan",
+            "passports": [
+                {"number": NUMBER},
+                {"number": "4510 111111", "expire_date": "2031-02-03"},
+            ],
+        },
+        headers=world.alice_h,
+    )
+    assert written.status_code == 200, written.text
+    by_number = {p["number"]: p for p in written.json()["passports"]}
+    undated, dated = by_number[NUMBER], by_number["4510 111111"]
+    stored = await _sql(
+        profile_engine,
+        "SELECT id, expire_date FROM passport WHERE profile_id = :p",
+        p=world.alice,
+    )
+    read = await api.get(f"{V3}/profiles/my", headers=world.alice_h)
+    mine_v1 = await api.get(f"{V1}/passports/my", headers=world.alice_h)
+    my_one_v1 = await api.get(
+        f"{V1}/passports/my/{undated['id']}", headers=world.alice_h
+    )
+    all_v1 = await api.get(f"{V1}/passports", params={"limit": 100}, headers=ADMIN)
+    one_v1 = await api.get(f"{V1}/passports/{undated['id']}", headers=ADMIN)
+    patched = await api.patch(
+        f"{V1}/passports/{undated['id']}", json={"is_foreign": True}, headers=ADMIN
+    )
+    cleared = await api.patch(
+        f"{V1}/passports/{dated['id']}", json={"expire_date": None}, headers=ADMIN
+    )
+
+    assert undated["expire_date"] is None
+    assert dated["expire_date"] == "2031-02-03"
+    assert {row.id: row.expire_date for row in stored}[UUID(undated["id"])] is None
+    assert {p["id"]: p["expire_date"] for p in read.json()["passports"]} == {
+        undated["id"]: None,
+        dated["id"]: "2031-02-03",
+    }
+    assert mine_v1.status_code == 200, mine_v1.text
+    assert [p["id"] for p in mine_v1.json()["items"]] == [dated["id"]]
+    assert mine_v1.json()["pagination"]["total"] == 1
+    assert (my_one_v1.status_code, my_one_v1.json()["detail"]) == (
+        404,
+        "PASSPORT_NOT_FOUND",
+    )
+    assert all_v1.status_code == 200, all_v1.text
+    listed = {p["id"] for p in all_v1.json()["items"]}
+    assert dated["id"] in listed and undated["id"] not in listed
+    assert (one_v1.status_code, one_v1.json()["detail"]) == (404, "PASSPORT_NOT_FOUND")
+    assert (patched.status_code, patched.json()["detail"]) == (
+        404,
+        "PASSPORT_NOT_FOUND",
+    )
+    assert cleared.status_code == 422, cleared.text
+
+
+async def test_an_empty_expiry_date_is_nothing_to_fill(
+    api: httpx.AsyncClient,
+    world: World,
+    profile_sessionmaker: async_sessionmaker[AsyncSession],
+) -> None:
+    policy = await _published(api, world, ["passport.number", "passport.expire_date"])
+    await _agreed(api, world, world.alice_h, policy)
+    service = CollectivePolicyService(ConsentUOW(profile_sessionmaker))
+    active = {world.collective: JOINED_LONG_AGO}
+    before = await service.todo(world.alice, active)
+    written = await api.put(
+        f"{V3}/profiles/my",
+        json={"surname": "Alice", "name": "Ivan", "passports": [{"number": NUMBER}]},
+        headers=world.alice_h,
+    )
+    assert written.status_code == 200, written.text
+    after = await service.todo(world.alice, active)
+    state = await api.get(_url(world, "consent"), headers=world.alice_h)
+    expiry = await _reveal(api, world, world.alice, "passport.expire_date")
+    exported = await _export(api, world)
+
+    [item] = before
+    assert [f.key for f in item.missing_fields] == [
+        "passport.number",
+        "passport.expire_date",
+    ]
+    assert after == []
+    assert state.json()["empty_fields"] == []
+    assert expiry.status_code == 200, expiry.text
+    assert expiry.json()["values"] == [None]
+    assert exported.status_code == 200, exported.text
+    subjects = exported.json()["subjects"]
+    [alice] = [s for s in subjects if s["person_id"] == str(world.alice)]
+    assert alice["records"] == [
+        {"passport.number": NUMBER, "passport.expire_date": None}
+    ]
+    assert alice["missing_fields"] == []

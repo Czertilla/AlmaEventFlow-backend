@@ -17,3 +17,8 @@ class NameVariantNotExistsException(VancedHTTPException):
 class PassportOwnershipException(VancedHTTPException):
     status_code = status.HTTP_403_FORBIDDEN
     detail = ErrorCode.UNABLE_TO_OVERRIDE_PASSPORT_OWNERSHIP
+
+
+class PassportExpireDateRequired(VancedHTTPException):
+    status_code = status.HTTP_422_UNPROCESSABLE_CONTENT
+    detail = ErrorCode.PASSPORT_EXPIRE_DATE_REQUIRED

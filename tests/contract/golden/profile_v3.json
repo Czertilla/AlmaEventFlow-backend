@@ -901,7 +901,7 @@
       "dto": {
         "dropped": [],
         "mapped": {
-          "expire_date": "2026-01-01",
+          "expire_date": null,
           "id": null,
           "is_foreign": false,
           "issued_authority": null,
@@ -911,7 +911,7 @@
         }
       },
       "dump": {
-        "expire_date": "2026-01-01",
+        "expire_date": null,
         "id": null,
         "is_foreign": false,
         "issued_authority": null,
@@ -920,11 +920,9 @@
         "number": "x"
       },
       "fields_set": [
-        "expire_date",
         "number"
       ],
       "input": {
-        "expire_date": "2026-01-01",
         "number": "x"
       }
     }

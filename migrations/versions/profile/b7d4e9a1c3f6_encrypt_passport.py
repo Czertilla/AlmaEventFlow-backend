@@ -21,7 +21,7 @@ PLAIN: tuple[tuple[str, sa.types.TypeEngine[Any], bool], ...] = (
     ("number", sa.String(length=32), False),
     ("issued_authority", sa.String(), True),
     ("issued_date", sa.Date(), True),
-    ("expire_date", sa.Date(), False),
+    ("expire_date", sa.Date(), True),
 )
 
 

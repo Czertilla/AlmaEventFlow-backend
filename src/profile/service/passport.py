@@ -14,6 +14,7 @@ from profile.dto.passport import (
 )
 from profile.exc.passport import (
     NameVariantNotExistsException,
+    PassportExpireDateRequired,
     PassportNotExistsException,
     PassportOwnershipException,
 )
@@ -45,7 +46,13 @@ def _stored(passport: PassportORM) -> dict[str, Any]:
     }
 
 
+DATED = PassportORM.expire_date.is_not(None)
+
+
 class PassportService(BaseService[PassportUOW | ProfilePassportUOW]):
+    """The passport CRUD of the administration. It sees only passports with an
+    expiry date: one without is kept by its owner in the aggregate profile."""
+
     @property
     def _personal_data(self) -> PersonalDataService:
         return PersonalDataService(self.uow)
@@ -125,7 +132,7 @@ class PassportService(BaseService[PassportUOW | ProfilePassportUOW]):
     @required_transaction
     async def _read(self, passport_id: UUID) -> PassportORM:
         passport = await self.uow.passports.get_by_id(passport_id)
-        if passport is None:
+        if passport is None or passport.expire_date is None:
             raise PassportNotExistsException()
         return passport
 
@@ -199,7 +206,7 @@ class PassportService(BaseService[PassportUOW | ProfilePassportUOW]):
     ) -> PageDTO[PassportDTO]:
         async with self.uow as uow:
             passports, total = await uow.passports.search(
-                PassportFilter.from_dto(filter), page_params
+                PassportFilter.from_dto(filter), page_params, scope=[DATED]
             )
             result = PageDTO(
                 items=await self._to_dtos(list(passports), viewer),
@@ -221,7 +228,7 @@ class PassportService(BaseService[PassportUOW | ProfilePassportUOW]):
             passports, total = await uow.passports.search(
                 PassportFilter.from_dto(filter),
                 page_params,
-                scope=[PassportORM.profile_id == profile_id],
+                scope=[PassportORM.profile_id == profile_id, DATED],
             )
             result = PageDTO(
                 items=await self._to_dtos(list(passports), viewer),
@@ -235,6 +242,10 @@ class PassportService(BaseService[PassportUOW | ProfilePassportUOW]):
     async def patch(
         self, passport_patch: PassportPatchDTO, viewer: ViewerDTO
     ) -> PassportDTO:
+        if passport_patch.expire_date is None and "expire_date" in (
+            passport_patch.fields_set
+        ):
+            raise PassportExpireDateRequired()
         async with self.uow as uow:
             passport_data = dto_dict(passport_patch, only_set=True, exclude={"id"})
             updated = await self._update(passport_patch.id, passport_data)

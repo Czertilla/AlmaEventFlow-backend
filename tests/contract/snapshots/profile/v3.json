@@ -565,9 +565,16 @@
       "MyPassportData": {
         "properties": {
           "expire_date": {
-            "format": "date",
-            "title": "Expire Date",
-            "type": "string"
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expire Date"
           },
           "id": {
             "anyOf": [
@@ -630,8 +637,7 @@
           }
         },
         "required": [
-          "number",
-          "expire_date"
+          "number"
         ],
         "title": "MyPassportData",
         "type": "object"
@@ -656,9 +662,16 @@
             "title": "Edited At"
           },
           "expire_date": {
-            "format": "date",
-            "title": "Expire Date",
-            "type": "string"
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expire Date"
           },
           "id": {
             "format": "uuid",

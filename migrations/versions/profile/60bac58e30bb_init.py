@@ -116,7 +116,7 @@ def upgrade() -> None:
         sa.Column("id", sa.Uuid(), nullable=False),
         sa.Column("profile_id", sa.Uuid(), nullable=False),
         sa.Column("number", sa.String(length=32), nullable=False),
-        sa.Column("expire_date", sa.Date(), nullable=False),
+        sa.Column("expire_date", sa.Date(), nullable=True),
         sa.Column("is_foreign", sa.Boolean(), nullable=False),
         sa.Column("issued_date", sa.Date(), nullable=True),
         sa.Column("issued_authority", sa.String(), nullable=True),

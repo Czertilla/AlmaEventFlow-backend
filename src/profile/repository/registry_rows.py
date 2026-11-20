@@ -97,7 +97,8 @@ class RegistryRowsRepo(SQLAlchemyRepository[PersonORM]):
         self, person_id: UUID, fields: Collection[PersonalField]
     ) -> set[str]:
         """The keys of `fields` the person has a value for: a stored row that
-        matches the field and holds any of its columns. One `EXISTS` per field,
+        matches the field and holds any of its columns (any such row, for a field
+        that `may_be_absent`). One `EXISTS` per field,
         nothing is read or decrypted."""
         checks: list[tuple[str, Any]] = []
         for field in fields:
@@ -124,10 +125,11 @@ class RegistryRowsRepo(SQLAlchemyRepository[PersonORM]):
                 stmt = select(literal(1)).select_from(
                     own.join(up, up.c[parent.row] == own.c[source.row])
                 )
-            conditions = [
-                belongs,
-                or_(*(own.c[column.column].is_not(None) for column in field.columns)),
-            ]
+            conditions = [belongs]
+            if not field.may_be_absent:
+                conditions.append(
+                    or_(*(own.c[c.column].is_not(None) for c in field.columns))
+                )
             if first.where is not None:
                 conditions.append(cast(own.c[first.where[0]], String) == first.where[1])
             checks.append((field.key, exists(stmt.where(*conditions))))

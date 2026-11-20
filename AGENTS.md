@@ -187,7 +187,10 @@ sharing one codebase and one dependency-resolution graph:
   words them (`utils/apiErrors.ts`). The student detail routes are `/{student_id:uuid}`: registered
   before `degrees` and `groups`, a plain `{student_id}` swallowed `GET /students/degrees|groups` (422).
 - The old `/my` endpoints stay: v1 for person, profile and contacts; the student card is read and written only
-  through `/profile/v2/profiles/my`. Passports are the owner's (`/passports/my`) and superusers'.
+  through `/profile/v2/profiles/my`. Passports are the owner's (`/passports/my`) and superusers'. A passport's
+  `expire_date` is optional (`/profile/v3/profiles/my`); the released v1 schema requires it, so the v1 passport
+  endpoints see only passports that have one (`PassportService`, ADR 0007). A registry field a row may rightly lack
+  is `may_be_absent`: `RegistryRowsRepo.filled` counts it once the row exists.
 - **Sensitive fields are encrypted, and only `PersonalDataService` touches them**
   (`service/personal_data.py`, `profile/crypto`, `docs/adr/0003-encryption-of-personal-data.md`). A registry field with
   `encrypted=True` lives in `bytea` columns (checked at start) holding `[format][dek_version][nonce][AES-GCM]`, its AAD

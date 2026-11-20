@@ -28,7 +28,7 @@ class MyPassportData(BaseModel, ToDTOMixinV1):
         description="Keeps and changes an existing passport; one left out is deleted.",
     )
     number: str = Field(min_length=1, max_length=32)
-    expire_date: datetime.date
+    expire_date: datetime.date | None = None
     is_foreign: bool = False
     issued_date: datetime.date | None = None
     issued_authority: str | None = Field(default=None, max_length=512)
@@ -58,7 +58,7 @@ class MyNameVariantRead(FromDTOMixinV1, BaseModel):
 class MyPassportRead(FromDTOMixinV1, BaseModel):
     id: UUID
     number: str
-    expire_date: datetime.date
+    expire_date: datetime.date | None
     is_foreign: bool
     issued_date: datetime.date | None
     issued_authority: str | None

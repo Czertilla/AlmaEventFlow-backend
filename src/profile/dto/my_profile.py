@@ -35,7 +35,7 @@ class MyNameVariantDTO:
 @dataclass(frozen=True, slots=True)
 class MyPassportDTO:
     number: str
-    expire_date: datetime.date
+    expire_date: datetime.date | None = None
     is_foreign: bool = False
     issued_date: datetime.date | None = None
     issued_authority: str | None = None
@@ -47,7 +47,7 @@ class MyPassportDTO:
 class MyPassportReadDTO:
     id: UUID
     number: str
-    expire_date: datetime.date
+    expire_date: datetime.date | None
     is_foreign: bool
     issued_date: datetime.date | None
     issued_authority: str | None

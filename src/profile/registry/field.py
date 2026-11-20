@@ -45,6 +45,8 @@ class PersonalField:
     grantable: bool = True
     blind_index: bool = False
     deprecated: bool = False
+    # a row may rightly lack it (an expiry date): filled once the row exists
+    may_be_absent: bool = False
 
     @property
     def configurable(self) -> bool:

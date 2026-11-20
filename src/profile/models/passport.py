@@ -34,7 +34,7 @@ class PassportORM(ModuleBase, Base, UUIDMixin, TimestampMixin):
         ForeignKey("profile.id", ondelete="CASCADE")
     )
     number: Mapped[bytes] = mapped_column(LargeBinary)
-    expire_date: Mapped[bytes] = mapped_column(LargeBinary)
+    expire_date: Mapped[bytes | None] = mapped_column(LargeBinary)
     is_foreign: Mapped[bool]
     issued_date: Mapped[bytes | None] = mapped_column(LargeBinary)
     issued_authority: Mapped[bytes | None] = mapped_column(LargeBinary)

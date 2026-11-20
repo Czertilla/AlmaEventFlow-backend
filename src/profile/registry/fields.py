@@ -110,10 +110,13 @@ FIELDS: tuple[PersonalField, ...] = (
         "Дата выдачи паспорта",
         Column("passport", "issued_date", kind="date"),
     ),
-    _encrypted(
-        "passport.expire_date",
-        "Срок действия паспорта",
-        Column("passport", "expire_date", kind="date"),
+    replace(
+        _encrypted(
+            "passport.expire_date",
+            "Срок действия паспорта",
+            Column("passport", "expire_date", kind="date"),
+        ),
+        may_be_absent=True,
     ),
     _sensitive(
         "name_variant.fullname",
