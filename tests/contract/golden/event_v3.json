@@ -971,7 +971,6 @@
           }
         ],
         "policy_id": "6dbb097b-f24b-5336-9736-f70b182eea35",
-        "purpose": "x",
         "state": "current",
         "text": "x",
         "text_hash": "x",
@@ -981,7 +980,6 @@
         "comment",
         "fields",
         "policy_id",
-        "purpose",
         "state",
         "text",
         "text_hash",
@@ -996,7 +994,6 @@
           }
         ],
         "policy_id": "6dbb097b-f24b-5336-9736-f70b182eea35",
-        "purpose": "x",
         "state": "current",
         "text": "x",
         "text_hash": "x",
@@ -1013,7 +1010,6 @@
           }
         ],
         "policy_id": "6dbb097b-f24b-5336-9736-f70b182eea35",
-        "purpose": "x",
         "state": "current",
         "text": "x",
         "text_hash": "x",
@@ -1023,7 +1019,6 @@
         "comment",
         "fields",
         "policy_id",
-        "purpose",
         "state",
         "text",
         "text_hash",
@@ -1038,7 +1033,6 @@
           }
         ],
         "policy_id": "6dbb097b-f24b-5336-9736-f70b182eea35",
-        "purpose": "x",
         "state": "current",
         "text": "x",
         "text_hash": "x",
@@ -1134,7 +1128,6 @@
             }
           ],
           "policy_id": "cb5ad9bc-95df-54ce-ac86-72d24e49b401",
-          "purpose": "x",
           "state": "current",
           "text": "x",
           "text_hash": "x",
@@ -1240,7 +1233,6 @@
             }
           ],
           "policy_id": "cb5ad9bc-95df-54ce-ac86-72d24e49b401",
-          "purpose": "x",
           "state": "current",
           "text": "x",
           "text_hash": "x",
@@ -1362,7 +1354,6 @@
                 }
               ],
               "policy_id": "d84aea43-dd1c-522e-b292-393a37105cce",
-              "purpose": "x",
               "state": "current",
               "text": "x",
               "text_hash": "x",
@@ -1469,7 +1460,6 @@
                 }
               ],
               "policy_id": "d84aea43-dd1c-522e-b292-393a37105cce",
-              "purpose": "x",
               "state": "current",
               "text": "x",
               "text_hash": "x",

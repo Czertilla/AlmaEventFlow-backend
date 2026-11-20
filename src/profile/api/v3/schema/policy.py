@@ -19,12 +19,12 @@ class PolicyCreate(BaseModel, ToDTOMixinV1):
         description="Keys of grantable fields "
         "(`GET /profile/v2/access-requests/fields`).",
     )
-    purpose: str = Field(
+    comment: str | None = Field(
+        default=None,
         max_length=4000,
-        description="Why the leader processes the data. Its length after trimming is "
-        "bounded by the server settings.",
+        description="Optional. Its length after trimming is bounded by the server "
+        "settings.",
     )
-    comment: str | None = Field(default=None, max_length=4000)
 
 
 class CollectivePolicyRead(FromDTOMixinV1, BaseModel):
@@ -32,7 +32,6 @@ class CollectivePolicyRead(FromDTOMixinV1, BaseModel):
     collective_id: UUID
     collective_name: str
     version: int
-    purpose: str
     comment: str | None
     text: str = Field(description="The text a member agrees to, kept with the version.")
     text_hash: str = Field(description="SHA-256 of `text`, hex.")

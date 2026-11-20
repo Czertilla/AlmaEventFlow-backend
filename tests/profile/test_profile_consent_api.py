@@ -22,7 +22,6 @@ V1 = "/profile/v1"
 V2 = "/profile/v2"
 V3 = "/profile/v3"
 ADMIN = principal(superuser=True)
-PURPOSE = "Списки на выезды и пропуска на площадки"
 PHONE = "+7 900 000-00-00"
 NUMBER = "4510 246813"
 
@@ -92,7 +91,7 @@ async def _publish(
 ) -> httpx.Response:
     return await api.post(
         _url(world, "policies"),
-        json={"fields": fields, "purpose": PURPOSE, **body},
+        json={"fields": fields, **body},
         headers=world.leader_h if headers is None else headers,
     )
 
@@ -217,14 +216,18 @@ async def test_a_leader_publishes_versions_and_the_members_are_told(
         "passport.number",
     ]
     assert "«Ансамбль»" in first["text"] and "версия 1" in first["text"]
-    assert "Телефон, Номер паспорта" in first["text"] and PURPOSE in first["text"]
+    assert "Телефон, Номер паспорта" in first["text"]
+    assert "Цель" not in first["text"] and "Комментарий" not in first["text"]
+    assert "purpose" not in first and first["comment"] is None
     assert first["text_hash"] == _hash(first)
     assert same.status_code == 409
     assert same.json()["detail"] == "POLICY_UNCHANGED"
     assert second["version"] == 2
     assert "Только телефон" in second["text"]
+    assert second["comment"] == "Только телефон, паспорт не нужен"
     assert title == "Политика доступа к данным коллектива"
     assert "опубликовал" in body and "Номер паспорта" in body
+    assert "Цель" not in body
     assert data["kind"] == "collective_policy"
     assert data["policy_id"] == first["id"]
     assert len(await _notices(profile_engine, world.bob)) == 2
@@ -236,7 +239,7 @@ async def test_only_the_leader_of_a_confirmed_collective_publishes(
 ) -> None:
     by_member = await _publish(api, world, ["contact.phone"], headers=world.alice_h)
     not_grantable = await _publish(api, world, ["profile.workplace"])
-    short = await _publish(api, world, ["contact.phone"], purpose="Надо")
+    long = await _publish(api, world, ["contact.phone"], comment="а" * 501)
     event.unverified.add(world.collective)
     unverified = await _publish(api, world, ["contact.phone"])
 
@@ -245,7 +248,7 @@ async def test_only_the_leader_of_a_confirmed_collective_publishes(
         "NOT_COLLECTIVE_PRINCIPAL",
     )
     assert not_grantable.json()["detail"] == "ACCESS_FIELD_NOT_GRANTABLE"
-    assert short.json()["detail"] == "ACCESS_COMMENT_LENGTH"
+    assert long.json()["detail"] == "ACCESS_COMMENT_LENGTH"
     assert (unverified.status_code, unverified.json()["detail"]) == (
         403,
         "COLLECTIVE_NOT_VERIFIED",

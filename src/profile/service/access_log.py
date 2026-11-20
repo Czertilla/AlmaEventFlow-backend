@@ -43,7 +43,7 @@ def _entry(
         if by_self or row.actor_person_id is None
         else names.get(row.actor_person_id),
         request_id=row.request_id,
-        comment=request.comment if request else policy.purpose if policy else None,
+        comment=request.comment if request else policy.comment if policy else None,
         collective_name=request.collective_name
         if request
         else policy.collective_name

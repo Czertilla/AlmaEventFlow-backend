@@ -23,7 +23,6 @@ class ConsentTodo(FromDTOMixinV1, BaseModel):
         description="`consent_missing`: no valid consent (none yet, revoked, or given "
         "before the member came back); `consent_outdated`: a newer version."
     )
-    purpose: str
     comment: str | None
     text: str = Field(description="What the member agrees to.")
     text_hash: str = Field(description="SHA-256 of `text`, to send back on consent.")

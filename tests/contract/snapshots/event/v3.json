@@ -263,10 +263,6 @@
             "title": "Policy Id",
             "type": "string"
           },
-          "purpose": {
-            "title": "Purpose",
-            "type": "string"
-          },
           "state": {
             "$ref": "#/components/schemas/ConsentState",
             "description": "`consent_missing`: no valid consent (none yet, revoked, or given before the member came back); `consent_outdated`: a newer version."
@@ -290,7 +286,6 @@
           "policy_id",
           "version",
           "state",
-          "purpose",
           "comment",
           "text",
           "text_hash",

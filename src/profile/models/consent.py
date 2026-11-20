@@ -32,7 +32,6 @@ class CollectivePolicyORM(ModuleBase, Base, UUIDMixin):
     collective_id: Mapped[UUID]
     collective_name: Mapped[str] = mapped_column(String(128))
     version: Mapped[int]
-    purpose: Mapped[str] = mapped_column(Text)
     comment: Mapped[str | None] = mapped_column(Text)
     text: Mapped[str] = mapped_column(Text)
     text_hash: Mapped[str] = mapped_column(String(64))

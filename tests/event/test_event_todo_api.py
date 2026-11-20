@@ -74,7 +74,6 @@ def _todo(
         collective_name="Choir",
         policy_id=uuid4(),
         version=2,
-        purpose="Списки на выезды",
         text="Политика доступа",
         text_hash="0" * 64,
         fields=[PolicyFieldData(key="contact.phone", label="Телефон")],

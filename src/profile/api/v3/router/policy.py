@@ -64,8 +64,8 @@ async def publish_collective_policy(
     uow: ConsentUOWDep,
 ) -> CollectivePolicyRead:
     """The leader of a confirmed collective publishes the next version: the fields
-    it processes and why. Versions never change; any change of the fields, the
-    purpose or the comment is a new version every active member is asked to agree
+    it processes and an optional comment. Versions never change; any change of the
+    fields or the comment is a new version every active member is asked to agree
     to (`409 POLICY_UNCHANGED` when nothing changed)."""
     return CollectivePolicyRead.from_dto(
         await CollectivePolicyService(uow).publish(collective_id, data.to_dto(), viewer)

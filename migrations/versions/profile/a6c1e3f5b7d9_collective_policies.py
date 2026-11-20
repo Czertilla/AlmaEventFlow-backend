@@ -32,7 +32,6 @@ def upgrade() -> None:
         sa.Column("collective_id", sa.Uuid(), nullable=False),
         sa.Column("collective_name", sa.String(length=128), nullable=False),
         sa.Column("version", sa.Integer(), nullable=False),
-        sa.Column("purpose", sa.Text(), nullable=False),
         sa.Column("comment", sa.Text(), nullable=True),
         sa.Column("text", sa.Text(), nullable=False),
         sa.Column("text_hash", sa.String(length=64), nullable=False),

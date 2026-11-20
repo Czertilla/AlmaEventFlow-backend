@@ -37,7 +37,6 @@ async def on_consent_todo(
                     collective_name=item.policy.collective_name,
                     policy_id=item.policy.id,
                     version=item.policy.version,
-                    purpose=item.policy.purpose,
                     comment=item.policy.comment,
                     text=item.policy.text,
                     text_hash=item.policy.text_hash,

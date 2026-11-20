@@ -51,7 +51,6 @@ def policy_dto(policy: Policy) -> PolicyDTO:
         collective_id=policy.collective_id,
         collective_name=policy.collective_name,
         version=policy.version,
-        purpose=policy.purpose,
         comment=policy.comment,
         text=policy.text,
         text_hash=policy.text_hash,
@@ -65,13 +64,6 @@ def _policy_fields(keys: Sequence[str]) -> list[str]:
     if not keys or len(set(keys)) != len(keys) or not set(keys) <= allowed:
         raise AccessFieldNotGrantable()
     return [field.key for field in grantable_fields() if field.key in keys]
-
-
-def _bounded(text: str) -> str:
-    value = text.strip()
-    if not settings.COMMENT_MIN_LEN <= len(value) <= settings.COMMENT_MAX_LEN:
-        raise AccessCommentLength()
-    return value
 
 
 def _comment(text: str | None) -> str | None:
@@ -104,8 +96,8 @@ def _state_dto(
 
 class CollectivePolicyService(BaseService[ConsentUOW]):
     """The leader of a confirmed collective publishes versions of a policy: the
-    fields it processes and why. A member agrees to a version, and the consent
-    holds for the leader as a role until the member revokes it."""
+    fields it processes, with an optional comment. A member agrees to a version,
+    and the consent holds for the leader as a role until the member revokes it."""
 
     @property
     def _personal_data(self) -> PersonalDataService:
@@ -137,7 +129,6 @@ class CollectivePolicyService(BaseService[ConsentUOW]):
         self, collective_id: UUID, data: PolicyCreateDTO, viewer: ViewerDTO
     ) -> PolicyDTO:
         keys = _policy_fields(data.fields)
-        purpose = _bounded(data.purpose)
         comment = _comment(data.comment)
         lead = await require_lead(viewer, collective_id)
         members = await memberships(collective_id)
@@ -149,19 +140,17 @@ class CollectivePolicyService(BaseService[ConsentUOW]):
             current = await self._policies(collective_id)
             if current and (
                 set(current[0].fields) == set(keys)
-                and current[0].purpose == purpose
                 and current[0].comment == comment
             ):
                 raise PolicyUnchanged()
             version = (current[0].version if current else 0) + 1
-            text = policy_text(name, version, purpose, comment, keys)
+            text = policy_text(name, version, comment, keys)
             created = Policy.of(
                 await self.uow.policies.create(
                     {
                         "collective_id": collective_id,
                         "collective_name": name,
                         "version": version,
-                        "purpose": purpose,
                         "comment": comment,
                         "text": text,
                         "text_hash": text_hash(text),
@@ -186,7 +175,7 @@ class CollectivePolicyService(BaseService[ConsentUOW]):
         body = (
             f"Руководитель коллектива «{policy.collective_name}» {verb} политику "
             f"доступа к данным участников (версия {policy.version}): "
-            f"{labels(policy.fields)}. Цель: {policy.purpose} "
+            f"{labels(policy.fields)}. "
             "Подтвердите её в списке «Что сделать», если согласны."
         )
         await self._personal_data._tell_many(  # pyright: ignore[reportPrivateUsage]  # composed in this transaction

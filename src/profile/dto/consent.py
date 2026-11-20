@@ -9,7 +9,6 @@ from uuid import UUID
 @dataclass(frozen=True, slots=True)
 class PolicyCreateDTO:
     fields: list[str]
-    purpose: str
     comment: str | None = None
 
 
@@ -19,7 +18,6 @@ class PolicyDTO:
     collective_id: UUID
     collective_name: str
     version: int
-    purpose: str
     comment: str | None
     text: str
     text_hash: str

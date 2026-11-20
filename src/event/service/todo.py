@@ -66,7 +66,6 @@ def _consent_items(found: Sequence[ConsentTodoData]) -> list[TodoItemDTO]:
                         policy_id=item.policy_id,
                         version=item.version,
                         state=item.state,
-                        purpose=item.purpose,
                         comment=item.comment,
                         text=item.text,
                         text_hash=item.text_hash,

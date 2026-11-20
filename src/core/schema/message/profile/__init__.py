@@ -68,7 +68,6 @@ class ConsentTodoData(MQRequest):
     collective_name: str
     policy_id: UUID
     version: int
-    purpose: str
     comment: str | None = None
     text: str
     text_hash: str

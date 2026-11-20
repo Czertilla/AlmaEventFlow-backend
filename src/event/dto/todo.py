@@ -28,7 +28,6 @@ class ConsentTodoDTO:
     policy_id: UUID
     version: int
     state: ConsentState
-    purpose: str
     comment: str | None
     text: str
     text_hash: str

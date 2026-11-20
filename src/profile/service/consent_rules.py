@@ -26,7 +26,6 @@ class Policy:
     collective_id: UUID
     collective_name: str
     version: int
-    purpose: str
     comment: str | None
     text: str
     text_hash: str
@@ -40,7 +39,6 @@ class Policy:
             collective_id=policy.collective_id,
             collective_name=policy.collective_name,
             version=policy.version,
-            purpose=policy.purpose,
             comment=policy.comment,
             text=policy.text,
             text_hash=policy.text_hash,
@@ -75,7 +73,6 @@ def labels(keys: Collection[str]) -> str:
 def policy_text(
     collective_name: str,
     version: int,
-    purpose: str,
     comment: str | None,
     keys: Collection[str],
 ) -> str:
@@ -87,7 +84,6 @@ def policy_text(
         f"Руководитель коллектива «{collective_name}» (тот, кто занимает эту роль "
         "сейчас или займёт её позже) получает доступ к следующим данным участника: "
         f"{labels(keys)}.",
-        f"Цель: {purpose}",
     ]
     if comment:
         lines.append(f"Комментарий руководителя: {comment}")

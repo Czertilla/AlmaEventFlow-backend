@@ -58,10 +58,6 @@
             "title": "Id",
             "type": "string"
           },
-          "purpose": {
-            "title": "Purpose",
-            "type": "string"
-          },
           "text": {
             "description": "The text a member agrees to, kept with the version.",
             "title": "Text",
@@ -82,7 +78,6 @@
           "collective_id",
           "collective_name",
           "version",
-          "purpose",
           "comment",
           "text",
           "text_hash",
@@ -1095,6 +1090,7 @@
                 "type": "null"
               }
             ],
+            "description": "Optional. Its length after trimming is bounded by the server settings.",
             "title": "Comment"
           },
           "fields": {
@@ -1106,17 +1102,10 @@
             "minItems": 1,
             "title": "Fields",
             "type": "array"
-          },
-          "purpose": {
-            "description": "Why the leader processes the data. Its length after trimming is bounded by the server settings.",
-            "maxLength": 4000,
-            "title": "Purpose",
-            "type": "string"
           }
         },
         "required": [
-          "fields",
-          "purpose"
+          "fields"
         ],
         "title": "PolicyCreate",
         "type": "object"
@@ -2202,7 +2191,7 @@
         ]
       },
       "post": {
-        "description": "The leader of a confirmed collective publishes the next version: the fields\nit processes and why. Versions never change; any change of the fields, the\npurpose or the comment is a new version every active member is asked to agree\nto (`409 POLICY_UNCHANGED` when nothing changed).",
+        "description": "The leader of a confirmed collective publishes the next version: the fields\nit processes and an optional comment. Versions never change; any change of the\nfields or the comment is a new version every active member is asked to agree\nto (`409 POLICY_UNCHANGED` when nothing changed).",
         "operationId": "publish_collective_policy_profile_v3_collectives__collective_id__policies_post",
         "parameters": [
           {
