@@ -804,3 +804,189 @@ async def test_an_empty_expiry_date_is_nothing_to_fill(
         {"passport.number": NUMBER, "passport.expire_date": None}
     ]
     assert alice["missing_fields"] == []
+
+
+async def test_a_passport_with_its_number_fills_whatever_else_it_lacks(
+    api: httpx.AsyncClient,
+    world: World,
+    profile_sessionmaker: async_sessionmaker[AsyncSession],
+) -> None:
+    keys = [
+        "passport.number",
+        "passport.issued_authority",
+        "passport.issued_date",
+        "passport.expire_date",
+    ]
+    policy = await _published(api, world, keys)
+    await _agreed(api, world, world.alice_h, policy)
+    service = CollectivePolicyService(ConsentUOW(profile_sessionmaker))
+    active = {world.collective: JOINED_LONG_AGO}
+    before = await service.todo(world.alice, active)
+    without_number = await api.put(
+        f"{V3}/profiles/my",
+        json={
+            "surname": "Alice",
+            "name": "Ivan",
+            "passports": [{"issued_authority": "Consulate of Ruritania"}],
+        },
+        headers=world.alice_h,
+    )
+    written = await api.put(
+        f"{V3}/profiles/my",
+        json={"surname": "Alice", "name": "Ivan", "passports": [{"number": NUMBER}]},
+        headers=world.alice_h,
+    )
+    after = await service.todo(world.alice, active)
+    exported = await _export(api, world)
+
+    [item] = before
+    assert [f.key for f in item.missing_fields] == keys
+    assert without_number.status_code == 422
+    assert written.status_code == 200, written.text
+    assert after == []
+    [alice] = [
+        s for s in exported.json()["subjects"] if s["person_id"] == str(world.alice)
+    ]
+    assert alice["records"] == [
+        {
+            "passport.number": NUMBER,
+            "passport.issued_authority": None,
+            "passport.issued_date": None,
+            "passport.expire_date": None,
+        }
+    ]
+    assert alice["missing_fields"] == []
+
+
+async def test_an_optional_field_the_member_has_none_of_is_nothing_to_fill(
+    api: httpx.AsyncClient,
+    world: World,
+    profile_sessionmaker: async_sessionmaker[AsyncSession],
+) -> None:
+    policy = await _published(
+        api, world, ["contact.tg", "student.group", "passport.number"]
+    )
+    await _agreed(api, world, world.alice_h, policy)
+    service = CollectivePolicyService(ConsentUOW(profile_sessionmaker))
+    active = {world.collective: JOINED_LONG_AGO}
+    absent = f"{V3}/profiles/my/absent-fields"
+
+    before = await service.todo(world.alice, active)
+    refused = await api.post(
+        absent, json={"keys": ["passport.number"]}, headers=world.alice_h
+    )
+    unknown = await api.post(absent, json={"keys": ["nope"]}, headers=world.alice_h)
+    declared = await api.post(
+        absent, json={"keys": ["contact.tg"]}, headers=world.alice_h
+    )
+    no_tg = await service.todo(world.alice, active)
+    await _fill(api, world.alice_h)
+    no_student = await service.todo(world.alice, active)
+    listed = await api.get(absent, headers=world.alice_h)
+    state = await api.get(_url(world, "consent"), headers=world.alice_h)
+    withdrawn = await api.delete(f"{absent}/contact.tg", headers=world.alice_h)
+    again = await service.todo(world.alice, active)
+    await api.post(absent, json={"keys": ["contact.tg"]}, headers=world.alice_h)
+    filled = await api.put(
+        f"{V3}/profiles/my",
+        json={
+            "surname": "Alice",
+            "name": "Ivan",
+            "contacts": [{"type": "tg", "value": "@alice"}],
+            "passports": [{"number": NUMBER}],
+        },
+        headers=world.alice_h,
+    )
+    after_value = await api.get(absent, headers=world.alice_h)
+
+    [item] = before
+    assert [(f.key, f.optional) for f in item.missing_fields] == [
+        ("contact.tg", True),
+        ("student.group", True),
+        ("passport.number", False),
+    ]
+    assert (refused.status_code, refused.json()["detail"]) == (
+        422,
+        "FIELD_NOT_OPTIONAL",
+    )
+    assert (unknown.status_code, unknown.json()["detail"]) == (404, "FIELD_NOT_FOUND")
+    assert declared.json() == {"keys": ["contact.tg"]}
+    [item] = no_tg
+    assert [f.key for f in item.missing_fields] == ["student.group", "passport.number"]
+    assert no_student == []
+    assert listed.json()["keys"] == [
+        "contact.tg",
+        "student.group",
+        "student.student_id",
+        "student.study_terms",
+    ]
+    assert state.json()["empty_fields"] == []
+    assert withdrawn.json()["keys"] == [
+        "student.group",
+        "student.student_id",
+        "student.study_terms",
+    ]
+    [item] = again
+    assert [f.key for f in item.missing_fields] == ["contact.tg"]
+    assert filled.status_code == 200, filled.text
+    assert "contact.tg" not in after_value.json()["keys"]
+
+
+async def test_anyone_reads_the_policy_in_force_before_joining(
+    api: httpx.AsyncClient, world: World
+) -> None:
+    none = await api.get(_url(world, "policy"), headers=world.outsider_h)
+    await _published(api, world, ["contact.phone"])
+    latest = await _published(api, world, ["contact.phone", "passport.number"])
+
+    found = await api.get(_url(world, "policy"), headers=world.outsider_h)
+
+    assert none.status_code == 200 and none.json() is None
+    assert found.json()["id"] == latest["id"]
+    assert [f["key"] for f in found.json()["fields"]] == [
+        "contact.phone",
+        "passport.number",
+    ]
+
+
+async def test_the_agreement_given_while_joining_is_recorded_for_its_version(
+    api: httpx.AsyncClient,
+    world: World,
+    profile_engine: AsyncEngine,
+    profile_sessionmaker: async_sessionmaker[AsyncSession],
+) -> None:
+    service = CollectivePolicyService(ConsentUOW(profile_sessionmaker))
+    [(before,)] = await _sql(profile_engine, "SELECT clock_timestamp()")
+    nothing = await service.consent_on_joining(
+        world.collective, world.alice, uuid4(), "ua", before, JOINED_LONG_AGO
+    )
+    first = await _published(api, world, ["contact.phone"])
+    [(agreed_at,)] = await _sql(profile_engine, "SELECT clock_timestamp()")
+    await _published(api, world, ["contact.phone", "passport.number"])
+    user_id = uuid4()
+
+    recorded = await service.consent_on_joining(
+        world.collective, world.alice, user_id, "pytest-browser/1.0", agreed_at,
+        JOINED_LONG_AGO,
+    )
+    again = await service.consent_on_joining(
+        world.collective, world.alice, user_id, None, agreed_at, JOINED_LONG_AGO
+    )
+    rows = await _sql(
+        profile_engine,
+        "SELECT policy_id, text_hash, user_agent, actor_user_id "
+        "FROM policy_consent WHERE subject_person_id = :p",
+        p=world.alice,
+    )
+    state = await api.get(_url(world, "consent"), headers=world.alice_h)
+
+    assert nothing is None
+    assert str(recorded) == str(again) == first["id"]
+    [(policy_id, digest, agent, actor)] = rows
+    assert (str(policy_id), digest, agent, actor) == (
+        first["id"],
+        _hash(first),
+        "pytest-browser/1.0",
+        user_id,
+    )
+    assert state.json()["state"] == "consent_outdated"

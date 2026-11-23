@@ -82,23 +82,35 @@
       "dto": {
         "dropped": [],
         "mapped": {
+          "is_open": true,
           "is_verified": true,
+          "joined": true,
+          "order_by": "name",
           "search": "x",
           "university_id": "4d3d2598-a540-5699-b778-bd6c990bcaf3"
         }
       },
       "dump": {
+        "is_open": true,
         "is_verified": true,
+        "joined": true,
+        "order_by": "name",
         "search": "x",
         "university_id": "4d3d2598-a540-5699-b778-bd6c990bcaf3"
       },
       "fields_set": [
+        "is_open",
         "is_verified",
+        "joined",
+        "order_by",
         "search",
         "university_id"
       ],
       "input": {
+        "is_open": true,
         "is_verified": true,
+        "joined": true,
+        "order_by": "name",
         "search": "x",
         "university_id": "4d3d2598-a540-5699-b778-bd6c990bcaf3"
       }
@@ -107,13 +119,19 @@
       "dto": {
         "dropped": [],
         "mapped": {
+          "is_open": null,
           "is_verified": null,
+          "joined": null,
+          "order_by": "name",
           "search": null,
           "university_id": null
         }
       },
       "dump": {
+        "is_open": null,
         "is_verified": null,
+        "joined": null,
+        "order_by": "name",
         "search": null,
         "university_id": null
       },
@@ -173,6 +191,30 @@
       "input": {
         "is_open": true
       }
+    }
+  },
+  "onboarding.OnboardingAcceptance": {
+    "full": {
+      "dump": {
+        "comment": "x",
+        "consent": true
+      },
+      "fields_set": [
+        "comment",
+        "consent"
+      ],
+      "input": {
+        "comment": "x",
+        "consent": true
+      }
+    },
+    "required": {
+      "dump": {
+        "comment": null,
+        "consent": false
+      },
+      "fields_set": [],
+      "input": {}
     }
   },
   "onboarding.OnboardingActions": {
@@ -865,18 +907,22 @@
   "onboarding.OnboardingRequestCreate": {
     "full": {
       "dump": {
-        "comment": "x"
+        "comment": "x",
+        "consent": true
       },
       "fields_set": [
-        "comment"
+        "comment",
+        "consent"
       ],
       "input": {
-        "comment": "x"
+        "comment": "x",
+        "consent": true
       }
     },
     "required": {
       "dump": {
-        "comment": null
+        "comment": null,
+        "consent": false
       },
       "fields_set": [],
       "input": {}
@@ -967,7 +1013,8 @@
         "fields": [
           {
             "key": "x",
-            "label": "x"
+            "label": "x",
+            "optional": true
           }
         ],
         "policy_id": "6dbb097b-f24b-5336-9736-f70b182eea35",
@@ -990,7 +1037,8 @@
         "fields": [
           {
             "key": "x",
-            "label": "x"
+            "label": "x",
+            "optional": true
           }
         ],
         "policy_id": "6dbb097b-f24b-5336-9736-f70b182eea35",
@@ -1006,7 +1054,8 @@
         "fields": [
           {
             "key": "x",
-            "label": "x"
+            "label": "x",
+            "optional": false
           }
         ],
         "policy_id": "6dbb097b-f24b-5336-9736-f70b182eea35",
@@ -1046,7 +1095,8 @@
         "fields": [
           {
             "key": "x",
-            "label": "x"
+            "label": "x",
+            "optional": true
           }
         ]
       },
@@ -1057,7 +1107,8 @@
         "fields": [
           {
             "key": "x",
-            "label": "x"
+            "label": "x",
+            "optional": true
           }
         ]
       }
@@ -1067,7 +1118,8 @@
         "fields": [
           {
             "key": "x",
-            "label": "x"
+            "label": "x",
+            "optional": false
           }
         ]
       },
@@ -1088,21 +1140,25 @@
     "full": {
       "dump": {
         "key": "x",
-        "label": "x"
+        "label": "x",
+        "optional": true
       },
       "fields_set": [
         "key",
-        "label"
+        "label",
+        "optional"
       ],
       "input": {
         "key": "x",
-        "label": "x"
+        "label": "x",
+        "optional": true
       }
     },
     "required": {
       "dump": {
         "key": "x",
-        "label": "x"
+        "label": "x",
+        "optional": false
       },
       "fields_set": [
         "key",
@@ -1124,7 +1180,8 @@
           "fields": [
             {
               "key": "x",
-              "label": "x"
+              "label": "x",
+              "optional": true
             }
           ],
           "policy_id": "cb5ad9bc-95df-54ce-ac86-72d24e49b401",
@@ -1176,7 +1233,8 @@
           "fields": [
             {
               "key": "x",
-              "label": "x"
+              "label": "x",
+              "optional": true
             }
           ]
         },
@@ -1229,7 +1287,8 @@
           "fields": [
             {
               "key": "x",
-              "label": "x"
+              "label": "x",
+              "optional": true
             }
           ],
           "policy_id": "cb5ad9bc-95df-54ce-ac86-72d24e49b401",
@@ -1281,7 +1340,8 @@
           "fields": [
             {
               "key": "x",
-              "label": "x"
+              "label": "x",
+              "optional": true
             }
           ]
         },
@@ -1350,7 +1410,8 @@
               "fields": [
                 {
                   "key": "x",
-                  "label": "x"
+                  "label": "x",
+                  "optional": true
                 }
               ],
               "policy_id": "d84aea43-dd1c-522e-b292-393a37105cce",
@@ -1402,7 +1463,8 @@
               "fields": [
                 {
                   "key": "x",
-                  "label": "x"
+                  "label": "x",
+                  "optional": true
                 }
               ]
             },
@@ -1456,7 +1518,8 @@
               "fields": [
                 {
                   "key": "x",
-                  "label": "x"
+                  "label": "x",
+                  "optional": true
                 }
               ],
               "policy_id": "d84aea43-dd1c-522e-b292-393a37105cce",
@@ -1508,7 +1571,8 @@
               "fields": [
                 {
                   "key": "x",
-                  "label": "x"
+                  "label": "x",
+                  "optional": true
                 }
               ]
             },

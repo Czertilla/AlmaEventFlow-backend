@@ -22,6 +22,7 @@ class ViewerDTO:
 class AccessFieldDTO:
     key: str
     label: str
+    optional: bool = False
 
 
 @dataclass(frozen=True, slots=True)

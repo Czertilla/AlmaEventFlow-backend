@@ -1,7 +1,7 @@
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Header, Query
 
 from core.dependencies.auth import UserJWTDep
 from core.schema.user import UserJWT
@@ -13,6 +13,7 @@ from event.api.v3.docs import (
     INVITE_ERRORS,
     REQUEST_ERRORS,
 )
+from event.api.v3.router.onboarding import policy_consent
 from event.api.v3.schema.collective import CollectiveCard, CollectiveDirectoryFilter
 from event.api.v3.schema.onboarding import (
     CollectiveIntake,
@@ -23,6 +24,7 @@ from event.api.v3.schema.onboarding import (
 )
 from event.dependency.onboarding import OnboardingUOWDep
 from event.dto.member_profile import ProfileViewerDTO
+from event.enum.onboarding import DirectoryOrder
 from event.service.onboarding import OnboardingService
 
 router = APIRouter(prefix="/collectives", tags=["onboarding"])
@@ -41,12 +43,25 @@ async def get_collective_directory(
     search: Annotated[str | None, Query(max_length=128)] = None,
     university_id: UUID | None = None,
     is_verified: bool | None = None,
+    is_open: Annotated[
+        bool | None, Query(description="Whether the collective takes requests.")
+    ] = None,
+    joined: Annotated[
+        bool | None,
+        Query(description="Collectives the caller leads or is an active member of."),
+    ] = None,
+    order_by: DirectoryOrder = DirectoryOrder.NAME,
     page_param: PageParamV1 = Depends(PageParamV1),
 ) -> PageV1[CollectiveCard]:
     """Collectives to look for and ask to join, by name, with how the caller
     stands to each."""
     filter = CollectiveDirectoryFilter(
-        search=search, university_id=university_id, is_verified=is_verified
+        search=search,
+        university_id=university_id,
+        is_verified=is_verified,
+        is_open=is_open,
+        joined=joined,
+        order_by=order_by,
     )
     return PageV1[CollectiveCard].from_dto(
         await OnboardingService(uow).directory(
@@ -70,11 +85,17 @@ async def request_onboarding(
     body: OnboardingRequestCreate,
     user: UserJWTDep,
     uow: OnboardingUOWDep,
+    user_agent: Annotated[str | None, Header()] = None,
 ) -> OnboardingDetail:
     """The caller asks to join a confirmed collective that takes requests. Not for
     its leader, a member or a former member (the leader brings them back)."""
     return OnboardingDetail.from_dto(
-        await OnboardingService(uow).request(_viewer(user), collective_id, body.comment)
+        await OnboardingService(uow).request(
+            _viewer(user),
+            collective_id,
+            body.comment,
+            policy_consent(body.consent, user, user_agent),
+        )
     )
 
 

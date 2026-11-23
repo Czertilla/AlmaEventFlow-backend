@@ -10,6 +10,7 @@ from .fields import (
     encrypted_tables,
     get_field,
     grantable_fields,
+    optional_keys,
     sensitive_fields_of,
     source_of,
 )
@@ -31,6 +32,7 @@ __all__ = [
     "encrypted_tables",
     "get_field",
     "grantable_fields",
+    "optional_keys",
     "sensitive_fields_of",
     "source_of",
     "validate_registry",

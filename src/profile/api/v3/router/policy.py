@@ -51,6 +51,16 @@ async def get_collective_policies(
     ]
 
 
+@router.get(f"{COLLECTIVE}/policy", responses={**auth_responses()})
+async def get_collective_policy(
+    collective_id: UUID, viewer: VerifiedViewerDep, uow: ConsentUOWDep
+) -> CollectivePolicyRead | None:
+    """The version in force, for anyone who considers joining; none when the
+    collective has no policy."""
+    policy = await CollectivePolicyService(uow).latest(collective_id)
+    return CollectivePolicyRead.from_dto(policy) if policy else None
+
+
 @router.post(
     f"{COLLECTIVE}/policies",
     status_code=status.HTTP_201_CREATED,

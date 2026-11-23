@@ -23,6 +23,7 @@ class ProfileRPC(StrEnum):
     LINK_ACCOUNT = "link-account"
     CONSENT_TODO = "consent-todo"
     PERSON_ACCOUNTS = "person-accounts"
+    ONBOARDING_CONSENT = "onboarding-consent"
 
 
 @prefix("rpc.event.")

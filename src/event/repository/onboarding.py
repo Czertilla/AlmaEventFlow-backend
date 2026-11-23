@@ -20,9 +20,14 @@ from sqlalchemy.orm import aliased
 
 from core.database.sqlalchemy.core import SQLAlchemyRepository
 from core.dto.pagination import PageParams
-from event.dto.onboarding import CollectiveDirectoryFilterDTO, OnboardingFilterDTO
+from event.dto.onboarding import (
+    CollectiveDirectoryFilterDTO,
+    OnboardingFilterDTO,
+    PolicyConsentDTO,
+)
 from event.enum.onboarding import (
     OPEN,
+    DirectoryOrder,
     OnboardingEntryKind,
     OnboardingSide,
     OnboardingStatus,
@@ -156,6 +161,7 @@ class OnboardingRepo(SQLAlchemyRepository[Model]):
         side: OnboardingSide,
         author: UUID | None,
         body: str | None = None,
+        consent: PolicyConsentDTO | None = None,
     ) -> None:
         await self.execute(
             insert(OnboardingEntryORM).values(
@@ -167,8 +173,26 @@ class OnboardingRepo(SQLAlchemyRepository[Model]):
                 author_side=side.value,
                 author_person_id=author,
                 body=body,
+                consent=consent is not None,
+                user_id=consent.user_id if consent else None,
+                user_agent=(consent.user_agent or "")[:512] or None
+                if consent
+                else None,
             )
         )
+
+    async def consent_entry(self, onboarding_id: UUID) -> OnboardingEntryORM | None:
+        """The decision with which the candidate agreed to the policy."""
+        stmt = (
+            select(OnboardingEntryORM)
+            .where(
+                OnboardingEntryORM.onboarding_id == onboarding_id,
+                OnboardingEntryORM.consent.is_(True),
+            )
+            .order_by(OnboardingEntryORM.created_at.desc())
+            .limit(1)
+        )
+        return (await self.execute(stmt)).scalar_one_or_none()
 
     async def entries(self, onboarding_id: UUID) -> list[OnboardingEntryORM]:
         stmt = (
@@ -452,6 +476,8 @@ class DirectoryRepo(SQLAlchemyRepository[CollectiveORM]):
         filter: CollectiveDirectoryFilterDTO,
         page: PageParams,
         ids: Sequence[UUID] | None = None,
+        *,
+        viewer: UUID | None = None,
     ) -> tuple[list[Row[Any]], int]:
         clauses: list[ColumnElement[bool]] = []
         if ids is not None:
@@ -462,6 +488,22 @@ class DirectoryRepo(SQLAlchemyRepository[CollectiveORM]):
             clauses.append(CollectiveORM.university_id == filter.university_id)
         if filter.is_verified is not None:
             clauses.append(CollectiveORM.is_verified.is_(filter.is_verified))
+        closed = exists().where(
+            CollectiveIntakeORM.collective_id == CollectiveORM.id,
+            CollectiveIntakeORM.is_closed,
+        )
+        if filter.is_open is not None:
+            clauses.append(~closed if filter.is_open else closed)
+        if filter.joined is not None:
+            mine = or_(
+                (CollectiveORM.principal_id == viewer).is_(true()),
+                exists().where(
+                    MemberORM.collective_id == CollectiveORM.id,
+                    MemberORM.person_id == viewer,
+                    MemberORM.is_active,
+                ),
+            )
+            clauses.append(mine if filter.joined else ~mine)
         where = and_(true(), *clauses)
         total = (
             await self.execute(
@@ -473,10 +515,12 @@ class DirectoryRepo(SQLAlchemyRepository[CollectiveORM]):
             .where(MemberORM.collective_id == CollectiveORM.id, MemberORM.is_active)
             .scalar_subquery()
         )
-        closed = exists().where(
-            CollectiveIntakeORM.collective_id == CollectiveORM.id,
-            CollectiveIntakeORM.is_closed,
-        )
+        key = {
+            DirectoryOrder.NAME: CollectiveORM.name.asc(),
+            DirectoryOrder.NAME_DESC: CollectiveORM.name.desc(),
+            DirectoryOrder.MEMBERS: members.asc(),
+            DirectoryOrder.MEMBERS_DESC: members.desc(),
+        }[filter.order_by]
         stmt = (
             select(
                 CollectiveORM.id,
@@ -490,7 +534,7 @@ class DirectoryRepo(SQLAlchemyRepository[CollectiveORM]):
             )
             .outerjoin(University, University.id == CollectiveORM.university_id)
             .where(where)
-            .order_by(CollectiveORM.name, CollectiveORM.id)
+            .order_by(key, CollectiveORM.name, CollectiveORM.id)
             .offset(page.offset)
             .limit(page.limit)
         )

@@ -11,6 +11,8 @@ from core.schema.message.profile import (
     ConsentTodoData,
     ConsentTodoRequest,
     ConsentTodoResponse,
+    OnboardingConsentRequest,
+    OnboardingConsentResponse,
     PolicyFieldData,
 )
 
@@ -46,12 +48,33 @@ async def on_consent_todo(
                     ],
                     state=item.state,
                     missing_fields=[
-                        PolicyFieldData(key=f.key, label=f.label)
+                        PolicyFieldData(key=f.key, label=f.label, optional=f.optional)
                         for f in item.missing_fields
                     ],
                 )
                 for item in items
             ]
+        )
+
+    return await rpc_respond(_call())
+
+
+@router.subscriber(ProfileRPC.ONBOARDING_CONSENT)
+async def on_onboarding_consent(
+    request: OnboardingConsentRequest, uow: ConsentUOW = ConsentUOWDep
+) -> MQResponse[OnboardingConsentResponse]:
+    from profile.service.collective_policy import CollectivePolicyService
+
+    async def _call() -> OnboardingConsentResponse:
+        return OnboardingConsentResponse(
+            policy_id=await CollectivePolicyService(uow).consent_on_joining(
+                request.collective_id,
+                request.person_id,
+                request.user_id,
+                request.user_agent,
+                request.agreed_at,
+                request.activated_at,
+            )
         )
 
     return await rpc_respond(_call())

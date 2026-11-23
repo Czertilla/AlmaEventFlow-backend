@@ -123,11 +123,15 @@ MESSAGE_TABLES = {
     "PersonDelete": "person",
     "PersonLinkData": "person_account",
     "LinkAccountRequest": "person_account",
+    "PersonAccountsRequest": "person_account",
+    "PersonAccountsResponse": "person_account",
     "MembershipData": "policy_consent",
     "ConsentTodoRequest": "policy_consent",
     "PolicyFieldData": "collective_policy_field",
     "ConsentTodoData": "collective_policy",
     "ConsentTodoResponse": "collective_policy",
+    "OnboardingConsentRequest": "policy_consent",
+    "OnboardingConsentResponse": "policy_consent",
 }
 
 

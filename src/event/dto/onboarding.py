@@ -4,10 +4,19 @@ from uuid import UUID
 
 from event.enum.onboarding import (
     CollectiveRelation,
+    DirectoryOrder,
     OnboardingEntryKind,
     OnboardingSide,
     OnboardingStatus,
 )
+
+
+@dataclass(frozen=True, slots=True)
+class PolicyConsentDTO:
+    """The candidate agrees to the collective's data policy, from their account."""
+
+    user_id: UUID
+    user_agent: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -114,3 +123,6 @@ class CollectiveDirectoryFilterDTO:
     search: str | None = None
     university_id: UUID | None = None
     is_verified: bool | None = None
+    is_open: bool | None = None
+    joined: bool | None = None
+    order_by: DirectoryOrder = DirectoryOrder.NAME

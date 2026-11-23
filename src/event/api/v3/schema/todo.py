@@ -12,6 +12,11 @@ from event.dto.todo import TodoKind
 class TodoField(FromDTOMixinV1, BaseModel):
     key: str
     label: str
+    optional: bool = Field(
+        default=False,
+        description="The person may have none and say so "
+        "(`POST /profile/v3/profiles/my/absent-fields`).",
+    )
 
     model_config = ConfigDict(from_attributes=True)
 

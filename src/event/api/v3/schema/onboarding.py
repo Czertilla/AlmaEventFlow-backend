@@ -99,6 +99,11 @@ class OnboardingDetail(FromDTOMixinV1, BaseModel):
 
 class OnboardingRequestCreate(BaseModel):
     comment: Comment = None
+    consent: bool = Field(
+        default=False,
+        description="The candidate agrees to the collective's data policy in force "
+        "now; it is recorded once they are a member. Ignored for the leader.",
+    )
 
 
 class OnboardingInviteCreate(BaseModel):
@@ -108,6 +113,14 @@ class OnboardingInviteCreate(BaseModel):
 
 class OnboardingDecision(BaseModel):
     comment: Comment = None
+
+
+class OnboardingAcceptance(OnboardingDecision):
+    consent: bool = Field(
+        default=False,
+        description="The candidate agrees to the collective's data policy in force "
+        "now; it is recorded once they are a member. Ignored for the leader.",
+    )
 
 
 class OnboardingMessageCreate(BaseModel):

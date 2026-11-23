@@ -12,7 +12,12 @@ from core.dto.pagination import PageDTO, PageParamDTO, PaginationDTO
 from core.enum.notify import NotificationCategory
 from core.enum.rpc import ProfileRPC
 from core.schema.message.notify import NotificationRequest
-from core.schema.message.profile import PersonAccountsRequest, PersonAccountsResponse
+from core.schema.message.profile import (
+    OnboardingConsentRequest,
+    OnboardingConsentResponse,
+    PersonAccountsRequest,
+    PersonAccountsResponse,
+)
 from core.service.base import BaseService, required_transaction
 from core.utils.live import LiveEvent, LiveTopic, publish
 from core.utils.notify import send_notification
@@ -29,6 +34,7 @@ from event.dto.onboarding import (
     OnboardingPersonDTO,
     OnboardingReportDTO,
     PersonIntakeDTO,
+    PolicyConsentDTO,
 )
 from event.enum.onboarding import (
     CLOSING,
@@ -90,6 +96,9 @@ class _Changes:
     notices: list[NotificationRequest] = field(
         default_factory=list[NotificationRequest]
     )
+    consents: list[OnboardingConsentRequest] = field(
+        default_factory=list[OnboardingConsentRequest]
+    )
 
     def changed(self, onboarding_id: UUID, people: Collection[UUID | None]) -> None:
         self.onboardings.setdefault(onboarding_id, set()).update(
@@ -97,6 +106,16 @@ class _Changes:
         )
 
     async def tell(self) -> None:
+        for consent in self.consents:
+            try:
+                await rpc_call(
+                    ProfileRPC.ONBOARDING_CONSENT,
+                    consent,
+                    OnboardingConsentResponse,
+                    timeout_s=RPC_TIMEOUT_S,
+                )
+            except Exception:
+                logger.exception("The consent of a new member was not recorded")
         for onboarding_id, people in self.onboardings.items():
             await publish(people, LiveEvent(LiveTopic.ONBOARDING, str(onboarding_id)))
         everyone = {p for people in self.onboardings.values() for p in people}
@@ -197,6 +216,7 @@ class OnboardingService(BaseService[OnboardingUOW]):
         side: OnboardingSide,
         author: UUID,
         comment: str | None,
+        consent: PolicyConsentDTO | None = None,
     ) -> OnboardingORM:
         try:
             onboarding = await self.uow.onboardings.open(
@@ -210,7 +230,14 @@ class OnboardingService(BaseService[OnboardingUOW]):
             else OnboardingEntryKind.INVITE
         )
         await self.uow.onboardings.add_entry(
-            onboarding.id, collective.id, person_id, kind, side, author, _clean(comment)
+            onboarding.id,
+            collective.id,
+            person_id,
+            kind,
+            side,
+            author,
+            _clean(comment),
+            consent if side == OnboardingSide.CANDIDATE else None,
         )
         self._changes.changed(onboarding.id, [person_id, collective.principal_id])
         return onboarding
@@ -288,6 +315,7 @@ class OnboardingService(BaseService[OnboardingUOW]):
         author: UUID | None,
         comment: str | None,
         member_id: UUID | None = None,
+        consent: PolicyConsentDTO | None = None,
     ) -> OnboardingORM:
         closed = await self.uow.onboardings.close(
             onboarding.id, CLOSING[kind], member_id
@@ -300,6 +328,7 @@ class OnboardingService(BaseService[OnboardingUOW]):
             side,
             author,
             _clean(comment),
+            consent if side == OnboardingSide.CANDIDATE else None,
         )
         collective = await self.uow.onboardings.collective(onboarding.collective_id)
         self._changes.changed(
@@ -307,6 +336,25 @@ class OnboardingService(BaseService[OnboardingUOW]):
             [onboarding.person_id, collective.principal_id if collective else None],
         )
         return closed
+
+    @required_transaction
+    async def _hand_over_consent(self, onboarding: OnboardingORM) -> None:
+        agreed = await self.uow.onboardings.consent_entry(onboarding.id)
+        member = await self.uow.onboardings.membership(
+            onboarding.collective_id, onboarding.person_id
+        )
+        if agreed is None or agreed.user_id is None or member is None:
+            return
+        self._changes.consents.append(
+            OnboardingConsentRequest(
+                collective_id=onboarding.collective_id,
+                person_id=onboarding.person_id,
+                user_id=agreed.user_id,
+                user_agent=agreed.user_agent,
+                agreed_at=agreed.created_at,
+                activated_at=member.activated_at,
+            )
+        )
 
     def _notify(
         self,
@@ -334,7 +382,11 @@ class OnboardingService(BaseService[OnboardingUOW]):
         )
 
     async def request(
-        self, viewer: ProfileViewerDTO, collective_id: UUID, comment: str | None
+        self,
+        viewer: ProfileViewerDTO,
+        collective_id: UUID,
+        comment: str | None,
+        consent: PolicyConsentDTO | None = None,
     ) -> OnboardingDetailDTO:
         """The person asks to join: the collective is confirmed and takes
         requests, the person is not in it and has nothing open with it."""
@@ -359,7 +411,12 @@ class OnboardingService(BaseService[OnboardingUOW]):
             ):
                 raise OnboardingTooManyException()
             onboarding = await self._open(
-                collective, candidate, OnboardingSide.CANDIDATE, candidate, comment
+                collective,
+                candidate,
+                OnboardingSide.CANDIDATE,
+                candidate,
+                comment,
+                consent,
             )
             person = await uow.onboardings.person(candidate)
             who = _name(person.surname, person.name) if person else "Человек"
@@ -437,7 +494,11 @@ class OnboardingService(BaseService[OnboardingUOW]):
         return result
 
     async def accept(
-        self, viewer: ProfileViewerDTO, onboarding_id: UUID, comment: str | None
+        self,
+        viewer: ProfileViewerDTO,
+        onboarding_id: UUID,
+        comment: str | None,
+        consent: PolicyConsentDTO | None = None,
     ) -> OnboardingDetailDTO:
         """The awaited side agrees; the person becomes a member. A repeated
         acceptance answers the accepted onboarding and makes nothing."""
@@ -476,7 +537,9 @@ class OnboardingService(BaseService[OnboardingUOW]):
                     viewer.person_id,
                     comment,
                     member_id,
+                    consent,
                 )
+                await self._hand_over_consent(onboarding)
                 if side == OnboardingSide.LEADER:
                     self._notify(
                         [onboarding.person_id],
@@ -725,7 +788,9 @@ class OnboardingService(BaseService[OnboardingUOW]):
         may ask to join now."""
         async with self.uow as uow:
             await self._expire()
-            rows, total = await uow.directory.search(filter, page, ids)
+            rows, total = await uow.directory.search(
+                filter, page, ids, viewer=viewer.person_id
+            )
             collective_ids = [row.id for row in rows]
             memberships: dict[UUID, bool] = {}
             onboardings: dict[UUID, OnboardingORM] = {}

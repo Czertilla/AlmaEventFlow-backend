@@ -1,7 +1,7 @@
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Header, Query
 
 from core.dependencies.auth import SuperUserJWTDep, UserJWTDep
 from core.schema.error import auth_responses
@@ -14,6 +14,7 @@ from event.api.v3.docs import (
     REPORT_ERRORS,
 )
 from event.api.v3.schema.onboarding import (
+    OnboardingAcceptance,
     OnboardingDecision,
     OnboardingDetail,
     OnboardingFilter,
@@ -24,6 +25,7 @@ from event.api.v3.schema.onboarding import (
 )
 from event.dependency.onboarding import OnboardingUOWDep
 from event.dto.member_profile import ProfileViewerDTO
+from event.dto.onboarding import PolicyConsentDTO
 from event.enum.onboarding import OnboardingSide, OnboardingStatus
 from event.service.onboarding import OnboardingService
 
@@ -34,6 +36,12 @@ ONE = "/onboardings/{onboarding_id:uuid}"
 
 def _viewer(user: UserJWT) -> ProfileViewerDTO:
     return ProfileViewerDTO(person_id=user.person_id, is_superuser=user.is_superuser)
+
+
+def policy_consent(
+    agreed: bool, user: UserJWT, user_agent: str | None
+) -> PolicyConsentDTO | None:
+    return PolicyConsentDTO(user_id=user.id, user_agent=user_agent) if agreed else None
 
 
 @router.get("/onboardings", responses={**auth_responses()})
@@ -80,14 +88,22 @@ async def get_onboarding(
 @router.post(f"{ONE}/accept", responses={**DECISION_ERRORS})
 async def accept_onboarding(
     onboarding_id: UUID,
-    body: OnboardingDecision,
+    body: OnboardingAcceptance,
     user: UserJWTDep,
     uow: OnboardingUOWDep,
+    user_agent: Annotated[str | None, Header()] = None,
 ) -> OnboardingDetail:
     """The awaited side agrees and the candidate becomes a member; a repeated
-    acceptance answers the same onboarding and makes no second member."""
+    acceptance answers the same onboarding and makes no second member. The
+    candidate's `consent`, given here or with the request, is recorded by profile
+    for the version of the policy in force when it was given."""
     return OnboardingDetail.from_dto(
-        await OnboardingService(uow).accept(_viewer(user), onboarding_id, body.comment)
+        await OnboardingService(uow).accept(
+            _viewer(user),
+            onboarding_id,
+            body.comment,
+            policy_consent(body.consent, user, user_agent),
+        )
     )
 
 

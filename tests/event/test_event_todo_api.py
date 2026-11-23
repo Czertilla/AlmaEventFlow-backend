@@ -185,9 +185,11 @@ async def test_the_todo_list_gathers_marks_and_consents_in_one_answer(
     assert consent["collective_name"] == "Choir"
     assert consent["consent"]["state"] == "consent_missing"
     assert consent["consent"]["fields"] == [
-        {"key": "contact.phone", "label": "Телефон"}
+        {"key": "contact.phone", "label": "Телефон", "optional": False}
     ]
-    assert fill["fill"]["fields"] == [{"key": "passport.number", "label": "Паспорт"}]
+    assert fill["fill"]["fields"] == [
+        {"key": "passport.number", "label": "Паспорт", "optional": False}
+    ]
     [asked] = profile.requests
     assert asked.person_id == singer
     assert [m.collective_id for m in asked.memberships] == [choir]

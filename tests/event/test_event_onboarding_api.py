@@ -13,6 +13,7 @@ from support.http import principal
 from core.config.settings import settings
 from core.schema.message.notify import NotificationRequest
 from core.schema.message.org import OrganizationData
+from core.schema.message.profile import OnboardingConsentRequest
 from core.utils.live import LiveEvent, LiveTopic
 from event.service.organization import OrganizationService
 from event.uow.organization import OrganizationUOW
@@ -60,6 +61,19 @@ def pushed(monkeypatch: pytest.MonkeyPatch) -> list[tuple[set[UUID], LiveEvent]]
 
     monkeypatch.setattr("event.service.onboarding.publish", record)
     return pushed
+
+
+@pytest.fixture
+def consents(monkeypatch: pytest.MonkeyPatch) -> list[OnboardingConsentRequest]:
+    calls: list[OnboardingConsentRequest] = []
+
+    async def record(
+        topic: str, request: OnboardingConsentRequest, *args: Any, **kwargs: Any
+    ) -> None:
+        calls.append(request)
+
+    monkeypatch.setattr("event.service.onboarding.rpc_call", record)
+    return calls
 
 
 class World:
@@ -196,6 +210,63 @@ async def test_an_invitation_the_candidate_accepts(
     assert leader_accepts.json()["detail"] == "ONBOARDING_NOT_YOUR_TURN"
     assert accepted.json()["onboarding"]["status"] == "accepted"
     assert len(await _members(event_engine, w.choir, w.candidate)) == 1
+
+
+async def test_the_candidate_s_consent_reaches_profile_once_they_are_a_member(
+    api: httpx.AsyncClient,
+    event_engine: AsyncEngine,
+    world: World,
+    consents: list[OnboardingConsentRequest],
+) -> None:
+    w = world
+    requested = await api.post(
+        f"{V3}/collectives/{w.choir}/onboarding",
+        json={"consent": True},
+        headers={**w.as_candidate, "User-Agent": "pytest-browser/1.0"},
+    )
+    waiting = list(consents)
+    await api.post(
+        f"{V3}/onboardings/{requested.json()['onboarding']['id']}/accept",
+        json={"consent": True},
+        headers=w.as_leader,
+    )
+    silent = await seed.person(event_engine, "Silent")
+    other = await seed.person(event_engine, "Other")
+    for person, body in ((silent, {}), (other, {"consent": True})):
+        invited = await api.post(
+            f"{V3}/collectives/{w.choir}/invites",
+            json={"person_id": str(person)},
+            headers=w.as_leader,
+        )
+        await api.post(
+            f"{V3}/onboardings/{invited.json()['onboarding']['id']}/accept",
+            json=body,
+            headers=principal(person_id=person),
+        )
+    async with event_engine.begin() as conn:
+        entries = (
+            await conn.execute(
+                text(
+                    "SELECT person_id, kind FROM onboarding_entry "
+                    "WHERE consent AND collective_id = :c ORDER BY created_at"
+                ),
+                {"c": w.choir},
+            )
+        ).all()
+
+    assert requested.status_code == 200, requested.text
+    assert waiting == []
+    first, second = consents
+    [member] = await _members(event_engine, w.choir, w.candidate)
+    assert (first.collective_id, first.person_id) == (w.choir, w.candidate)
+    assert first.user_agent == "pytest-browser/1.0"
+    assert first.agreed_at <= first.activated_at
+    assert member.is_active
+    assert second.person_id == other
+    assert [(row.person_id, row.kind) for row in entries] == [
+        (w.candidate, "request"),
+        (other, "accept"),
+    ]
 
 
 async def test_an_onboarding_cannot_start_for_the_leader_a_member_or_a_former_one(
@@ -600,6 +671,39 @@ async def test_the_directory_finds_collectives_and_says_where_the_caller_stands(
     assert missing.status_code == 404
     assert requested.json()["relation"] == "requested"
     assert requested.json()["onboarding_id"] is not None
+
+
+async def test_the_directory_filters_and_sorts(
+    api: httpx.AsyncClient, event_engine: AsyncEngine, world: World
+) -> None:
+    w = world
+    band = await seed.collective(event_engine, "Band", w.leader)
+    await seed.member(event_engine, w.candidate, band)
+    orphan = await seed.collective(event_engine, "Archive")
+    await api.put(
+        f"{V3}/collectives/{w.choir}/intake", json={"is_open": False}, headers=ADMIN
+    )
+    ours = {str(w.choir), str(band), str(orphan)}
+
+    async def names(**params: Any) -> list[str]:
+        response = await api.get(
+            f"{V3}/collectives",
+            params={**params, "limit": 100},
+            headers=w.as_candidate,
+        )
+        assert response.status_code == 200, response.text
+        return [c["name"] for c in response.json()["items"] if c["id"] in ours]
+
+    assert await names(order_by="-name") == ["Choir", "Band", "Archive"]
+    assert (await names(order_by="-member_count"))[0] == "Band"
+    assert await names(joined="true") == ["Band"]
+    assert await names(joined="false") == ["Archive", "Choir"]
+    assert await names(is_open="true") == ["Archive", "Band"]
+    assert await names(is_open="false") == ["Choir"]
+    wrong = await api.get(
+        f"{V3}/collectives", params={"order_by": "id"}, headers=w.as_candidate
+    )
+    assert wrong.status_code == 422
 
 
 async def test_only_the_leader_and_superusers_touch_the_intake(

@@ -33,6 +33,7 @@ from profile.exc.student import StudentGroupNotExistsException
 from profile.models.passport import PassportORM
 from profile.models.student import StudentORM
 from profile.repository.profile import ProfileRepo
+from profile.service.field_absence import FieldAbsenceService
 from profile.service.personal_data import PersonalDataService
 from profile.service.reference import ensure_organizations
 from profile.uow.my_profile import MyProfileUOW
@@ -339,6 +340,9 @@ class MyProfileService(BaseService[MyProfileUOW]):
             actor_id=user_id,
         )
         await self._write_profile(person.id, data)
+        await FieldAbsenceService(self.uow)._settle(  # pyright: ignore[reportPrivateUsage]  # composed in this transaction
+            person.id, has_student=data.student is not None
+        )
         return await self._read(
             person.id,
             replace(viewer, person_id=person.id),
@@ -362,6 +366,9 @@ class MyProfileService(BaseService[MyProfileUOW]):
         if person is None:
             raise PersonNotExistsException()
         await self._write_profile(person_id, data)
+        await FieldAbsenceService(self.uow)._settle(  # pyright: ignore[reportPrivateUsage]  # composed in this transaction
+            person_id, has_student=data.student is not None
+        )
         return await self._read(
             person_id, viewer, with_passports=data.passports is not None
         )

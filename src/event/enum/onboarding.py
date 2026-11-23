@@ -57,6 +57,15 @@ CLOSING: dict[OnboardingEntryKind, OnboardingStatus] = {
 }
 
 
+class DirectoryOrder(StrEnum):
+    """The order of the collective directory; `-` is descending."""
+
+    NAME = "name"
+    NAME_DESC = "-name"
+    MEMBERS = "member_count"
+    MEMBERS_DESC = "-member_count"
+
+
 class CollectiveRelation(StrEnum):
     """How the viewer stands to a collective of the directory."""
 

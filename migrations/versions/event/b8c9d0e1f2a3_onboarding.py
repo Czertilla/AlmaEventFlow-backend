@@ -85,6 +85,11 @@ def upgrade() -> None:
         sa.Column("author_person_id", sa.Uuid(), nullable=True),
         sa.Column("body", sa.Text(), nullable=True),
         sa.Column(
+            "consent", sa.Boolean(), server_default=sa.text("false"), nullable=False
+        ),
+        sa.Column("user_id", sa.Uuid(), nullable=True),
+        sa.Column("user_agent", sa.String(length=512), nullable=True),
+        sa.Column(
             "created_at",
             sa.DateTime(timezone=True),
             server_default=_clock(),

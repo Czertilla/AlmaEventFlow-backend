@@ -62,7 +62,10 @@ def access_fields(keys: Collection[str]) -> list[AccessFieldDTO]:
     fields: list[AccessFieldDTO] = []
     for key in sorted(keys):
         try:
-            fields.append(AccessFieldDTO(key=key, label=get_field(key).label))
+            field = get_field(key)
+            fields.append(
+                AccessFieldDTO(key=key, label=field.label, optional=field.optional)
+            )
         except UnknownFieldError:
             fields.append(AccessFieldDTO(key=key, label=key))
     order = {field.key: n for n, field in enumerate(grantable_fields())}

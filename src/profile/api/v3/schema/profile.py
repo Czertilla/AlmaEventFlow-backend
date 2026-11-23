@@ -79,3 +79,11 @@ class MyProfileReadV3(MyProfileRead):
     @classmethod
     def _none_is_empty(cls, value: object) -> object:
         return [] if value is None else value
+
+
+class AbsentFields(BaseModel):
+    keys: list[str] = Field(
+        max_length=32,
+        description="Optional registry fields the person has no value for "
+        "(not a student, no Telegram); a policy stops asking for them.",
+    )

@@ -20,7 +20,7 @@ from profile.exc.consent import (
     PolicyTextMismatch,
     PolicyUnchanged,
 )
-from profile.registry import get_field, grantable_fields
+from profile.registry import get_field, grantable_fields, optional_keys
 from profile.service.access_request import access_fields
 from profile.service.consent_rules import (
     Policy,
@@ -112,9 +112,11 @@ class CollectivePolicyService(BaseService[ConsentUOW]):
 
     @required_transaction
     async def _filled(self, person_id: UUID, keys: Collection[str]) -> set[str]:
-        return await self.uow.registry_rows.filled(
+        filled = await self.uow.registry_rows.filled(
             person_id, [get_field(key) for key in keys]
         )
+        declared = await self.uow.absences.of_person(person_id)
+        return filled | (declared & optional_keys() & set(keys))
 
     async def versions(
         self, collective_id: UUID, viewer: ViewerDTO
@@ -259,6 +261,53 @@ class CollectivePolicyService(BaseService[ConsentUOW]):
             await self.uow.commit()
         await live.publish([viewer.person_id], live.LiveEvent(live.LiveTopic.TODO))
         return dto
+
+    async def latest(self, collective_id: UUID) -> PolicyDTO | None:
+        """The version in force, for anyone who considers joining."""
+        async with self.uow:
+            policies = await self._policies(collective_id)
+            return policy_dto(policies[0]) if policies else None
+
+    async def consent_on_joining(
+        self,
+        collective_id: UUID,
+        person_id: UUID,
+        user_id: UUID,
+        user_agent: str | None,
+        agreed_at: datetime,
+        activated_at: datetime,
+    ) -> UUID | None:
+        """The agreement a candidate gave before joining, recorded now that they
+        are a member, for the version that was in force when they agreed."""
+        now = datetime.now(UTC)
+        async with self.uow:
+            await self.uow.consents.lock(collective_id)
+            policies = await self._policies(collective_id)
+            agreed = next(
+                (policy for policy in policies if policy.created_at <= agreed_at),
+                None,
+            )
+            if agreed is None:
+                return None
+            rows = await self.uow.consents.of_subjects([collective_id], [person_id])
+            if agreed in standing(policies, rows, activated_at).valid:
+                return agreed.id
+            if await link_cooldown_left(self.uow.account_history, person_id, now):
+                return None
+            await self.uow.consents.record(
+                {
+                    "collective_id": collective_id,
+                    "policy_id": agreed.id,
+                    "subject_person_id": person_id,
+                    "action": ConsentAction.GIVEN.value,
+                    "text_hash": agreed.text_hash,
+                    "user_agent": (user_agent or "")[:USER_AGENT_MAX],
+                    "actor_user_id": user_id,
+                }
+            )
+            await self.uow.commit()
+        await live.publish([person_id], live.LiveEvent(live.LiveTopic.TODO))
+        return agreed.id
 
     async def revoke(self, collective_id: UUID, viewer: ViewerDTO) -> ConsentStateDTO:
         """Closes every version at once. It asks nobody: a revocation works even

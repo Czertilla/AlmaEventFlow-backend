@@ -1,3 +1,4 @@
+from .absence import ProfileFieldAbsenceORM
 from .access_log import SensitiveAccessLogORM
 from .access_request import AccessGrantORM, AccessRequestFieldORM, AccessRequestORM
 from .account import PersonAccountHistoryORM, PersonAccountORM
@@ -32,6 +33,7 @@ __all__ = [
     "PersonKeyORM",
     "PersonORM",
     "PolicyConsentORM",
+    "ProfileFieldAbsenceORM",
     "ProfileORM",
     "SensitiveAccessLogORM",
     "StudentDegree",

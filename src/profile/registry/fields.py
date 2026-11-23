@@ -17,6 +17,7 @@ def _contact(kind: str, label: str, widest: Audience = ALL_USERS) -> PersonalFie
         audience_default=PRIVATE,
         audience_min=PRIVATE,
         audience_max=widest,
+        optional=True,
     )
 
 
@@ -65,6 +66,7 @@ FIELDS: tuple[PersonalField, ...] = (
         audience_min=PRIVATE,
         audience_max=ALL_USERS,
         grantable=False,
+        optional=True,
     ),
     PersonalField(
         key="profile.diet",
@@ -73,6 +75,7 @@ FIELDS: tuple[PersonalField, ...] = (
         audience_default=PRIVATE,
         audience_min=PRIVATE,
         audience_max=CONTEXT,
+        optional=True,
     ),
     _contact("email", "Электронная почта"),
     _contact("phone", "Телефон"),
@@ -86,29 +89,42 @@ FIELDS: tuple[PersonalField, ...] = (
         audience_default=CONTEXT,
         audience_min=PRIVATE,
         audience_max=ALL_USERS,
+        optional=True,
     ),
-    _sensitive(
-        "student.student_id",
-        "Номер студенческого билета",
-        Column("student", "student_id"),
+    replace(
+        _sensitive(
+            "student.student_id",
+            "Номер студенческого билета",
+            Column("student", "student_id"),
+        ),
+        optional=True,
     ),
-    _sensitive(
-        "student.study_terms",
-        "Условия обучения",
-        Column("student", "is_budget"),
-        Column("student", "is_full"),
-        Column("student", "is_active"),
+    replace(
+        _sensitive(
+            "student.study_terms",
+            "Условия обучения",
+            Column("student", "is_budget"),
+            Column("student", "is_full"),
+            Column("student", "is_active"),
+        ),
+        optional=True,
     ),
     _encrypted("passport.number", "Номер паспорта", Column("passport", "number")),
-    _encrypted(
-        "passport.issued_authority",
-        "Кем выдан паспорт",
-        Column("passport", "issued_authority"),
+    replace(
+        _encrypted(
+            "passport.issued_authority",
+            "Кем выдан паспорт",
+            Column("passport", "issued_authority"),
+        ),
+        may_be_absent=True,
     ),
-    _encrypted(
-        "passport.issued_date",
-        "Дата выдачи паспорта",
-        Column("passport", "issued_date", kind="date"),
+    replace(
+        _encrypted(
+            "passport.issued_date",
+            "Дата выдачи паспорта",
+            Column("passport", "issued_date", kind="date"),
+        ),
+        may_be_absent=True,
     ),
     replace(
         _encrypted(
@@ -118,12 +134,15 @@ FIELDS: tuple[PersonalField, ...] = (
         ),
         may_be_absent=True,
     ),
-    _sensitive(
-        "name_variant.fullname",
-        "Вариант ФИО из паспорта",
-        Column("name_variant", "surname"),
-        Column("name_variant", "name"),
-        Column("name_variant", "patronymic"),
+    replace(
+        _sensitive(
+            "name_variant.fullname",
+            "Вариант ФИО из паспорта",
+            Column("name_variant", "surname"),
+            Column("name_variant", "name"),
+            Column("name_variant", "patronymic"),
+        ),
+        optional=True,
     ),
 )
 
@@ -169,6 +188,14 @@ def sensitive_fields_of(table: str) -> tuple[PersonalField, ...]:
         field
         for field in _BY_KEY.values()
         if field.sensitive and any(column.table == table for column in field.columns)
+    )
+
+
+def optional_keys(prefix: str = "") -> frozenset[str]:
+    return frozenset(
+        key
+        for key, field in _BY_KEY.items()
+        if field.optional and key.startswith(prefix)
     )
 
 

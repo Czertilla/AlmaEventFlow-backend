@@ -150,7 +150,8 @@
       "fields": [
         {
           "key": "x",
-          "label": "x"
+          "label": "x",
+          "optional": true
         }
       ],
       "policy_id": "58437c81-e87c-5161-8a85-e18f9bb34f01",
@@ -165,7 +166,8 @@
       "fields": [
         {
           "key": "x",
-          "label": "x"
+          "label": "x",
+          "optional": true
         }
       ]
     }
@@ -173,7 +175,8 @@
   "todo.TodoField": {
     "response": {
       "key": "x",
-      "label": "x"
+      "label": "x",
+      "optional": true
     }
   },
   "todo.TodoItem": {
@@ -185,7 +188,8 @@
         "fields": [
           {
             "key": "x",
-            "label": "x"
+            "label": "x",
+            "optional": true
           }
         ],
         "policy_id": "9642e982-39c8-5e0d-b8b6-30bc0bb53868",
@@ -237,7 +241,8 @@
         "fields": [
           {
             "key": "x",
-            "label": "x"
+            "label": "x",
+            "optional": true
           }
         ]
       },
@@ -284,7 +289,8 @@
             "fields": [
               {
                 "key": "x",
-                "label": "x"
+                "label": "x",
+                "optional": true
               }
             ],
             "policy_id": "9783a5b6-fe73-5d66-9eca-8aeade00c6d5",
@@ -336,7 +342,8 @@
             "fields": [
               {
                 "key": "x",
-                "label": "x"
+                "label": "x",
+                "optional": true
               }
             ]
           },

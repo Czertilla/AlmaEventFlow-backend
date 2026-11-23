@@ -21,6 +21,7 @@ class TodoKind(StrEnum):
 class TodoFieldDTO:
     key: str
     label: str
+    optional: bool = False
 
 
 @dataclass(frozen=True, slots=True)

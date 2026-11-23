@@ -49,7 +49,10 @@ async def consent_todo(
 
 
 def _fields(items: Sequence[PolicyFieldData]) -> list[TodoFieldDTO]:
-    return [TodoFieldDTO(key=item.key, label=item.label) for item in items]
+    return [
+        TodoFieldDTO(key=item.key, label=item.label, optional=item.optional)
+        for item in items
+    ]
 
 
 def _consent_items(found: Sequence[ConsentTodoData]) -> list[TodoItemDTO]:

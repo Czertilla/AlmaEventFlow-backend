@@ -294,6 +294,17 @@
         "title": "ConsentTodo",
         "type": "object"
       },
+      "DirectoryOrder": {
+        "description": "The order of the collective directory; `-` is descending.",
+        "enum": [
+          "name",
+          "-name",
+          "member_count",
+          "-member_count"
+        ],
+        "title": "DirectoryOrder",
+        "type": "string"
+      },
       "ErrorModel": {
         "properties": {
           "detail": {
@@ -622,6 +633,30 @@
           }
         },
         "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "OnboardingAcceptance": {
+        "properties": {
+          "comment": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comment"
+          },
+          "consent": {
+            "default": false,
+            "description": "The candidate agrees to the collective's data policy in force now; it is recorded once they are a member. Ignored for the leader.",
+            "title": "Consent",
+            "type": "boolean"
+          }
+        },
+        "title": "OnboardingAcceptance",
         "type": "object"
       },
       "OnboardingActions": {
@@ -1063,6 +1098,12 @@
               }
             ],
             "title": "Comment"
+          },
+          "consent": {
+            "default": false,
+            "description": "The candidate agrees to the collective's data policy in force now; it is recorded once they are a member. Ignored for the leader.",
+            "title": "Consent",
+            "type": "boolean"
           }
         },
         "title": "OnboardingRequestCreate",
@@ -1231,6 +1272,12 @@
           "label": {
             "title": "Label",
             "type": "string"
+          },
+          "optional": {
+            "default": false,
+            "description": "The person may have none and say so (`POST /profile/v3/profiles/my/absent-fields`).",
+            "title": "Optional",
+            "type": "boolean"
           }
         },
         "required": [
@@ -1457,6 +1504,51 @@
                 }
               ],
               "title": "Is Verified"
+            }
+          },
+          {
+            "description": "Whether the collective takes requests.",
+            "in": "query",
+            "name": "is_open",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Whether the collective takes requests.",
+              "title": "Is Open"
+            }
+          },
+          {
+            "description": "Collectives the caller leads or is an active member of.",
+            "in": "query",
+            "name": "joined",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Collectives the caller leads or is an active member of.",
+              "title": "Joined"
+            }
+          },
+          {
+            "in": "query",
+            "name": "order_by",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/DirectoryOrder",
+              "default": "name"
             }
           },
           {
@@ -2130,6 +2222,22 @@
               "format": "uuid",
               "title": "Collective Id",
               "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "user-agent",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "User-Agent"
             }
           }
         ],
@@ -3055,7 +3163,7 @@
     },
     "/event/v3/onboardings/{onboarding_id}/accept": {
       "post": {
-        "description": "The awaited side agrees and the candidate becomes a member; a repeated\nacceptance answers the same onboarding and makes no second member.",
+        "description": "The awaited side agrees and the candidate becomes a member; a repeated\nacceptance answers the same onboarding and makes no second member. The\ncandidate's `consent`, given here or with the request, is recorded by profile\nfor the version of the policy in force when it was given.",
         "operationId": "accept_onboarding_event_v3_onboardings__onboarding_id__accept_post",
         "parameters": [
           {
@@ -3067,13 +3175,29 @@
               "title": "Onboarding Id",
               "type": "string"
             }
+          },
+          {
+            "in": "header",
+            "name": "user-agent",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "User-Agent"
+            }
           }
         ],
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/OnboardingDecision"
+                "$ref": "#/components/schemas/OnboardingAcceptance"
               }
             }
           },

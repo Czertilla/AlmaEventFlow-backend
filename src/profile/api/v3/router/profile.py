@@ -1,8 +1,13 @@
-from profile.api.v3.schema.profile import MyProfileReadV3, MyProfileWriteV3
-from profile.dependency.account import CallerPersonDep
+from profile.api.v3.schema.profile import (
+    AbsentFields,
+    MyProfileReadV3,
+    MyProfileWriteV3,
+)
+from profile.dependency.account import CallerPersonDep, RequiredPersonDep
 from profile.dependency.my_profile import MyProfileUOWDep
 from profile.dependency.viewer import AccountViewerDep, ViewerDep
 from profile.exc.profile import ProfileNotExistsException
+from profile.service.field_absence import FieldAbsenceService
 from profile.service.my_profile import MyProfileService
 
 from fastapi import APIRouter
@@ -10,8 +15,10 @@ from fastapi import APIRouter
 from core.dependencies.auth import ActiveUserJWTDep, UserJWTDep
 from core.schema.error import (
     ErrorCode,
+    OpenAPIResponseType,
     auth_responses,
     detail_403,
+    detail_404,
     entity_not_found_responses,
     error_response,
 )
@@ -81,3 +88,44 @@ async def put_my_profile_v3(
     return MyProfileReadV3.from_dto(
         await MyProfileService(uow).replace(person_id, profile.to_dto(), viewer)
     )
+
+
+_ABSENCE_ERRORS: OpenAPIResponseType = {
+    **auth_responses(),
+    **detail_404(ErrorCode.FIELD_NOT_FOUND),
+    **error_response(
+        422, "The field is not optional", {ErrorCode.FIELD_NOT_OPTIONAL: {}}
+    ),
+}
+
+
+@router.get("/my/absent-fields", responses={**auth_responses()})
+async def get_my_absent_fields(
+    user: ActiveUserJWTDep, person_id: RequiredPersonDep, uow: MyProfileUOWDep
+) -> AbsentFields:
+    """The optional fields the caller said they have no value for."""
+    return AbsentFields(keys=await FieldAbsenceService(uow).read(person_id))
+
+
+@router.post("/my/absent-fields", responses={**_ABSENCE_ERRORS})
+async def declare_my_absent_fields(
+    body: AbsentFields,
+    user: ActiveUserJWTDep,
+    person_id: RequiredPersonDep,
+    uow: MyProfileUOWDep,
+) -> AbsentFields:
+    """Adds the fields to the declared ones; saving the profile without a student
+    card declares the student fields, a value that appears withdraws its field."""
+    keys = await FieldAbsenceService(uow).declare(person_id, body.keys)
+    return AbsentFields(keys=keys)
+
+
+@router.delete("/my/absent-fields/{field_key}", responses={**_ABSENCE_ERRORS})
+async def withdraw_my_absent_field(
+    field_key: str,
+    user: ActiveUserJWTDep,
+    person_id: RequiredPersonDep,
+    uow: MyProfileUOWDep,
+) -> AbsentFields:
+    keys = await FieldAbsenceService(uow).withdraw(person_id, field_key)
+    return AbsentFields(keys=keys)

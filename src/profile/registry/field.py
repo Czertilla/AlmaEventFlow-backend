@@ -47,6 +47,8 @@ class PersonalField:
     deprecated: bool = False
     # a row may rightly lack it (an expiry date): filled once the row exists
     may_be_absent: bool = False
+    # a person may have none (not a student, no Telegram) and say so
+    optional: bool = False
 
     @property
     def configurable(self) -> bool:

@@ -1,3 +1,4 @@
+from profile.uow.absence import AbsenceMixin
 from profile.uow.account import AccountMixin
 from profile.uow.contact import ContactMixin
 from profile.uow.diet import DietMixin
@@ -17,4 +18,5 @@ class MyProfileUOW(
     DietMixin,
     OrganizationMixin,
     PassportMixin,
+    AbsenceMixin,
 ): ...

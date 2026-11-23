@@ -5,7 +5,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from core.schema.v1.mixin.dto import FromDTOMixinV1, ToDTOMixinV1
 from event.dto.onboarding import CollectiveDirectoryFilterDTO
-from event.enum.onboarding import CollectiveRelation
+from event.enum.onboarding import CollectiveRelation, DirectoryOrder
 
 
 class CollectiveCard(FromDTOMixinV1, BaseModel):
@@ -43,3 +43,6 @@ class CollectiveDirectoryFilter(ToDTOMixinV1, BaseModel):
     search: str | None = Field(default=None, max_length=128)
     university_id: UUID | None = None
     is_verified: bool | None = None
+    is_open: bool | None = None
+    joined: bool | None = None
+    order_by: DirectoryOrder = DirectoryOrder.NAME

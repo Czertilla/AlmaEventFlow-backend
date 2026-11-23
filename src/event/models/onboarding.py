@@ -46,6 +46,10 @@ class OnboardingEntryORM(ModuleBase, Base):
     author_side: Mapped[str] = mapped_column(String(16))
     author_person_id: Mapped[UUID | None]
     body: Mapped[str | None] = mapped_column(Text)
+    consent: Mapped[bool] = mapped_column(default=False, server_default=text("false"))
+    """The candidate agreed to the collective's data policy with this decision."""
+    user_id: Mapped[UUID | None]
+    user_agent: Mapped[str | None] = mapped_column(String(512))
     created_at: Mapped[datetime] = mapped_column(
         server_default=text("clock_timestamp()")
     )
@@ -94,3 +98,4 @@ class PersonIntakeORM(ModuleBase, Base):
     edited_at: Mapped[datetime] = mapped_column(
         server_default=text("clock_timestamp()")
     )
+

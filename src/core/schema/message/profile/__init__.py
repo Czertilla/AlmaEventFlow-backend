@@ -61,6 +61,7 @@ class ConsentTodoRequest(MQRequest):
 class PolicyFieldData(MQRequest):
     key: str
     label: str
+    optional: bool = False
 
 
 class ConsentTodoData(MQRequest):
@@ -90,3 +91,21 @@ class PersonAccountsRequest(MQRequest):
 class PersonAccountsResponse(MQRequest):
     person_ids: list[UUID]
     """The asked persons that have an account linked."""
+
+
+class OnboardingConsentRequest(MQRequest):
+    collective_id: UUID
+    person_id: UUID
+    user_id: UUID = Field(description="The account that agreed.")
+    user_agent: str | None = Field(default=None, max_length=512)
+    agreed_at: datetime = Field(
+        description="When the candidate agreed: the version in force then is recorded."
+    )
+    activated_at: datetime = Field(description="When the membership became active.")
+
+
+class OnboardingConsentResponse(MQRequest):
+    policy_id: UUID | None = Field(
+        description="The version recorded or already in force; none when there is "
+        "nothing to record."
+    )

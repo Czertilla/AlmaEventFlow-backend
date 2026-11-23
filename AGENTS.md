@@ -190,7 +190,8 @@ sharing one codebase and one dependency-resolution graph:
   through `/profile/v2/profiles/my`. Passports are the owner's (`/passports/my`) and superusers'. A passport's
   `expire_date` is optional (`/profile/v3/profiles/my`); the released v1 schema requires it, so the v1 passport
   endpoints see only passports that have one (`PassportService`, ADR 0007). A registry field a row may rightly lack
-  is `may_be_absent`: `RegistryRowsRepo.filled` counts it once the row exists.
+  is `may_be_absent`: `RegistryRowsRepo.filled` counts it once the row exists. The number is the one field a
+  passport must have; its issuer, issue date and expiry are `may_be_absent` (not every passport carries them).
 - **Sensitive fields are encrypted, and only `PersonalDataService` touches them**
   (`service/personal_data.py`, `profile/crypto`, `docs/adr/0003-encryption-of-personal-data.md`). A registry field with
   `encrypted=True` lives in `bytea` columns (checked at start) holding `[format][dek_version][nonce][AES-GCM]`, its AAD
@@ -269,6 +270,15 @@ sharing one codebase and one dependency-resolution graph:
   The invitation page names the invitee through `POST /profile/v2/invites/preview`, by the token alone. A new field is
   one registry entry (and a migration when its column is new); a new endpoint that returns a person's data goes through
   the policy, and one that returns a stranger's data to any signed-in user is a leak.
+- **A field the person does not have is an answer too.** A registry field with `optional=True` (contacts,
+  diet, workplace, the student card, the name in the passport) may be declared absent
+  (`profile_field_absence`, `GET/POST /profile/v3/profiles/my/absent-fields`, `DELETE .../{field_key}`,
+  `service/field_absence.py`); a policy's `todo` and consent state count a declared optional field as filled
+  (`CollectivePolicyService._filled`), and the field carries `optional` down to the checklist. Saving the own
+  profile without a student card declares the student fields, and a value that appears withdraws its
+  declaration (`FieldAbsenceService._settle`, in the transaction of the save). The checklist fills every field
+  in place (`FillFieldsTodo`: «Нет» beside an optional field, the «Я студент» switch of `profile/StudyFields`,
+  shared with the profile form): it never sends the person to the form.
 - **The owner's audience is a setting** (`GET/PUT/DELETE /profile/v2/visibility/my[/{field_key}]`,
   `service/visibility_settings.py`; superusers at `/profile/v2/persons/{id}/visibility`, `source=admin`).
   `person_field_visibility` keeps only what differs from the registry default (choosing the default deletes the row), and
@@ -460,12 +470,12 @@ is generated in its own subprocess with a pinned env, so a local `.env` cannot c
   works it out (no `edited_at` check): "not marked" is exactly `is_attended == null`. A new place is
   declared with `POST /v2/attendances`, whose answer already has that shape; the v1 `me` endpoint
   answers with the stored value.
-- **«Что сделать» is one request**: `GET /event/v3/me/todo` (`service/todo.py`) lists items with a stable
+- **The checklist («Чек-лист») is one request**: `GET /event/v3/me/todo` (`service/todo.py`) lists items with a stable
   `id` and a `kind` (`attendance`, `consent`, `fill_fields`) and one payload per kind; `event` asks
   `profile` once per call (`rpc.profile.consent-todo`), and a source that does not answer goes to
   `unavailable` instead of failing the list. A new kind is a `TodoKind` value, its payload, its source
   in `TodoService` and, in the frontend, an entry of `utils/todoKinds.ts` and a renderer in
-  `components/layout/TodoModal.vue` (`stores/todo.ts` holds the list; `TodoAlert` is the counter).
+  `components/layout/TodoModal.vue` (`stores/todo.ts` holds the list; `TodoAlert` is the icon button with the count: in the home header on a phone, else fixed on the centre line of the toolbar, `--app-toolbar-h`, whose title keeps `--padding-end` free for it). The «Профиль» tab and the desktop avatar open `/profile`; there is no side menu.
   `member.activated_at` moves only when a membership becomes active again (trigger `member_activation`).
 - `GET /v2/me/context` is the whole picture of an account at start: collectives it leads or belongs to,
   with names, `is_verified`, the membership and its roles. The frontend asks once per minute and
@@ -525,7 +535,11 @@ is generated in its own subprocess with a pinned env, so a local `.env` cannot c
   `ONBOARDING_COOLDOWN_DAYS`, the other may open again at once. A closed intake, a person who blocks invitations and
   a person without an account are one `ONBOARDING_UNAVAILABLE`: the reason is never told. Limits are `ONBOARDING_*`
   settings counted in the database. A new code path that changes an onboarding writes its entry in the same
-  transaction and calls `_Changes` so both sides hear of it.
+  transaction and calls `_Changes` so both sides hear of it. The candidate's request or acceptance may carry `consent`
+  (the UI requires it when the collective has a policy, `GET /profile/v3/collectives/{id}/policy`, open to any verified
+  user): it is kept on that decision's `onboarding_entry` (`consent`, `user_id`, `user_agent`) and, once the member is made, handed to profile over
+  `rpc.profile.onboarding-consent`, which records a consent to the version in force when it was given
+  (`consent_on_joining`, after `activated_at`, so `standing` counts it). A lost call only leaves a consent item in the checklist.
 - The leader's contacts reach a candidate only through the visibility policy:
   `GET /profile/v3/persons/{id}/contacts` (the kinds `PersonalDataPolicy` allows the caller).
 - **Live updates are "what changed", never the data** (`core/utils/live.py`, `api/v3/router/stream.py`). A service
@@ -757,20 +771,21 @@ is a defect, not a style choice.
   (`ui-field` and its parts: `ui-field-box`, `ui-field-label`, `ui-field-outline`, `ui-field-control`
   for the native `input`/`textarea`/`button` inside it, `ui-field-value` for a value that
   is not typed, `ui-field-foot`; `ui-field-title` for the heading of a group of controls and
-  `ui-toggle-row` for a switch, `--flat` for one that is a row of a card's list rather than a field), `ui-menu` and `ui-menu-item` (a list of options under a field),
+  `ui-toggle-row` for a switch, `--flat` for one that is a row of a card's list rather than a field, `--field` for one
+  in a column of labeled fields: the 8px a field keeps above its box for the label, so every box is the same distance apart), `ui-menu` and `ui-menu-item` (a list of options under a field),
   `ui-select-trigger` (the button of a select inside a field), `ui-popup` and `ui-option` (the
   floating list of a dropdown, with `ui-option--active|selected|disabled` and a leading
   `ui-option-icon` when the option has an `icon`), `ui-select-pill`
   (+ `--sm`, `--set`: the compact select of a toolbar, with a leading icon and room for a
-  direction button) and the `ui-pop` transition,
+  direction button; `size="field"` next to a labeled field: its height and its 8px, so both boxes share top and bottom) and the `ui-pop` transition,
   `ui-icon-btn` (+ `--primary`, `--danger`, `--delete`, `--active`), `ui-help` (the round «?» button of a hint,
   drawn by `common/HelpTip`, its bubble is `ui-help-tip`), `ui-chips` and `ui-chip` (+ `--active`;
-  `--static` for a chip that only shows a value),
+  `--static` for a chip that only shows a value; inside `ui-field-suffix` a chip is a short answer of the field, the «Нет» of an optional field),
   `ui-btn` (+ `--primary`, `--ghost`, `--sm`); `ui-card`, `ui-card-head` and `ui-card-title` (a section
   card; `HomePage`'s own `.section-card` is a copy of it, see the debt below), `ui-count` (the number
   badge in a card head) and `ui-banner` (a tinted line with a close button: the day picked on a
   heatmap); `ui-attention` (the yellow pulse of something to fill: a tab, a field, the todo alert;
-  static under `prefers-reduced-motion`) and `ui-todo-alert` (the «Что сделать» counter at the top
+  static under `prefers-reduced-motion`) and `ui-todo-alert` (the checklist icon with its count at the top
   right); `ui-att--attended|absent`
   (a filled mark), `ui-att--unmarked` (yellow hatching), `ui-att--upcoming` (a hollow one),
   `ui-att-rate` (a cell filled with the `--att-rate` colour set inline), `ui-att-hatch` (the same
@@ -816,7 +831,7 @@ is a defect, not a style choice.
   and `MemberEditorModal` / `MemberDeleteAlert`, the one add/edit dialog and delete confirmation
   shared by the member list and the profile), `collective/CollectiveEventList` and
   `CollectiveMemberList`, `common/PageState` (the error or not-found card with actions) and
-  `common/BackLink`, `profile/PersonFile` (the admin dossier: person, profile, student card and contacts, fed by `adminPersonFileApi(personId)` from `profile/personFileApi`) and
+  `common/BackLink`, `profile/StudyFields` (the study block with the «Я студент» switch, `utils/studyForm`; the profile form and the checklist), `profile/PersonFile` (the admin dossier: person, profile, student card and contacts, fed by `adminPersonFileApi(personId)` from `profile/personFileApi`) and
   `calendar/CalendarGrid` (takes `dayMarks`, a list of dots per `yyyy-MM-dd`, to colour the day).
   New screens compose these.
 
@@ -969,7 +984,7 @@ Rules:
   the main one, a star in the field tells which is). Passport data is
   not in it. The admin dossier is `profile/PersonFile` (admin only).
 - **Joining a collective** (ADR 0008): «Мои коллективы» on `/profile` (locked without a person) leads to
-  `/collectives` (`views/CollectivesPage.vue`, search, the user's university by default); `/collective/<id>` shows
+  `/collectives` (`views/CollectivesPage.vue`, search, filters and sort through `ResourceFilterFields`, the user's university by default); `/collective/<id>` shows
   the collective profile to its leader, members and superusers and `collective/CollectiveJoinCard` (leader's name
   and contacts as far as they opened them, the request) to everyone else. Both sides talk in
   `collective/OnboardingChat` (also `/onboarding/<id>`); the leader's side is `collective/CollectiveOnboardings` on

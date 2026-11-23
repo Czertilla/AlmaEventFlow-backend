@@ -1,4 +1,5 @@
 from profile.repository.consent import CollectivePolicyRepo, PolicyConsentRepo
+from profile.uow.absence import AbsenceMixin
 from profile.uow.account import AccountMixin
 from profile.uow.person_key import PersonalDataUOW
 
@@ -8,4 +9,4 @@ class ConsentMixin:
     consents: PolicyConsentRepo
 
 
-class ConsentUOW(PersonalDataUOW, ConsentMixin, AccountMixin): ...
+class ConsentUOW(PersonalDataUOW, ConsentMixin, AccountMixin, AbsenceMixin): ...
