@@ -12,7 +12,8 @@ _NOTIFY_TABLES = (
     "outbox_event",
     "notification",
     "client",
-    "preference",
+    "notification_preference",
+    "notification_settings",
     "account",
 )
 

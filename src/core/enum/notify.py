@@ -22,6 +22,38 @@ class NotificationCategory(StrEnum):
     system = auto()
 
 
+class NotificationType(StrEnum):
+    """Kind of notification a user sets channels for. ``other`` takes every
+    notification without a type of its own; a new type starts as a copy of it."""
+
+    security_login = "security.login"
+    account_link = "account.link"
+    data_changed = "data.changed"
+    data_access = "data.access"
+    access_request = "access.request"
+    collective_policy = "collective.policy"
+    collective_onboarding = "collective.onboarding"
+    collective_membership = "collective.membership"
+    event_attendance = "event.attendance"
+    other = "other"
+
+
+KIND_TYPES: dict[str, NotificationType] = {
+    "account_link_changed": NotificationType.account_link,
+    "key_destroyed": NotificationType.data_changed,
+    "visibility_widened": NotificationType.data_changed,
+    "sensitive_access": NotificationType.data_access,
+    "consent_read": NotificationType.data_access,
+    "consent_export": NotificationType.data_access,
+    "access_request": NotificationType.access_request,
+    "access_export": NotificationType.access_request,
+    "collective_policy": NotificationType.collective_policy,
+    "onboarding": NotificationType.collective_onboarding,
+    "member_returned": NotificationType.collective_membership,
+    "collective_leader_changed": NotificationType.collective_membership,
+}
+
+
 class DeliveryStatus(StrEnum):
     """Lifecycle of a single ``notification_delivery`` row.
 

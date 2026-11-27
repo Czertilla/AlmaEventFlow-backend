@@ -1,0 +1,326 @@
+{
+  "preference.NotificationChannelRead": {
+    "full": {
+      "dump": {
+        "is_available": true,
+        "is_connected": true,
+        "label": "x",
+        "transport": "email"
+      },
+      "fields_set": [
+        "is_available",
+        "is_connected",
+        "label",
+        "transport"
+      ],
+      "input": {
+        "is_available": true,
+        "is_connected": true,
+        "label": "x",
+        "transport": "email"
+      }
+    },
+    "required": {
+      "dump": {
+        "is_available": true,
+        "is_connected": true,
+        "label": "x",
+        "transport": "email"
+      },
+      "fields_set": [
+        "is_available",
+        "is_connected",
+        "label",
+        "transport"
+      ],
+      "input": {
+        "is_available": true,
+        "is_connected": true,
+        "label": "x",
+        "transport": "email"
+      }
+    }
+  },
+  "preference.NotificationTypeRead": {
+    "full": {
+      "dump": {
+        "channels": [
+          {
+            "is_enabled": true,
+            "transport": "email"
+          }
+        ],
+        "group": "x",
+        "key": "x",
+        "label": "x"
+      },
+      "fields_set": [
+        "channels",
+        "group",
+        "key",
+        "label"
+      ],
+      "input": {
+        "channels": [
+          {
+            "is_enabled": true,
+            "transport": "email"
+          }
+        ],
+        "group": "x",
+        "key": "x",
+        "label": "x"
+      }
+    },
+    "required": {
+      "dump": {
+        "channels": [
+          {
+            "is_enabled": true,
+            "transport": "email"
+          }
+        ],
+        "group": "x",
+        "key": "x",
+        "label": "x"
+      },
+      "fields_set": [
+        "channels",
+        "group",
+        "key",
+        "label"
+      ],
+      "input": {
+        "channels": [
+          {
+            "is_enabled": true,
+            "transport": "email"
+          }
+        ],
+        "group": "x",
+        "key": "x",
+        "label": "x"
+      }
+    }
+  },
+  "preference.PreferenceCellPatch": {
+    "full": {
+      "dto": {
+        "dropped": [],
+        "mapped": {
+          "is_enabled": true,
+          "transport": "email",
+          "type": "x"
+        }
+      },
+      "dump": {
+        "is_enabled": true,
+        "transport": "email",
+        "type": "x"
+      },
+      "fields_set": [
+        "is_enabled",
+        "transport",
+        "type"
+      ],
+      "input": {
+        "is_enabled": true,
+        "transport": "email",
+        "type": "x"
+      }
+    },
+    "required": {
+      "dto": {
+        "dropped": [],
+        "mapped": {
+          "is_enabled": true,
+          "transport": "email",
+          "type": "x"
+        }
+      },
+      "dump": {
+        "is_enabled": true,
+        "transport": "email",
+        "type": "x"
+      },
+      "fields_set": [
+        "is_enabled",
+        "transport",
+        "type"
+      ],
+      "input": {
+        "is_enabled": true,
+        "transport": "email",
+        "type": "x"
+      }
+    }
+  },
+  "preference.PreferenceMatrixPatch": {
+    "full": {
+      "dto": {
+        "dropped": [],
+        "mapped": {
+          "cells": [
+            {
+              "is_enabled": true,
+              "transport": "email",
+              "type": "x"
+            }
+          ],
+          "fallback_email": true
+        }
+      },
+      "dump": {
+        "cells": [
+          {
+            "is_enabled": true,
+            "transport": "email",
+            "type": "x"
+          }
+        ],
+        "fallback_email": true
+      },
+      "fields_set": [
+        "cells",
+        "fallback_email"
+      ],
+      "input": {
+        "cells": [
+          {
+            "is_enabled": true,
+            "transport": "email",
+            "type": "x"
+          }
+        ],
+        "fallback_email": true
+      }
+    },
+    "required": {
+      "dto": {
+        "dropped": [],
+        "mapped": {
+          "cells": "<generated>",
+          "fallback_email": null
+        }
+      },
+      "dump": {
+        "cells": "<generated>",
+        "fallback_email": null
+      },
+      "fields_set": [],
+      "input": {}
+    }
+  },
+  "preference.PreferenceMatrixRead": {
+    "full": {
+      "dump": {
+        "channels": [
+          {
+            "is_available": true,
+            "is_connected": true,
+            "label": "x",
+            "transport": "email"
+          }
+        ],
+        "fallback_email": true,
+        "types": [
+          {
+            "channels": [
+              {
+                "is_enabled": true,
+                "transport": "email"
+              }
+            ],
+            "group": "x",
+            "key": "x",
+            "label": "x"
+          }
+        ]
+      },
+      "fields_set": [
+        "channels",
+        "fallback_email",
+        "types"
+      ],
+      "input": {
+        "channels": [
+          {
+            "is_available": true,
+            "is_connected": true,
+            "label": "x",
+            "transport": "email"
+          }
+        ],
+        "fallback_email": true,
+        "types": [
+          {
+            "channels": [
+              {
+                "is_enabled": true,
+                "transport": "email"
+              }
+            ],
+            "group": "x",
+            "key": "x",
+            "label": "x"
+          }
+        ]
+      }
+    },
+    "required": {
+      "dump": {
+        "channels": [
+          {
+            "is_available": true,
+            "is_connected": true,
+            "label": "x",
+            "transport": "email"
+          }
+        ],
+        "fallback_email": true,
+        "types": [
+          {
+            "channels": [
+              {
+                "is_enabled": true,
+                "transport": "email"
+              }
+            ],
+            "group": "x",
+            "key": "x",
+            "label": "x"
+          }
+        ]
+      },
+      "fields_set": [
+        "channels",
+        "fallback_email",
+        "types"
+      ],
+      "input": {
+        "channels": [
+          {
+            "is_available": true,
+            "is_connected": true,
+            "label": "x",
+            "transport": "email"
+          }
+        ],
+        "fallback_email": true,
+        "types": [
+          {
+            "channels": [
+              {
+                "is_enabled": true,
+                "transport": "email"
+              }
+            ],
+            "group": "x",
+            "key": "x",
+            "label": "x"
+          }
+        ]
+      }
+    }
+  }
+}

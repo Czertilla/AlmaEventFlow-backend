@@ -17,3 +17,39 @@ class PreferencesDTO:
 @dataclass(frozen=True, slots=True)
 class PreferencesUpdateDTO:
     preferences: list[PreferenceItemDTO]
+
+
+@dataclass(frozen=True, slots=True)
+class CellDTO:
+    type: str
+    transport: TransportTypeEnum
+    is_enabled: bool
+
+
+@dataclass(frozen=True, slots=True)
+class ChannelDTO:
+    transport: TransportTypeEnum
+    label: str
+    is_available: bool
+    is_connected: bool
+
+
+@dataclass(frozen=True, slots=True)
+class TypePreferenceDTO:
+    key: str
+    label: str
+    group: str
+    channels: list[PreferenceItemDTO]
+
+
+@dataclass(frozen=True, slots=True)
+class PreferenceMatrixDTO:
+    types: list[TypePreferenceDTO]
+    channels: list[ChannelDTO]
+    fallback_email: bool
+
+
+@dataclass(frozen=True, slots=True)
+class PreferenceMatrixPatchDTO:
+    cells: list[CellDTO]
+    fallback_email: bool | None = None

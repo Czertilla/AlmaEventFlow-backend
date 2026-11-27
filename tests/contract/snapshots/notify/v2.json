@@ -1,0 +1,385 @@
+{
+  "components": {
+    "schemas": {
+      "ErrorModel": {
+        "properties": {
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              }
+            ],
+            "title": "Detail"
+          }
+        },
+        "required": [
+          "detail"
+        ],
+        "title": "ErrorModel",
+        "type": "object"
+      },
+      "NotificationChannelRead": {
+        "properties": {
+          "is_available": {
+            "description": "The server can deliver through it.",
+            "title": "Is Available",
+            "type": "boolean"
+          },
+          "is_connected": {
+            "description": "The account has an address or a device for it.",
+            "title": "Is Connected",
+            "type": "boolean"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "transport": {
+            "$ref": "#/components/schemas/TransportTypeEnum"
+          }
+        },
+        "required": [
+          "transport",
+          "label",
+          "is_available",
+          "is_connected"
+        ],
+        "title": "NotificationChannelRead",
+        "type": "object"
+      },
+      "NotificationTypeRead": {
+        "properties": {
+          "channels": {
+            "items": {
+              "$ref": "#/components/schemas/PreferenceItem"
+            },
+            "title": "Channels",
+            "type": "array"
+          },
+          "group": {
+            "title": "Group",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "group",
+          "channels"
+        ],
+        "title": "NotificationTypeRead",
+        "type": "object"
+      },
+      "PreferenceCellPatch": {
+        "properties": {
+          "is_enabled": {
+            "title": "Is Enabled",
+            "type": "boolean"
+          },
+          "transport": {
+            "$ref": "#/components/schemas/TransportTypeEnum"
+          },
+          "type": {
+            "maxLength": 64,
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "transport",
+          "is_enabled"
+        ],
+        "title": "PreferenceCellPatch",
+        "type": "object"
+      },
+      "PreferenceItem": {
+        "properties": {
+          "is_enabled": {
+            "title": "Is Enabled",
+            "type": "boolean"
+          },
+          "transport": {
+            "$ref": "#/components/schemas/TransportTypeEnum"
+          }
+        },
+        "required": [
+          "transport",
+          "is_enabled"
+        ],
+        "title": "PreferenceItem",
+        "type": "object"
+      },
+      "PreferenceMatrixPatch": {
+        "properties": {
+          "cells": {
+            "items": {
+              "$ref": "#/components/schemas/PreferenceCellPatch"
+            },
+            "maxItems": 500,
+            "title": "Cells",
+            "type": "array"
+          },
+          "fallback_email": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fallback Email"
+          }
+        },
+        "title": "PreferenceMatrixPatch",
+        "type": "object"
+      },
+      "PreferenceMatrixRead": {
+        "properties": {
+          "channels": {
+            "items": {
+              "$ref": "#/components/schemas/NotificationChannelRead"
+            },
+            "title": "Channels",
+            "type": "array"
+          },
+          "fallback_email": {
+            "description": "Send by email when no enabled channel can deliver.",
+            "title": "Fallback Email",
+            "type": "boolean"
+          },
+          "types": {
+            "items": {
+              "$ref": "#/components/schemas/NotificationTypeRead"
+            },
+            "title": "Types",
+            "type": "array"
+          }
+        },
+        "required": [
+          "types",
+          "channels",
+          "fallback_email"
+        ],
+        "title": "PreferenceMatrixRead",
+        "type": "object"
+      },
+      "TransportTypeEnum": {
+        "description": "Notification delivery transport. Shared by the notify service, producers\nand the frontend (via OpenAPI).",
+        "enum": [
+          "email",
+          "webpush",
+          "telegram",
+          "mobile",
+          "realtime"
+        ],
+        "title": "TransportTypeEnum",
+        "type": "string"
+      }
+    }
+  },
+  "paths": {
+    "/notify/v2/preferences/my": {
+      "get": {
+        "operationId": "get_my_preference_matrix_notify_v2_preferences_my_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PreferenceMatrixRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "INVALID_AUTHENTICATION_CREDENTIALS": {
+                    "summary": "Token decode failed",
+                    "value": {
+                      "detail": "INVALID_AUTHENTICATION_CREDENTIALS"
+                    }
+                  },
+                  "NOT_AUTHENTICATED": {
+                    "summary": "Missing or invalid authentication token",
+                    "value": {
+                      "detail": "NOT_AUTHENTICATED"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Missing or invalid authentication token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "FORBIDDEN": {
+                    "summary": "Not superuser or not verified",
+                    "value": {
+                      "detail": "FORBIDDEN"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Insufficient permissions"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get My Preference Matrix",
+        "tags": [
+          "notify"
+        ]
+      },
+      "patch": {
+        "description": "Changes the given cells; the others stay. Every type keeps a channel on.",
+        "operationId": "patch_my_preference_matrix_notify_v2_preferences_my_patch",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PreferenceMatrixPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PreferenceMatrixRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "NOTIFY_TRANSPORT_NOT_SUPPORTED": {
+                    "summary": "NOTIFY_TRANSPORT_NOT_SUPPORTED",
+                    "value": {
+                      "detail": "NOTIFY_TRANSPORT_NOT_SUPPORTED"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "NOTIFY_TRANSPORT_NOT_SUPPORTED"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "INVALID_AUTHENTICATION_CREDENTIALS": {
+                    "summary": "Token decode failed",
+                    "value": {
+                      "detail": "INVALID_AUTHENTICATION_CREDENTIALS"
+                    }
+                  },
+                  "NOT_AUTHENTICATED": {
+                    "summary": "Missing or invalid authentication token",
+                    "value": {
+                      "detail": "NOT_AUTHENTICATED"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Missing or invalid authentication token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "FORBIDDEN": {
+                    "summary": "Not superuser or not verified",
+                    "value": {
+                      "detail": "FORBIDDEN"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Insufficient permissions"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "NOTIFY_TYPE_UNKNOWN": {
+                    "summary": "NOTIFY_TYPE_UNKNOWN",
+                    "value": {
+                      "detail": "NOTIFY_TYPE_UNKNOWN"
+                    }
+                  },
+                  "NOTIFY_TYPE_WITHOUT_CHANNEL": {
+                    "summary": "NOTIFY_TYPE_WITHOUT_CHANNEL",
+                    "value": {
+                      "detail": "NOTIFY_TYPE_WITHOUT_CHANNEL"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Unknown type or a type left without a channel"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Patch My Preference Matrix",
+        "tags": [
+          "notify"
+        ]
+      }
+    }
+  }
+}

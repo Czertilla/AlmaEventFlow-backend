@@ -1,0 +1,49 @@
+{
+  "preference.NotificationChannelRead": {
+    "response": {
+      "is_available": true,
+      "is_connected": true,
+      "label": "x",
+      "transport": "email"
+    }
+  },
+  "preference.NotificationTypeRead": {
+    "response": {
+      "channels": [
+        {
+          "is_enabled": true,
+          "transport": "email"
+        }
+      ],
+      "group": "x",
+      "key": "x",
+      "label": "x"
+    }
+  },
+  "preference.PreferenceMatrixRead": {
+    "response": {
+      "channels": [
+        {
+          "is_available": true,
+          "is_connected": true,
+          "label": "x",
+          "transport": "email"
+        }
+      ],
+      "fallback_email": true,
+      "types": [
+        {
+          "channels": [
+            {
+              "is_enabled": true,
+              "transport": "email"
+            }
+          ],
+          "group": "x",
+          "key": "x",
+          "label": "x"
+        }
+      ]
+    }
+  }
+}

@@ -6,6 +6,7 @@ from core.dto.base import dto_from_orm
 from core.enum.notify import DeliveryStatus, TransportTypeEnum
 from core.schema.message.notify import NotificationRequest
 from core.service.base import BaseService, required_transaction
+from notify import kinds
 from notify.config.settings import settings
 from notify.dto.account import AccountDTO
 from notify.dto.client import ClientTargetDTO
@@ -49,6 +50,7 @@ class NotificationService(BaseService[NotifyUOW]):
             {
                 "event_id": request.event_id,
                 "category": request.category,
+                "type_key": kinds.resolve(request.type_key()).key,
                 "title": request.title,
                 "body": request.body,
                 "action_url": request.action_url,
@@ -58,10 +60,11 @@ class NotificationService(BaseService[NotifyUOW]):
         )
         content = NotificationContent.from_request(request)
         forced = set(request.transports) if request.transports else None
+        spec = kinds.resolve(request.type_key())
         drafts: DraftsByTransport = defaultdict(list)
         for user_id in await self._resolve_user_ids(request):
             await self._plan_recipient(
-                notification, user_id, content, forced, drafts
+                notification, user_id, content, spec, forced, drafts
             )
         await self._enqueue_batches(notification.id, drafts)
         return True
@@ -94,6 +97,7 @@ class NotificationService(BaseService[NotifyUOW]):
         notification: NotificationORM,
         user_id: UUID,
         content: NotificationContent,
+        spec: kinds.TypeSpec,
         forced: set[TransportTypeEnum] | None,
         drafts: DraftsByTransport,
     ) -> None:
@@ -107,10 +111,21 @@ class NotificationService(BaseService[NotifyUOW]):
             account=await self._account(user_id),
             expires_at=notification.expires_at,
         )
-        prefs = await self._resolve_prefs(user_id)
+        prefs = await self._resolve_prefs(user_id, spec)
+        delivered = False
         for transport in registry.all_transports():
-            await self._plan_transport(
+            delivered |= await self._plan_transport(
                 transport, recipient, ctx, prefs, forced, drafts
+            )
+        email = registry.get(TransportTypeEnum.email)
+        if (
+            not delivered
+            and email is not None
+            and not prefs.get(email.type, False)
+            and await self.uow.notification_settings.fallback_email(user_id)
+        ):
+            await self._plan_transport(
+                email, recipient, ctx, {email.type: True}, forced, drafts
             )
 
     @required_transaction
@@ -122,19 +137,20 @@ class NotificationService(BaseService[NotifyUOW]):
         prefs: dict[TransportTypeEnum, bool],
         forced: set[TransportTypeEnum] | None,
         drafts: DraftsByTransport,
-    ) -> None:
+    ) -> bool:
         ttype = transport.type
         if forced is not None and ttype not in forced:
-            return
+            return False
         if not prefs.get(ttype, False) or not transport.is_available():
-            return
+            return False
         targets = await self._targets(transport, ctx)
         if not targets:
             if not transport.requires_client:
                 await self._record_unresolved(transport, recipient, ctx)
-            return
+            return False
         for target in targets:
             await self._create_delivery(transport, recipient, ctx, target, drafts)
+        return True
 
     @required_transaction
     async def _create_delivery(
@@ -212,13 +228,12 @@ class NotificationService(BaseService[NotifyUOW]):
 
     @required_transaction
     async def _resolve_prefs(
-        self, user_id: UUID
+        self, user_id: UUID, spec: kinds.TypeSpec
     ) -> dict[TransportTypeEnum, bool]:
-        prefs: dict[TransportTypeEnum, bool] = {
-            transport.type: (transport.type in registry.DEFAULT_ENABLED)
-            for transport in registry.all_transports()
+        stored = {
+            (row.type_key, row.transport): row.is_enabled
+            for row in await self.uow.preferences.get_by_user(user_id, [spec.key])
         }
-        for row in await self.uow.preferences.get_by_user(user_id):
-            prefs[row.transport] = row.is_enabled
-        prefs[registry.GUARANTEED] = True
-        return prefs
+        return kinds.effective(
+            spec, (t.type for t in registry.all_transports()), stored
+        )

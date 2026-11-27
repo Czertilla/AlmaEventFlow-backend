@@ -25,6 +25,7 @@ class NotificationORM(ModuleBase, Base, UUIDMixin, TimestampMixin):
     category: Mapped[NotificationCategory] = mapped_column(
         enum_column(NotificationCategory, "notification_category")
     )
+    type_key: Mapped[str | None] = mapped_column(String(64), default=None)
     title: Mapped[str] = mapped_column(String(512))
     body: Mapped[str] = mapped_column(String, default="")
     action_url: Mapped[str | None] = mapped_column(String(2048), default=None)

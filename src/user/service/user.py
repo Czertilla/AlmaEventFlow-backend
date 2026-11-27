@@ -11,7 +11,7 @@ import jwt
 from core.config.settings import settings
 from core.dto.base import dto_dict, dto_from_orm
 from core.dto.pagination import PageDTO, PageParamDTO, PaginationDTO
-from core.enum.notify import NotificationCategory
+from core.enum.notify import NotificationCategory, NotificationType
 from core.enum.profile import PersonLinkSource
 from core.schema.message.notify import NotificationRequest
 from core.schema.message.profile import PersonLinkData
@@ -613,6 +613,7 @@ class UserService(BaseService[UserUOW]):
             NotificationRequest(
                 user_ids=[user_id],
                 category=NotificationCategory.system,
+                type=NotificationType.security_login,
                 title="Вход в систему",
                 body=body,
             )

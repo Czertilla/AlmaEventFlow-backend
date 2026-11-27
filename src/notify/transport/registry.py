@@ -13,11 +13,6 @@ _TRANSPORTS: dict[TransportTypeEnum, BaseTransport] = {
     )
 }
 
-GUARANTEED: TransportTypeEnum = TransportTypeEnum.email
-DEFAULT_ENABLED: frozenset[TransportTypeEnum] = frozenset(
-    {TransportTypeEnum.email})
-
-
 def get(transport_type: TransportTypeEnum) -> BaseTransport | None:
     return _TRANSPORTS.get(transport_type)
 

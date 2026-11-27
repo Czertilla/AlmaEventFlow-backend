@@ -5,8 +5,10 @@ from uuid import UUID, uuid4
 from pydantic import EmailStr, Field, model_validator
 
 from core.enum.notify import (
+    KIND_TYPES,
     DeliveryStatus,
     NotificationCategory,
+    NotificationType,
     TransportTypeEnum,
 )
 from core.schema.message.core import MQRequest
@@ -33,12 +35,23 @@ class NotificationRequest(MQRequest):
     data: dict[str, str] = Field(default_factory=dict)
     transports: list[TransportTypeEnum] | None = None
     expires_at: datetime | None = None
+    type: str | None = Field(default=None, max_length=64)
 
     @model_validator(mode="after")
     def _require_recipients(self) -> "NotificationRequest":
         if not self.user_ids and not self.person_ids:
             raise ValueError("user_ids or person_ids must be provided")
         return self
+
+    def type_key(self) -> str:
+        if self.type:
+            return self.type
+        kind = KIND_TYPES.get(self.data.get("kind", ""))
+        if kind is not None:
+            return kind
+        if self.category == NotificationCategory.attendance:
+            return NotificationType.event_attendance
+        return NotificationType.other
 
 
 class TransportBatch(MQRequest):

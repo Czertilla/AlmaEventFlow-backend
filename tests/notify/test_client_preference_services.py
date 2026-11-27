@@ -1,20 +1,28 @@
 from uuid import uuid4
 
 import pytest
+from sqlalchemy import delete
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from core.enum.notify import TransportTypeEnum
+from core.enum.notify import NotificationType, TransportTypeEnum
+from notify import kinds
 from notify.dto.client import ClientCreateDTO
 from notify.dto.preference import (
+    CellDTO,
     PreferenceItemDTO,
+    PreferenceMatrixDTO,
+    PreferenceMatrixPatchDTO,
     PreferencesDTO,
     PreferencesUpdateDTO,
 )
 from notify.exc import (
     ClientNotExistsException,
+    NotificationTypeUnknownException,
+    NotificationTypeWithoutChannelException,
     TransportNotSupportedException,
     WebPushClientInvalidException,
 )
+from notify.models.preference import NotificationTypeORM
 from notify.service.client import ClientService
 from notify.service.preference import PreferenceService
 from notify.transport import registry
@@ -106,16 +114,107 @@ def _enabled(preferences: PreferencesDTO) -> dict[TransportTypeEnum, bool]:
     return {item.transport: item.is_enabled for item in preferences.preferences}
 
 
-async def test_preferences_default_to_the_registry(sessionmaker_: Maker) -> None:
+def _row(matrix: PreferenceMatrixDTO, key: str) -> dict[TransportTypeEnum, bool]:
+    found = next(t for t in matrix.types if t.key == key)
+    return {item.transport: item.is_enabled for item in found.channels}
+
+
+EMAIL = TransportTypeEnum.email
+WEBPUSH = TransportTypeEnum.webpush
+TELEGRAM = TransportTypeEnum.telegram
+
+
+async def test_matrix_defaults_keep_email_for_security_only(
+    sessionmaker_: Maker,
+) -> None:
     service = PreferenceService(PreferenceUOW(sessionmaker_))
 
-    prefs = await service.get_my(uuid4())
+    matrix = await service.get_matrix(uuid4())
 
-    assert set(_enabled(prefs)) == {t.type for t in registry.all_transports()}
-    assert _enabled(prefs)[registry.GUARANTEED] is True
+    assert [t.key for t in matrix.types] == [spec.key for spec in kinds.SPECS]
+    assert {c.transport for c in matrix.channels} == {
+        t.type for t in registry.all_transports()
+    }
+    assert _row(matrix, NotificationType.security_login)[EMAIL] is True
+    assert _row(matrix, NotificationType.other)[EMAIL] is False
+    assert all(any(_row(matrix, t.key).values()) for t in matrix.types)
+    assert matrix.fallback_email is False
 
 
-async def test_preferences_replace_and_keep_the_guaranteed_transport_on(
+async def test_patch_changes_only_the_given_cells(sessionmaker_: Maker) -> None:
+    user_id = uuid4()
+    service = PreferenceService(PreferenceUOW(sessionmaker_))
+    before = await service.get_matrix(user_id)
+
+    saved = await service.patch_matrix(
+        user_id,
+        PreferenceMatrixPatchDTO(
+            cells=[CellDTO(NotificationType.other, EMAIL, True)],
+            fallback_email=True,
+        ),
+    )
+
+    assert _row(saved, NotificationType.other)[EMAIL] is True
+    assert saved.fallback_email is True
+    for spec in kinds.SPECS:
+        if spec.key != NotificationType.other:
+            assert _row(saved, spec.key) == _row(before, spec.key)
+    assert await service.get_matrix(user_id) == saved
+
+
+async def test_a_type_keeps_at_least_one_channel(sessionmaker_: Maker) -> None:
+    service = PreferenceService(PreferenceUOW(sessionmaker_))
+    off = [
+        CellDTO(NotificationType.other, t.type, False)
+        for t in registry.all_transports()
+    ]
+
+    with pytest.raises(NotificationTypeWithoutChannelException):
+        await service.patch_matrix(uuid4(), PreferenceMatrixPatchDTO(cells=off))
+
+
+async def test_an_unknown_type_is_rejected(sessionmaker_: Maker) -> None:
+    service = PreferenceService(PreferenceUOW(sessionmaker_))
+
+    with pytest.raises(NotificationTypeUnknownException):
+        await service.patch_matrix(
+            uuid4(),
+            PreferenceMatrixPatchDTO(cells=[CellDTO("nope", EMAIL, True)]),
+        )
+
+
+async def test_a_new_type_starts_as_a_copy_of_other(sessionmaker_: Maker) -> None:
+    user_id = uuid4()
+    service = PreferenceService(PreferenceUOW(sessionmaker_))
+    await service.patch_matrix(
+        user_id,
+        PreferenceMatrixPatchDTO(
+            cells=[
+                CellDTO(NotificationType.other, EMAIL, True),
+                CellDTO(NotificationType.other, WEBPUSH, False),
+                CellDTO(NotificationType.other, TELEGRAM, True),
+            ]
+        ),
+    )
+    async with sessionmaker_() as session:
+        await session.execute(
+            delete(NotificationTypeORM).where(
+                NotificationTypeORM.key == NotificationType.event_attendance
+            )
+        )
+        await session.commit()
+
+    added = await service.sync_types()
+
+    matrix = await service.get_matrix(user_id)
+    assert added == [NotificationType.event_attendance]
+    assert _row(matrix, NotificationType.event_attendance) == _row(
+        matrix, NotificationType.other
+    )
+    assert await service.sync_types() == []
+
+
+async def test_v1_switches_a_channel_everywhere_but_leaves_email(
     sessionmaker_: Maker,
 ) -> None:
     user_id = uuid4()
@@ -125,14 +224,15 @@ async def test_preferences_replace_and_keep_the_guaranteed_transport_on(
         user_id,
         PreferencesUpdateDTO(
             preferences=[
-                PreferenceItemDTO(transport=registry.GUARANTEED, is_enabled=False),
-                PreferenceItemDTO(
-                    transport=TransportTypeEnum.webpush, is_enabled=False
-                ),
+                PreferenceItemDTO(transport=EMAIL, is_enabled=False),
+                PreferenceItemDTO(transport=TELEGRAM, is_enabled=False),
             ]
         ),
     )
 
-    assert _enabled(saved)[registry.GUARANTEED] is True
-    assert _enabled(saved)[TransportTypeEnum.webpush] is False
+    matrix = await service.get_matrix(user_id)
+    assert _enabled(saved)[EMAIL] is True
+    assert _enabled(saved)[TELEGRAM] is False
+    assert all(not _row(matrix, t.key)[TELEGRAM] for t in matrix.types)
+    assert _row(matrix, NotificationType.security_login)[EMAIL] is True
     assert await service.get_my(user_id) == saved

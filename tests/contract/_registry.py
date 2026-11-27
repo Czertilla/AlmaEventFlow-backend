@@ -8,6 +8,7 @@ SCHEMA_PACKAGES = {
     "geo_v1": "geo.api.v1.schema",
     "geo_v2": "geo.api.v2.schema",
     "notify_v1": "notify.api.v1.schema",
+    "notify_v2": "notify.api.v2.schema",
     "org_v1": "org.api.v1.schema",
     "profile_v1": "profile.api.v1.schema",
     "profile_v2": "profile.api.v2.schema",
@@ -153,6 +154,18 @@ RESPONSES: dict[str, tuple[str, dict[str, str]]] = {
             "client.ClientRead": "notify.dto.client:ClientDTO",
             "preference.PreferenceItem": "notify.dto.preference:PreferenceItemDTO",
             "preference.PreferencesRead": "notify.dto.preference:PreferencesDTO",
+        },
+    ),
+    "notify_v2": (
+        "notify.api.v2.schema",
+        {
+            "preference.NotificationChannelRead": "notify.dto.preference:ChannelDTO",
+            "preference.NotificationTypeRead": (
+                "notify.dto.preference:TypePreferenceDTO"
+            ),
+            "preference.PreferenceMatrixRead": (
+                "notify.dto.preference:PreferenceMatrixDTO"
+            ),
         },
     ),
     "org_v1": (

@@ -6,7 +6,9 @@ from faststream import FastStream
 from core.app.contextmanager import AppContextManager
 from core.broker.kafka import broker
 from notify.dependency._uow import notify_sessionmaker
+from notify.service.preference import PreferenceService
 from notify.uow.outbox import OutboxUOW, RetryUOW
+from notify.uow.preference import PreferenceUOW
 from notify.worker.outbox import OutboxPublisher
 from notify.worker.retry import RetryWorker
 
@@ -24,6 +26,10 @@ class NotifyContextManager(AppContextManager):
     async def startup(self, app: FastAPI | FastStream) -> None:
         """Start notify background workers (outbox publisher, retry worker)."""
         await super().startup(app)
+        try:
+            await PreferenceService(PreferenceUOW(notify_sessionmaker())).sync_types()
+        except Exception:
+            logger.exception("Notification types were not synced")
         self.outbox_publisher.start()
         self.retry_worker.start()
 

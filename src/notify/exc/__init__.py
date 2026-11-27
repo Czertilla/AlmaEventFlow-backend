@@ -27,3 +27,13 @@ class WebPushNotConfiguredException(VancedHTTPException):
 class TelegramClientInvalidException(VancedHTTPException):
     status_code = status.HTTP_400_BAD_REQUEST
     detail = ErrorCode.TELEGRAM_CLIENT_INVALID
+
+
+class NotificationTypeUnknownException(VancedHTTPException):
+    status_code = status.HTTP_422_UNPROCESSABLE_CONTENT
+    detail = ErrorCode.NOTIFY_TYPE_UNKNOWN
+
+
+class NotificationTypeWithoutChannelException(VancedHTTPException):
+    status_code = status.HTTP_422_UNPROCESSABLE_CONTENT
+    detail = ErrorCode.NOTIFY_TYPE_WITHOUT_CHANNEL

@@ -4,6 +4,7 @@ from uuid import uuid4
 from core.enum.notify import (
     DeliveryStatus,
     NotificationCategory,
+    NotificationType,
     TransportTypeEnum,
 )
 from core.schema.message.notify import NotificationRequest
@@ -24,6 +25,7 @@ def _email_request(user_ids) -> NotificationRequest:
         title="Subject",
         body="Body",
         transports=[TransportTypeEnum.email],
+        type=NotificationType.security_login,
     )
 
 
@@ -75,6 +77,7 @@ async def test_person_ids_resolved_to_users(sessionmaker_, seed):
         person_ids=[person_id for _, person_id in pairs],
         title="Subject",
         transports=[TransportTypeEnum.email],
+        type=NotificationType.security_login,
     )
     await NotificationService(NotifyUOW(sessionmaker_)).dispatch(request)
 
@@ -91,6 +94,7 @@ async def test_unresolvable_person_is_dropped(sessionmaker_, seed):
         person_ids=[known[0][1], uuid4()],
         title="Subject",
         transports=[TransportTypeEnum.email],
+        type=NotificationType.security_login,
     )
     await NotificationService(NotifyUOW(sessionmaker_)).dispatch(request)
 
@@ -207,3 +211,45 @@ async def test_retry_of_a_delivery_whose_client_is_gone_fails_alone(
     assert delivery.status == DeliveryStatus.failed
     assert delivery.last_error == "address_unresolved"
     assert await seed.count(OutboxEventORM) == 0
+
+
+async def _fallback(sessionmaker_, user_id, value: bool) -> None:
+    from notify.models.preference import NotificationSettingsORM
+
+    async with sessionmaker_() as session:
+        session.add(NotificationSettingsORM(user_id=user_id, fallback_email=value))
+        await session.commit()
+
+
+async def test_email_fallback_when_no_enabled_channel_delivers(sessionmaker_, seed):
+    reached, silent = await seed.accounts(2)
+    await _fallback(sessionmaker_, reached, True)
+    await _fallback(sessionmaker_, silent, False)
+
+    await NotificationService(NotifyUOW(sessionmaker_)).dispatch(
+        NotificationRequest(user_ids=[reached, silent], title="Subject")
+    )
+
+    deliveries = await seed.all(NotificationDeliveryORM)
+    assert [(d.user_id, d.transport) for d in deliveries] == [
+        (reached, TransportTypeEnum.email)
+    ]
+    notification = (await seed.all(NotificationORM))[0]
+    assert notification.type_key == NotificationType.other
+
+
+async def test_type_is_taken_from_the_kind(sessionmaker_, seed):
+    user_ids = await seed.accounts(1)
+
+    await NotificationService(NotifyUOW(sessionmaker_)).dispatch(
+        NotificationRequest(
+            user_ids=user_ids,
+            title="Subject",
+            data={"kind": "account_link_changed"},
+        )
+    )
+
+    notification = (await seed.all(NotificationORM))[0]
+    assert notification.type_key == NotificationType.account_link
+    deliveries = await seed.all(NotificationDeliveryORM)
+    assert [d.transport for d in deliveries] == [TransportTypeEnum.email]
