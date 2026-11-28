@@ -21,6 +21,12 @@ from .participation import ParticipationORM
 from .person import PersonORM
 from .reward import RewardORM
 from .role import RoleORM
+from .settings import (
+    CollectiveSettingsORM,
+    ReminderLogORM,
+    SettingsPresetORM,
+    StatusTransitionLogORM,
+)
 from .stage import EventStageORM
 
 __all__ = [
@@ -30,6 +36,7 @@ __all__ = [
     "CalendarSubscriptionTypeORM",
     "CollectiveIntakeORM",
     "CollectiveORM",
+    "CollectiveSettingsORM",
     "EventLevelORM",
     "EventLinkORM",
     "EventORM",
@@ -45,6 +52,9 @@ __all__ = [
     "ParticipationORM",
     "PersonIntakeORM",
     "PersonORM",
+    "ReminderLogORM",
     "RewardORM",
     "RoleORM",
+    "SettingsPresetORM",
+    "StatusTransitionLogORM",
 ]

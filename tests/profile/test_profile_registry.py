@@ -132,6 +132,10 @@ MESSAGE_TABLES = {
     "ConsentTodoResponse": "collective_policy",
     "OnboardingConsentRequest": "policy_consent",
     "OnboardingConsentResponse": "policy_consent",
+    "CollectiveMemberData": "policy_consent",
+    "CollectivePendingRequest": "policy_consent",
+    "PendingPersonData": "policy_consent",
+    "CollectivePendingResponse": "policy_consent",
 }
 
 

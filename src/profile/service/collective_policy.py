@@ -436,6 +436,34 @@ class CollectivePolicyService(BaseService[ConsentUOW]):
             )
         return sorted(items, key=lambda item: item.policy.collective_name)
 
+    async def pending(
+        self, collective_id: UUID, members: Mapping[UUID, datetime]
+    ) -> tuple[bool, list[tuple[UUID, bool, int]]]:
+        """Who of the active members owes the collective a consent to its latest
+        version or fields they agreed to: `(person_id, needs_consent, missing)`."""
+        async with self.uow:
+            grouped = by_collective(
+                await self.uow.policies.of_collectives([collective_id])
+            )
+            policies = grouped.get(collective_id)
+            if not policies:
+                return False, []
+            rows = await self.uow.consents.of_subjects(grouped, list(members))
+            result: list[tuple[UUID, bool, int]] = []
+            for person_id, activated_at in members.items():
+                found = standing(
+                    policies,
+                    [row for row in rows if row.subject_person_id == person_id],
+                    activated_at,
+                )
+                wanted = [key for key in policies[0].fields if key in found.covered]
+                filled = await self._filled(person_id, wanted)
+                missing = len([key for key in wanted if key not in filled])
+                needs_consent = found.state != ConsentState.CURRENT
+                if needs_consent or missing:
+                    result.append((person_id, needs_consent, missing))
+        return True, result
+
     async def _membership(
         self, viewer: ViewerDTO, collective_id: UUID
     ) -> datetime | None:

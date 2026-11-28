@@ -5,6 +5,7 @@ SCHEMA_PACKAGES = {
     "event_v1": "event.api.v1.schema",
     "event_v2": "event.api.v2.schema",
     "event_v3": "event.api.v3.schema",
+    "event_v4": "event.api.v4.schema",
     "geo_v1": "geo.api.v1.schema",
     "geo_v2": "geo.api.v2.schema",
     "notify_v1": "notify.api.v1.schema",
@@ -136,6 +137,20 @@ RESPONSES: dict[str, tuple[str, dict[str, str]]] = {
             "location.LocationRead": "geo.dto.location:LocationDTO",
             "map.MapResult": "geo.dto.map:MapResultDTO",
             "point.Point": "geo.dto.point:PointDTO",
+        },
+    ),
+    "event_v4": (
+        "event.api.v4.schema",
+        {
+            "preset.PresetRead": "event.dto.collective_settings:PresetDTO",
+            "settings.JoinedRoster": "event.dto.collective_settings:JoinedRosterDTO",
+            "settings.JoinedMember": "event.dto.collective_settings:JoinedMemberDTO",
+            "reminder.ReminderPending": (
+                "event.dto.collective_settings:PendingSummaryDTO"
+            ),
+            "settings.CollectiveSettingsRead": (
+                "event.dto.collective_settings:CollectiveSettingsReadDTO"
+            ),
         },
     ),
     "geo_v2": (

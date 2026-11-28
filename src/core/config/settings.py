@@ -272,6 +272,14 @@ class Settings(BaseSettings):
     ONBOARDING_MESSAGES_PER_HOUR: int = 20
     """Messages one side may write into one onboarding in an hour."""
 
+    COLLECTIVE_PRESETS_PER_USER: int = 10
+    """Presets a leader may publish; superusers have no limit. Checked only when
+    one is made."""
+    REMINDER_MANUAL_COOLDOWN_MINUTES: int = 60
+    """The leader's bell sends the same reminder again only after this long."""
+    AUTOMATION_POLL_SECONDS: float = 60.0
+    """How often `event` looks for due reminders and status rules."""
+
     LIVE_HUB: str = "memory"
     """Where live updates meet their streams: `memory` (one process: the monolith or
     a service run with one worker) or `redis` (pub/sub over `REDIS_URL`, for several

@@ -564,6 +564,35 @@ is generated in its own subprocess with a pinned env, so a local `.env` cannot c
   ticket and falls back to polling; after any break it reads everything again. Traefik's `readTimeout` on `websecure`
   must stay above the stream's lifetime and no `buffering`/`compress` middleware may sit on `event` or `aef`.
 
+## Collective settings (`src/event`, API v4)
+
+- **A collective's settings are one document** (`collective_settings.data`, `dto/collective_settings.py`: `parse`
+  over `defaults()`, `dump`, `merge_patch`): `reminders` (attendance, consent, fill_fields), `status_rules` (at most
+  10) and `member_sort`. `GET/PATCH /event/v4/collectives/{id}/settings`: the leader and superusers write, active
+  members read; a PATCH is a JSON merge patch (a list replaces) under a row lock, checked by `check_fragment`
+  (422 `COLLECTIVE_SETTINGS_INVALID`). A new section is a key in `SECTIONS`, its parse and dump, and its schema in v4.
+- **Presets** (`collective_settings_preset`, `/event/v4/presets`, `service/preset.py`) are parts of the document,
+  public to everyone, the caller's own first. Applying one is the same merge patch, so what it leaves out stays. A
+  leader may keep `COLLECTIVE_PRESETS_PER_USER`, counted only when one is made; a superuser's are unlimited and
+  `is_official`. The author is the label they typed (`author_label`), never the person's name: a preset reaches
+  people the name's audience does not.
+- **Reminders and status rules run in `CollectiveAutomationWorker`** (`worker/automation.py`, every
+  `AUTOMATION_POLL_SECONDS`, started by `EventContextManager`, which the monolith also runs). Each tick claims due
+  collectives (`reminders_due_at`, `statuses_due_at`) with `FOR UPDATE SKIP LOCKED`, moves the due time and commits
+  before the work, so several processes never take the same collective. Every reminder is a row of the append-only
+  `collective_reminder_log`: the interval of a rule (per person and target) and the bell's cooldown
+  (`REMINDER_MANUAL_COOLDOWN_MINUTES`, 429 `REMINDER_COOLDOWN` with `Retry-After`) are counted there. Consent and
+  fill-fields come from `profile` over `rpc.profile.collective-pending`, outside any transaction. Notifications
+  are `collective.reminder` in notify's matrix.
+- **A status rule moves an event once** (`event_status_transition_log`, append-only, deduped by event and the pair
+  of statuses) through `EventService._update` and `_publish_activation`, so the announcements of a manual change
+  follow. The rules of an event are its organizer's when that is a collective, else those of the collective that
+  joined it first; an event without stages counts from midnight of its date in `DISPLAY_TIMEZONE`.
+- **The order of members** is the collective's `member_sort` (`utils/memberSort.ts` on the client: roles, name,
+  `joined_at` from `GET /event/v4/collectives/{id}/roster`). Each person may keep their own order
+  (`utils/roleSort.ts`, «Как в коллективе» is the default unless they saved one); the event page asks for the
+  collective's order only when it first shows the places.
+
 ## Org (`src/org`)
 
 - University, faculty and collective are joined-table children of `organization` and are written

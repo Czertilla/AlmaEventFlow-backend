@@ -65,6 +65,12 @@ SPECS: tuple[TypeSpec, ...] = (
     TypeSpec(
         NotificationType.event_attendance, "Новые мероприятия", "Мероприятия", QUIET
     ),
+    TypeSpec(
+        NotificationType.collective_reminder,
+        "Напоминания руководителя",
+        "Коллективы",
+        QUIET,
+    ),
     TypeSpec(NotificationType.other, "Другое", "Другое", QUIET),
 )
 

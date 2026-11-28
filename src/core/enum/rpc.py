@@ -24,6 +24,7 @@ class ProfileRPC(StrEnum):
     CONSENT_TODO = "consent-todo"
     PERSON_ACCOUNTS = "person-accounts"
     ONBOARDING_CONSENT = "onboarding-consent"
+    COLLECTIVE_PENDING = "collective-pending"
 
 
 @prefix("rpc.event.")

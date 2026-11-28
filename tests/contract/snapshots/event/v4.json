@@ -1,0 +1,2360 @@
+{
+  "components": {
+    "schemas": {
+      "AutoStatus": {
+        "enum": [
+          "draft",
+          "planned",
+          "active",
+          "archived"
+        ],
+        "title": "AutoStatus",
+        "type": "string"
+      },
+      "CollectiveSettings": {
+        "properties": {
+          "member_sort": {
+            "$ref": "#/components/schemas/MemberSort"
+          },
+          "reminders": {
+            "$ref": "#/components/schemas/Reminders"
+          },
+          "status_rules": {
+            "items": {
+              "$ref": "#/components/schemas/StatusRule"
+            },
+            "maxItems": 10,
+            "title": "Status Rules",
+            "type": "array"
+          }
+        },
+        "required": [
+          "reminders",
+          "status_rules",
+          "member_sort"
+        ],
+        "title": "CollectiveSettings",
+        "type": "object"
+      },
+      "CollectiveSettingsPatch": {
+        "description": "A part of the settings: what is left out stays as it is, a list replaces.",
+        "properties": {
+          "member_sort": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MemberSortPatch"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reminders": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RemindersPatch"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status_rules": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/StatusRule"
+                },
+                "maxItems": 10,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status Rules"
+          }
+        },
+        "title": "CollectiveSettingsPatch",
+        "type": "object"
+      },
+      "CollectiveSettingsRead": {
+        "properties": {
+          "can_manage": {
+            "title": "Can Manage",
+            "type": "boolean"
+          },
+          "collective_id": {
+            "format": "uuid",
+            "title": "Collective Id",
+            "type": "string"
+          },
+          "edited_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Edited At"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          },
+          "settings": {
+            "$ref": "#/components/schemas/CollectiveSettings"
+          }
+        },
+        "required": [
+          "collective_id",
+          "settings",
+          "revision",
+          "can_manage",
+          "edited_at"
+        ],
+        "title": "CollectiveSettingsRead",
+        "type": "object"
+      },
+      "ErrorModel": {
+        "properties": {
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              }
+            ],
+            "title": "Detail"
+          }
+        },
+        "required": [
+          "detail"
+        ],
+        "title": "ErrorModel",
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "JoinedMember": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_active": {
+            "title": "Is Active",
+            "type": "boolean"
+          },
+          "joined_at": {
+            "description": "When the membership became active last.",
+            "format": "date-time",
+            "title": "Joined At",
+            "type": "string"
+          },
+          "person": {
+            "$ref": "#/components/schemas/MemberPerson"
+          },
+          "roles": {
+            "items": {
+              "$ref": "#/components/schemas/RolePreview"
+            },
+            "title": "Roles",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "person",
+          "is_active",
+          "roles",
+          "joined_at"
+        ],
+        "title": "JoinedMember",
+        "type": "object"
+      },
+      "JoinedRoster": {
+        "properties": {
+          "collective_id": {
+            "format": "uuid",
+            "title": "Collective Id",
+            "type": "string"
+          },
+          "members": {
+            "items": {
+              "$ref": "#/components/schemas/JoinedMember"
+            },
+            "title": "Members",
+            "type": "array"
+          }
+        },
+        "required": [
+          "collective_id",
+          "members"
+        ],
+        "title": "JoinedRoster",
+        "type": "object"
+      },
+      "MemberPerson": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "patronymic": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Patronymic"
+          },
+          "surname": {
+            "title": "Surname",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "surname",
+          "name",
+          "patronymic"
+        ],
+        "title": "MemberPerson",
+        "type": "object"
+      },
+      "MemberSort": {
+        "properties": {
+          "duplicates": {
+            "$ref": "#/components/schemas/RoleDuplicates",
+            "description": "A member with several roles: under the first one or under each."
+          },
+          "exclude_roles": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 100,
+            "title": "Exclude Roles",
+            "type": "array"
+          },
+          "keys": {
+            "items": {
+              "$ref": "#/components/schemas/SortKey"
+            },
+            "maxItems": 3,
+            "minItems": 1,
+            "title": "Keys",
+            "type": "array"
+          },
+          "role_order": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 100,
+            "title": "Role Order",
+            "type": "array"
+          },
+          "without_role": {
+            "$ref": "#/components/schemas/WithoutRole"
+          }
+        },
+        "required": [
+          "keys",
+          "role_order",
+          "exclude_roles",
+          "duplicates",
+          "without_role"
+        ],
+        "title": "MemberSort",
+        "type": "object"
+      },
+      "MemberSortPatch": {
+        "properties": {
+          "duplicates": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RoleDuplicates"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "exclude_roles": {
+            "anyOf": [
+              {
+                "items": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "maxItems": 100,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exclude Roles"
+          },
+          "keys": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/SortKey"
+                },
+                "maxItems": 3,
+                "minItems": 1,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Keys"
+          },
+          "role_order": {
+            "anyOf": [
+              {
+                "items": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "maxItems": 100,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Role Order"
+          },
+          "without_role": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WithoutRole"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "title": "MemberSortPatch",
+        "type": "object"
+      },
+      "PageV1_PresetRead_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PresetRead"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "pagination": {
+            "$ref": "#/components/schemas/PaginationV1"
+          }
+        },
+        "required": [
+          "items",
+          "pagination"
+        ],
+        "title": "PageV1[PresetRead]",
+        "type": "object"
+      },
+      "PaginationV1": {
+        "properties": {
+          "limit": {
+            "default": 10,
+            "exclusiveMinimum": 0.0,
+            "maximum": 100.0,
+            "title": "Limit",
+            "type": "integer"
+          },
+          "page": {
+            "default": 0,
+            "title": "Page",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total"
+        ],
+        "title": "PaginationV1",
+        "type": "object"
+      },
+      "PresetCreate": {
+        "properties": {
+          "author_label": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Author Label"
+          },
+          "data": {
+            "$ref": "#/components/schemas/CollectiveSettingsPatch"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "title": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "data"
+        ],
+        "title": "PresetCreate",
+        "type": "object"
+      },
+      "PresetPatch": {
+        "properties": {
+          "author_label": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Author Label"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CollectiveSettingsPatch"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "description": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          }
+        },
+        "title": "PresetPatch",
+        "type": "object"
+      },
+      "PresetRead": {
+        "properties": {
+          "author_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The signature its author chose.",
+            "title": "Author Label"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/CollectiveSettingsPatch"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "edited_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Edited At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_mine": {
+            "title": "Is Mine",
+            "type": "boolean"
+          },
+          "is_official": {
+            "description": "Published by the administration.",
+            "title": "Is Official",
+            "type": "boolean"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "description",
+          "data",
+          "author_label",
+          "is_official",
+          "is_mine",
+          "created_at",
+          "edited_at"
+        ],
+        "title": "PresetRead",
+        "type": "object"
+      },
+      "ReminderKind": {
+        "enum": [
+          "attendance",
+          "consent",
+          "fill_fields"
+        ],
+        "title": "ReminderKind",
+        "type": "string"
+      },
+      "ReminderPending": {
+        "properties": {
+          "attendance": {
+            "description": "Active members with an unmarked place.",
+            "title": "Attendance",
+            "type": "integer"
+          },
+          "collective_id": {
+            "format": "uuid",
+            "title": "Collective Id",
+            "type": "string"
+          },
+          "consent": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "None when the data service did not answer.",
+            "title": "Consent"
+          },
+          "cooldown_seconds": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "description": "How long until the bell may ring again, per kind.",
+            "propertyNames": {
+              "$ref": "#/components/schemas/ReminderKind"
+            },
+            "title": "Cooldown Seconds",
+            "type": "object"
+          },
+          "event_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Event Id"
+          },
+          "fill_fields": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fill Fields"
+          },
+          "has_policy": {
+            "title": "Has Policy",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "collective_id",
+          "event_id",
+          "attendance",
+          "consent",
+          "fill_fields",
+          "has_policy",
+          "cooldown_seconds"
+        ],
+        "title": "ReminderPending",
+        "type": "object"
+      },
+      "ReminderRule": {
+        "properties": {
+          "after_hours": {
+            "description": "Marks: how long after the end of an event to wait.",
+            "maximum": 720.0,
+            "minimum": 0.0,
+            "title": "After Hours",
+            "type": "integer"
+          },
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "interval_hours": {
+            "description": "How often one person is reminded.",
+            "maximum": 720.0,
+            "minimum": 1.0,
+            "title": "Interval Hours",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "enabled",
+          "interval_hours",
+          "after_hours"
+        ],
+        "title": "ReminderRule",
+        "type": "object"
+      },
+      "ReminderRulePatch": {
+        "properties": {
+          "after_hours": {
+            "anyOf": [
+              {
+                "maximum": 720.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "After Hours"
+          },
+          "enabled": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Enabled"
+          },
+          "interval_hours": {
+            "anyOf": [
+              {
+                "maximum": 720.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Interval Hours"
+          }
+        },
+        "title": "ReminderRulePatch",
+        "type": "object"
+      },
+      "ReminderSend": {
+        "properties": {
+          "event_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Marks: only the places of this event.",
+            "title": "Event Id"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/ReminderKind"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "title": "ReminderSend",
+        "type": "object"
+      },
+      "ReminderSent": {
+        "properties": {
+          "sent": {
+            "title": "Sent",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "sent"
+        ],
+        "title": "ReminderSent",
+        "type": "object"
+      },
+      "Reminders": {
+        "properties": {
+          "attendance": {
+            "$ref": "#/components/schemas/ReminderRule"
+          },
+          "consent": {
+            "$ref": "#/components/schemas/ReminderRule"
+          },
+          "fill_fields": {
+            "$ref": "#/components/schemas/ReminderRule"
+          }
+        },
+        "required": [
+          "attendance",
+          "consent",
+          "fill_fields"
+        ],
+        "title": "Reminders",
+        "type": "object"
+      },
+      "RemindersPatch": {
+        "properties": {
+          "attendance": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReminderRulePatch"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "consent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReminderRulePatch"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "fill_fields": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReminderRulePatch"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "title": "RemindersPatch",
+        "type": "object"
+      },
+      "RoleDuplicates": {
+        "enum": [
+          "first",
+          "each"
+        ],
+        "title": "RoleDuplicates",
+        "type": "string"
+      },
+      "RolePreview": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "RolePreview",
+        "type": "object"
+      },
+      "SortKey": {
+        "enum": [
+          "role",
+          "name",
+          "joined_at"
+        ],
+        "title": "SortKey",
+        "type": "string"
+      },
+      "StatusAnchor": {
+        "enum": [
+          "first_stage_start",
+          "last_stage_end"
+        ],
+        "title": "StatusAnchor",
+        "type": "string"
+      },
+      "StatusCondition": {
+        "enum": [
+          "none",
+          "has_location",
+          "has_stages",
+          "all_marked"
+        ],
+        "title": "StatusCondition",
+        "type": "string"
+      },
+      "StatusRule": {
+        "properties": {
+          "anchor": {
+            "$ref": "#/components/schemas/StatusAnchor",
+            "default": "first_stage_start"
+          },
+          "condition": {
+            "$ref": "#/components/schemas/StatusCondition",
+            "default": "none"
+          },
+          "from_status": {
+            "$ref": "#/components/schemas/AutoStatus"
+          },
+          "offset_minutes": {
+            "default": 0,
+            "description": "Before (negative) or after the anchor; an event without stages counts from midnight of its date.",
+            "maximum": 43200.0,
+            "minimum": -43200.0,
+            "title": "Offset Minutes",
+            "type": "integer"
+          },
+          "to_status": {
+            "$ref": "#/components/schemas/AutoStatus"
+          }
+        },
+        "required": [
+          "from_status",
+          "to_status"
+        ],
+        "title": "StatusRule",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
+      },
+      "WithoutRole": {
+        "enum": [
+          "first",
+          "last",
+          "hidden"
+        ],
+        "title": "WithoutRole",
+        "type": "string"
+      }
+    }
+  },
+  "paths": {
+    "/event/v4/collectives/{collective_id}/reminders": {
+      "post": {
+        "description": "Reminds everyone who owes the kind now, each in person, then rings again\nonly after the cooldown (429 with Retry-After).",
+        "operationId": "send_reminders_event_v4_collectives__collective_id__reminders_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "collective_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Collective Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReminderSend"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReminderSent"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "INVALID_AUTHENTICATION_CREDENTIALS": {
+                    "summary": "Token decode failed",
+                    "value": {
+                      "detail": "INVALID_AUTHENTICATION_CREDENTIALS"
+                    }
+                  },
+                  "NOT_AUTHENTICATED": {
+                    "summary": "Missing or invalid authentication token",
+                    "value": {
+                      "detail": "NOT_AUTHENTICATED"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Missing or invalid authentication token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "FORBIDDEN": {
+                    "summary": "Not superuser or not verified",
+                    "value": {
+                      "detail": "FORBIDDEN"
+                    }
+                  },
+                  "NOT_COLLECTIVE_PRINCIPAL": {
+                    "summary": "NOT_COLLECTIVE_PRINCIPAL",
+                    "value": {
+                      "detail": "NOT_COLLECTIVE_PRINCIPAL"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "FORBIDDEN, NOT_COLLECTIVE_PRINCIPAL"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "COLLECTIVE_NOT_FOUND": {
+                    "summary": "COLLECTIVE_NOT_FOUND",
+                    "value": {
+                      "detail": "COLLECTIVE_NOT_FOUND"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "COLLECTIVE_NOT_FOUND"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "REMINDER_COOLDOWN": {
+                    "summary": "REMINDER_COOLDOWN",
+                    "value": {
+                      "detail": "REMINDER_COOLDOWN"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "REMINDER_COOLDOWN"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Send Reminders",
+        "tags": [
+          "collective-settings"
+        ]
+      }
+    },
+    "/event/v4/collectives/{collective_id}/reminders/pending": {
+      "get": {
+        "description": "How many active members owe each kind; for the leader and superusers.",
+        "operationId": "get_pending_reminders_event_v4_collectives__collective_id__reminders_pending_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "collective_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Collective Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "event_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Event Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReminderPending"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "INVALID_AUTHENTICATION_CREDENTIALS": {
+                    "summary": "Token decode failed",
+                    "value": {
+                      "detail": "INVALID_AUTHENTICATION_CREDENTIALS"
+                    }
+                  },
+                  "NOT_AUTHENTICATED": {
+                    "summary": "Missing or invalid authentication token",
+                    "value": {
+                      "detail": "NOT_AUTHENTICATED"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Missing or invalid authentication token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "FORBIDDEN": {
+                    "summary": "Not superuser or not verified",
+                    "value": {
+                      "detail": "FORBIDDEN"
+                    }
+                  },
+                  "NOT_COLLECTIVE_PRINCIPAL": {
+                    "summary": "NOT_COLLECTIVE_PRINCIPAL",
+                    "value": {
+                      "detail": "NOT_COLLECTIVE_PRINCIPAL"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "FORBIDDEN, NOT_COLLECTIVE_PRINCIPAL"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "COLLECTIVE_NOT_FOUND": {
+                    "summary": "COLLECTIVE_NOT_FOUND",
+                    "value": {
+                      "detail": "COLLECTIVE_NOT_FOUND"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "COLLECTIVE_NOT_FOUND"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Pending Reminders",
+        "tags": [
+          "collective-settings"
+        ]
+      }
+    },
+    "/event/v4/collectives/{collective_id}/roster": {
+      "get": {
+        "description": "Every member with when they joined, for the order the settings describe.",
+        "operationId": "get_joined_roster_event_v4_collectives__collective_id__roster_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "collective_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Collective Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JoinedRoster"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "INVALID_AUTHENTICATION_CREDENTIALS": {
+                    "summary": "Token decode failed",
+                    "value": {
+                      "detail": "INVALID_AUTHENTICATION_CREDENTIALS"
+                    }
+                  },
+                  "NOT_AUTHENTICATED": {
+                    "summary": "Missing or invalid authentication token",
+                    "value": {
+                      "detail": "NOT_AUTHENTICATED"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Missing or invalid authentication token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "FORBIDDEN": {
+                    "summary": "Not superuser or not verified",
+                    "value": {
+                      "detail": "FORBIDDEN"
+                    }
+                  },
+                  "NOT_COLLECTIVE_MEMBER": {
+                    "summary": "NOT_COLLECTIVE_MEMBER",
+                    "value": {
+                      "detail": "NOT_COLLECTIVE_MEMBER"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "FORBIDDEN, NOT_COLLECTIVE_MEMBER"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "COLLECTIVE_NOT_FOUND": {
+                    "summary": "COLLECTIVE_NOT_FOUND",
+                    "value": {
+                      "detail": "COLLECTIVE_NOT_FOUND"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "COLLECTIVE_NOT_FOUND"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Joined Roster",
+        "tags": [
+          "collective-settings"
+        ]
+      }
+    },
+    "/event/v4/collectives/{collective_id}/settings": {
+      "get": {
+        "description": "The leader, the active members and superusers read them.",
+        "operationId": "get_collective_settings_event_v4_collectives__collective_id__settings_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "collective_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Collective Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectiveSettingsRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "INVALID_AUTHENTICATION_CREDENTIALS": {
+                    "summary": "Token decode failed",
+                    "value": {
+                      "detail": "INVALID_AUTHENTICATION_CREDENTIALS"
+                    }
+                  },
+                  "NOT_AUTHENTICATED": {
+                    "summary": "Missing or invalid authentication token",
+                    "value": {
+                      "detail": "NOT_AUTHENTICATED"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Missing or invalid authentication token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "FORBIDDEN": {
+                    "summary": "Not superuser or not verified",
+                    "value": {
+                      "detail": "FORBIDDEN"
+                    }
+                  },
+                  "NOT_COLLECTIVE_MEMBER": {
+                    "summary": "NOT_COLLECTIVE_MEMBER",
+                    "value": {
+                      "detail": "NOT_COLLECTIVE_MEMBER"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "FORBIDDEN, NOT_COLLECTIVE_MEMBER"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "COLLECTIVE_NOT_FOUND": {
+                    "summary": "COLLECTIVE_NOT_FOUND",
+                    "value": {
+                      "detail": "COLLECTIVE_NOT_FOUND"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "COLLECTIVE_NOT_FOUND"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Collective Settings",
+        "tags": [
+          "collective-settings"
+        ]
+      },
+      "patch": {
+        "description": "The leader and superusers change them; what is left out stays.",
+        "operationId": "patch_collective_settings_event_v4_collectives__collective_id__settings_patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "collective_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Collective Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CollectiveSettingsPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectiveSettingsRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "INVALID_AUTHENTICATION_CREDENTIALS": {
+                    "summary": "Token decode failed",
+                    "value": {
+                      "detail": "INVALID_AUTHENTICATION_CREDENTIALS"
+                    }
+                  },
+                  "NOT_AUTHENTICATED": {
+                    "summary": "Missing or invalid authentication token",
+                    "value": {
+                      "detail": "NOT_AUTHENTICATED"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Missing or invalid authentication token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "FORBIDDEN": {
+                    "summary": "Not superuser or not verified",
+                    "value": {
+                      "detail": "FORBIDDEN"
+                    }
+                  },
+                  "NOT_COLLECTIVE_MEMBER": {
+                    "summary": "NOT_COLLECTIVE_MEMBER",
+                    "value": {
+                      "detail": "NOT_COLLECTIVE_MEMBER"
+                    }
+                  },
+                  "NOT_COLLECTIVE_PRINCIPAL": {
+                    "summary": "NOT_COLLECTIVE_PRINCIPAL",
+                    "value": {
+                      "detail": "NOT_COLLECTIVE_PRINCIPAL"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "FORBIDDEN, NOT_COLLECTIVE_MEMBER, NOT_COLLECTIVE_PRINCIPAL"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "COLLECTIVE_NOT_FOUND": {
+                    "summary": "COLLECTIVE_NOT_FOUND",
+                    "value": {
+                      "detail": "COLLECTIVE_NOT_FOUND"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "COLLECTIVE_NOT_FOUND"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "COLLECTIVE_SETTINGS_INVALID": {
+                    "summary": "COLLECTIVE_SETTINGS_INVALID",
+                    "value": {
+                      "detail": "COLLECTIVE_SETTINGS_INVALID"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "COLLECTIVE_SETTINGS_INVALID"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Patch Collective Settings",
+        "tags": [
+          "collective-settings"
+        ]
+      }
+    },
+    "/event/v4/collectives/{collective_id}/settings/apply-preset/{preset_id}": {
+      "post": {
+        "description": "The preset is applied as a patch: what it leaves out stays.",
+        "operationId": "apply_settings_preset_event_v4_collectives__collective_id__settings_apply_preset__preset_id__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "collective_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Collective Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "preset_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Preset Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectiveSettingsRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "INVALID_AUTHENTICATION_CREDENTIALS": {
+                    "summary": "Token decode failed",
+                    "value": {
+                      "detail": "INVALID_AUTHENTICATION_CREDENTIALS"
+                    }
+                  },
+                  "NOT_AUTHENTICATED": {
+                    "summary": "Missing or invalid authentication token",
+                    "value": {
+                      "detail": "NOT_AUTHENTICATED"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Missing or invalid authentication token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "FORBIDDEN": {
+                    "summary": "Not superuser or not verified",
+                    "value": {
+                      "detail": "FORBIDDEN"
+                    }
+                  },
+                  "NOT_COLLECTIVE_MEMBER": {
+                    "summary": "NOT_COLLECTIVE_MEMBER",
+                    "value": {
+                      "detail": "NOT_COLLECTIVE_MEMBER"
+                    }
+                  },
+                  "NOT_COLLECTIVE_PRINCIPAL": {
+                    "summary": "NOT_COLLECTIVE_PRINCIPAL",
+                    "value": {
+                      "detail": "NOT_COLLECTIVE_PRINCIPAL"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "FORBIDDEN, NOT_COLLECTIVE_MEMBER, NOT_COLLECTIVE_PRINCIPAL"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "COLLECTIVE_NOT_FOUND": {
+                    "summary": "COLLECTIVE_NOT_FOUND",
+                    "value": {
+                      "detail": "COLLECTIVE_NOT_FOUND"
+                    }
+                  },
+                  "PRESET_NOT_FOUND": {
+                    "summary": "PRESET_NOT_FOUND",
+                    "value": {
+                      "detail": "PRESET_NOT_FOUND"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "COLLECTIVE_NOT_FOUND, PRESET_NOT_FOUND"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "COLLECTIVE_SETTINGS_INVALID": {
+                    "summary": "COLLECTIVE_SETTINGS_INVALID",
+                    "value": {
+                      "detail": "COLLECTIVE_SETTINGS_INVALID"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "COLLECTIVE_SETTINGS_INVALID"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Apply Settings Preset",
+        "tags": [
+          "collective-settings"
+        ]
+      }
+    },
+    "/event/v4/presets": {
+      "get": {
+        "description": "Every preset, the caller's own first, then the newest.",
+        "operationId": "list_settings_presets_event_v4_presets_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 80,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Search"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 10,
+              "exclusiveMinimum": 0,
+              "maximum": 100,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageV1_PresetRead_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "INVALID_AUTHENTICATION_CREDENTIALS": {
+                    "summary": "Token decode failed",
+                    "value": {
+                      "detail": "INVALID_AUTHENTICATION_CREDENTIALS"
+                    }
+                  },
+                  "NOT_AUTHENTICATED": {
+                    "summary": "Missing or invalid authentication token",
+                    "value": {
+                      "detail": "NOT_AUTHENTICATED"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Missing or invalid authentication token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "FORBIDDEN": {
+                    "summary": "Not superuser or not verified",
+                    "value": {
+                      "detail": "FORBIDDEN"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Insufficient permissions"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Settings Presets",
+        "tags": [
+          "collective-settings"
+        ]
+      },
+      "post": {
+        "description": "Leaders publish a limited number of presets; superusers any number.",
+        "operationId": "create_settings_preset_event_v4_presets_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PresetCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PresetRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "INVALID_AUTHENTICATION_CREDENTIALS": {
+                    "summary": "Token decode failed",
+                    "value": {
+                      "detail": "INVALID_AUTHENTICATION_CREDENTIALS"
+                    }
+                  },
+                  "NOT_AUTHENTICATED": {
+                    "summary": "Missing or invalid authentication token",
+                    "value": {
+                      "detail": "NOT_AUTHENTICATED"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Missing or invalid authentication token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "FORBIDDEN": {
+                    "summary": "Not superuser or not verified",
+                    "value": {
+                      "detail": "FORBIDDEN"
+                    }
+                  },
+                  "PRESET_LEADERS_ONLY": {
+                    "summary": "PRESET_LEADERS_ONLY",
+                    "value": {
+                      "detail": "PRESET_LEADERS_ONLY"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "FORBIDDEN, PRESET_LEADERS_ONLY"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "PRESET_LIMIT_REACHED": {
+                    "summary": "PRESET_LIMIT_REACHED",
+                    "value": {
+                      "detail": "PRESET_LIMIT_REACHED"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "PRESET_LIMIT_REACHED"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "COLLECTIVE_SETTINGS_INVALID": {
+                    "summary": "COLLECTIVE_SETTINGS_INVALID",
+                    "value": {
+                      "detail": "COLLECTIVE_SETTINGS_INVALID"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "COLLECTIVE_SETTINGS_INVALID"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Settings Preset",
+        "tags": [
+          "collective-settings"
+        ]
+      }
+    },
+    "/event/v4/presets/{preset_id}": {
+      "delete": {
+        "operationId": "delete_settings_preset_event_v4_presets__preset_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "preset_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Preset Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "INVALID_AUTHENTICATION_CREDENTIALS": {
+                    "summary": "Token decode failed",
+                    "value": {
+                      "detail": "INVALID_AUTHENTICATION_CREDENTIALS"
+                    }
+                  },
+                  "NOT_AUTHENTICATED": {
+                    "summary": "Missing or invalid authentication token",
+                    "value": {
+                      "detail": "NOT_AUTHENTICATED"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Missing or invalid authentication token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "FORBIDDEN": {
+                    "summary": "Not superuser or not verified",
+                    "value": {
+                      "detail": "FORBIDDEN"
+                    }
+                  },
+                  "PRESET_NOT_YOURS": {
+                    "summary": "PRESET_NOT_YOURS",
+                    "value": {
+                      "detail": "PRESET_NOT_YOURS"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "FORBIDDEN, PRESET_NOT_YOURS"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "PRESET_NOT_FOUND": {
+                    "summary": "PRESET_NOT_FOUND",
+                    "value": {
+                      "detail": "PRESET_NOT_FOUND"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "PRESET_NOT_FOUND"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "COLLECTIVE_SETTINGS_INVALID": {
+                    "summary": "COLLECTIVE_SETTINGS_INVALID",
+                    "value": {
+                      "detail": "COLLECTIVE_SETTINGS_INVALID"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "COLLECTIVE_SETTINGS_INVALID"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Settings Preset",
+        "tags": [
+          "collective-settings"
+        ]
+      },
+      "get": {
+        "operationId": "get_settings_preset_event_v4_presets__preset_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "preset_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Preset Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PresetRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "INVALID_AUTHENTICATION_CREDENTIALS": {
+                    "summary": "Token decode failed",
+                    "value": {
+                      "detail": "INVALID_AUTHENTICATION_CREDENTIALS"
+                    }
+                  },
+                  "NOT_AUTHENTICATED": {
+                    "summary": "Missing or invalid authentication token",
+                    "value": {
+                      "detail": "NOT_AUTHENTICATED"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Missing or invalid authentication token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "FORBIDDEN": {
+                    "summary": "Not superuser or not verified",
+                    "value": {
+                      "detail": "FORBIDDEN"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Insufficient permissions"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "PRESET_NOT_FOUND": {
+                    "summary": "PRESET_NOT_FOUND",
+                    "value": {
+                      "detail": "PRESET_NOT_FOUND"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "PRESET_NOT_FOUND"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Settings Preset",
+        "tags": [
+          "collective-settings"
+        ]
+      },
+      "patch": {
+        "operationId": "patch_settings_preset_event_v4_presets__preset_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "preset_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Preset Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PresetPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PresetRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "INVALID_AUTHENTICATION_CREDENTIALS": {
+                    "summary": "Token decode failed",
+                    "value": {
+                      "detail": "INVALID_AUTHENTICATION_CREDENTIALS"
+                    }
+                  },
+                  "NOT_AUTHENTICATED": {
+                    "summary": "Missing or invalid authentication token",
+                    "value": {
+                      "detail": "NOT_AUTHENTICATED"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Missing or invalid authentication token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "FORBIDDEN": {
+                    "summary": "Not superuser or not verified",
+                    "value": {
+                      "detail": "FORBIDDEN"
+                    }
+                  },
+                  "PRESET_NOT_YOURS": {
+                    "summary": "PRESET_NOT_YOURS",
+                    "value": {
+                      "detail": "PRESET_NOT_YOURS"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "FORBIDDEN, PRESET_NOT_YOURS"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "PRESET_NOT_FOUND": {
+                    "summary": "PRESET_NOT_FOUND",
+                    "value": {
+                      "detail": "PRESET_NOT_FOUND"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "PRESET_NOT_FOUND"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "COLLECTIVE_SETTINGS_INVALID": {
+                    "summary": "COLLECTIVE_SETTINGS_INVALID",
+                    "value": {
+                      "detail": "COLLECTIVE_SETTINGS_INVALID"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "COLLECTIVE_SETTINGS_INVALID"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Patch Settings Preset",
+        "tags": [
+          "collective-settings"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,124 @@
+{
+  "preset.PresetRead": {
+    "response": {
+      "author_label": "x",
+      "created_at": "2026-01-01T10:00:00Z",
+      "data": {
+        "member_sort": null,
+        "reminders": null,
+        "status_rules": null
+      },
+      "description": "x",
+      "edited_at": "2026-01-01T10:00:00Z",
+      "id": "44e9762b-9f52-5a91-997a-bd0e5435c490",
+      "is_mine": true,
+      "is_official": true,
+      "title": "x"
+    }
+  },
+  "reminder.ReminderPending": {
+    "response": {
+      "attendance": 1,
+      "collective_id": "c170b96c-8e53-5a73-a8b1-f7d40ca0b155",
+      "consent": 1,
+      "cooldown_seconds": {
+        "attendance": 1
+      },
+      "event_id": "4073921e-e9bf-568e-8ea9-9d0b382a750c",
+      "fill_fields": 1,
+      "has_policy": true
+    }
+  },
+  "settings.CollectiveSettingsRead": {
+    "response": {
+      "can_manage": true,
+      "collective_id": "6c51605c-5535-50ae-be83-28de38525be8",
+      "edited_at": "2026-01-01T10:00:00Z",
+      "revision": 1,
+      "settings": {
+        "member_sort": {
+          "duplicates": "first",
+          "exclude_roles": [
+            "6cd68089-8845-5047-8529-b9c6eb78d213"
+          ],
+          "keys": [
+            "role"
+          ],
+          "role_order": [
+            "6db34c7b-6cdc-5c50-8d34-8189e94da256"
+          ],
+          "without_role": "first"
+        },
+        "reminders": {
+          "attendance": {
+            "after_hours": 1,
+            "enabled": true,
+            "interval_hours": 1
+          },
+          "consent": {
+            "after_hours": 1,
+            "enabled": true,
+            "interval_hours": 1
+          },
+          "fill_fields": {
+            "after_hours": 1,
+            "enabled": true,
+            "interval_hours": 1
+          }
+        },
+        "status_rules": [
+          {
+            "anchor": "first_stage_start",
+            "condition": "none",
+            "from_status": "draft",
+            "offset_minutes": 1,
+            "to_status": "draft"
+          }
+        ]
+      }
+    }
+  },
+  "settings.JoinedMember": {
+    "response": {
+      "id": "065efbb7-304c-5f89-914a-a30393286bb7",
+      "is_active": true,
+      "joined_at": "2026-01-01T10:00:00Z",
+      "person": {
+        "id": "af2e72bc-2c6d-5a5a-a13a-1531f5422385",
+        "name": "x",
+        "patronymic": "x",
+        "surname": "x"
+      },
+      "roles": [
+        {
+          "id": "40b8004b-f7a8-5eb5-9a1c-988378afa924",
+          "name": "x"
+        }
+      ]
+    }
+  },
+  "settings.JoinedRoster": {
+    "response": {
+      "collective_id": "3747821a-0cd5-54bb-8a49-be1116007c18",
+      "members": [
+        {
+          "id": "b8b03ff8-fa89-59ac-a591-e567146f89ce",
+          "is_active": true,
+          "joined_at": "2026-01-01T10:00:00Z",
+          "person": {
+            "id": "069256b9-41f2-5f39-93f1-eb2b9ab70c42",
+            "name": "x",
+            "patronymic": "x",
+            "surname": "x"
+          },
+          "roles": [
+            {
+              "id": "fd6795f2-48e1-5e5e-ad65-b6f5404cadd0",
+              "name": "x"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

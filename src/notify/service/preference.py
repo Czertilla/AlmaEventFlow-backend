@@ -123,6 +123,7 @@ class PreferenceService(BaseService[PreferenceUOW]):
     async def _save(
         self, user_id: UUID, matrix: Matrix, fallback_email: bool | None = None
     ) -> None:
+        await self._register_types()
         if fallback_email is not None:
             await self.uow.notification_settings.set_fallback_email(
                 user_id, fallback_email

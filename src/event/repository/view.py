@@ -218,6 +218,7 @@ class ViewRepo(SQLAlchemyRepository[EventORM]):
                 MemberORM.id,
                 MemberORM.collective_id,
                 MemberORM.is_active,
+                MemberORM.activated_at,
                 PersonORM.id.label("person_id"),
                 PersonORM.surname,
                 PersonORM.name,

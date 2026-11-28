@@ -24,7 +24,12 @@ async def event_engine(test_database: None) -> AsyncIterator[AsyncEngine]:
         yield engine
     finally:
         async with engine.begin() as conn:
-            await conn.execute(text("TRUNCATE event, location, organization CASCADE"))
+            await conn.execute(
+                text(
+                    "TRUNCATE event, location, organization, "
+                    "collective_settings_preset CASCADE"
+                )
+            )
         await engine.dispose()
 
 

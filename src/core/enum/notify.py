@@ -35,6 +35,7 @@ class NotificationType(StrEnum):
     collective_onboarding = "collective.onboarding"
     collective_membership = "collective.membership"
     event_attendance = "event.attendance"
+    collective_reminder = "collective.reminder"
     other = "other"
 
 
@@ -51,6 +52,7 @@ KIND_TYPES: dict[str, NotificationType] = {
     "onboarding": NotificationType.collective_onboarding,
     "member_returned": NotificationType.collective_membership,
     "collective_leader_changed": NotificationType.collective_membership,
+    "collective_reminder": NotificationType.collective_reminder,
 }
 
 

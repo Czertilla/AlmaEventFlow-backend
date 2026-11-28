@@ -8,11 +8,14 @@ from core.broker.rpc import rpc_respond
 from core.enum.rpc import ProfileRPC
 from core.schema.message.core import MQResponse
 from core.schema.message.profile import (
+    CollectivePendingRequest,
+    CollectivePendingResponse,
     ConsentTodoData,
     ConsentTodoRequest,
     ConsentTodoResponse,
     OnboardingConsentRequest,
     OnboardingConsentResponse,
+    PendingPersonData,
     PolicyFieldData,
 )
 
@@ -75,6 +78,32 @@ async def on_onboarding_consent(
                 request.agreed_at,
                 request.activated_at,
             )
+        )
+
+    return await rpc_respond(_call())
+
+
+@router.subscriber(ProfileRPC.COLLECTIVE_PENDING)
+async def on_collective_pending(
+    request: CollectivePendingRequest, uow: ConsentUOW = ConsentUOWDep
+) -> MQResponse[CollectivePendingResponse]:
+    from profile.service.collective_policy import CollectivePolicyService
+
+    async def _call() -> CollectivePendingResponse:
+        has_policy, items = await CollectivePolicyService(uow).pending(
+            request.collective_id,
+            {member.person_id: member.activated_at for member in request.members},
+        )
+        return CollectivePendingResponse(
+            has_policy=has_policy,
+            items=[
+                PendingPersonData(
+                    person_id=person_id,
+                    needs_consent=needs_consent,
+                    missing_fields=missing,
+                )
+                for person_id, needs_consent, missing in items
+            ],
         )
 
     return await rpc_respond(_call())

@@ -84,6 +84,28 @@ class ConsentTodoResponse(MQRequest):
     items: list[ConsentTodoData]
 
 
+class CollectiveMemberData(MQRequest):
+    person_id: UUID
+    activated_at: datetime
+
+
+class CollectivePendingRequest(MQRequest):
+    collective_id: UUID
+    members: list[CollectiveMemberData] = Field(max_length=2000)
+
+
+class PendingPersonData(MQRequest):
+    person_id: UUID
+    needs_consent: bool
+    missing_fields: int
+
+
+class CollectivePendingResponse(MQRequest):
+    has_policy: bool
+    items: list[PendingPersonData]
+    """Only the members who owe something."""
+
+
 class PersonAccountsRequest(MQRequest):
     person_ids: list[UUID] = Field(max_length=500)
 
