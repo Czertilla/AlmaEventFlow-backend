@@ -1,9 +1,10 @@
 {
   "preference.NotificationChannelRead": {
     "response": {
+      "family": "email",
       "is_available": true,
-      "is_connected": true,
       "label": "x",
+      "state": "connected",
       "transport": "email"
     }
   },
@@ -15,6 +16,7 @@
           "transport": "email"
         }
       ],
+      "essential": true,
       "group": "x",
       "key": "x",
       "label": "x"
@@ -24,9 +26,10 @@
     "response": {
       "channels": [
         {
+          "family": "email",
           "is_available": true,
-          "is_connected": true,
           "label": "x",
+          "state": "connected",
           "transport": "email"
         }
       ],
@@ -39,6 +42,7 @@
               "transport": "email"
             }
           ],
+          "essential": true,
           "group": "x",
           "key": "x",
           "label": "x"

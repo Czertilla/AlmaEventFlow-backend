@@ -11,7 +11,7 @@ from cryptography.hazmat.primitives.serialization import (
 )
 
 from core.enum.mq import NotifyDeliveryQueue
-from core.enum.notify import TransportTypeEnum
+from core.enum.notify import ChannelFamily, TransportTypeEnum
 from core.schema.message.notify import WebPushDeliveryBatch
 from notify.config.settings import settings
 from notify.dto.client import ClientTargetDTO
@@ -54,6 +54,7 @@ class WebPushTransport(DirectTransport):
 
     type = TransportTypeEnum.webpush
     label = "Push-уведомления"
+    family = ChannelFamily.push
     delivery_topic = NotifyDeliveryQueue.WEBPUSH
 
     def __init__(self) -> None:

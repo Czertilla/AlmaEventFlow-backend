@@ -1,6 +1,6 @@
 from pydantic import BaseModel, Field
 
-from core.enum.notify import TransportTypeEnum
+from core.enum.notify import ChannelFamily, ChannelState, TransportTypeEnum
 from core.schema.v1.mixin.dto import FromDTOMixinV1, ToDTOMixinV1
 from notify.api.v1.schema.preference import PreferenceItem
 from notify.dto.preference import CellDTO, PreferenceMatrixPatchDTO
@@ -11,14 +11,21 @@ class NotificationTypeRead(FromDTOMixinV1, BaseModel):
     label: str
     group: str
     channels: list[PreferenceItem]
+    essential: bool = Field(
+        description="Security notices: one connected channel always stays on."
+    )
 
 
 class NotificationChannelRead(FromDTOMixinV1, BaseModel):
     transport: TransportTypeEnum
     label: str
+    family: ChannelFamily = Field(
+        description="email, push to the devices, or a messenger reached via the bot."
+    )
     is_available: bool = Field(description="The server can deliver through it.")
-    is_connected: bool = Field(
-        description="The account has an address or a device for it."
+    state: ChannelState = Field(
+        description="connected; not_connected (no address or device); broken (the "
+        "only devices stopped accepting, e.g. the bot was blocked)."
     )
 
 

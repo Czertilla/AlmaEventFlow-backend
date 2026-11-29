@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 
-from core.enum.notify import TransportTypeEnum
+from core.enum.notify import ChannelFamily, ChannelState, TransportTypeEnum
 
 
 @dataclass(frozen=True, slots=True)
@@ -30,8 +30,9 @@ class CellDTO:
 class ChannelDTO:
     transport: TransportTypeEnum
     label: str
+    family: ChannelFamily
     is_available: bool
-    is_connected: bool
+    state: ChannelState
 
 
 @dataclass(frozen=True, slots=True)
@@ -40,6 +41,7 @@ class TypePreferenceDTO:
     label: str
     group: str
     channels: list[PreferenceItemDTO]
+    essential: bool = False
 
 
 @dataclass(frozen=True, slots=True)

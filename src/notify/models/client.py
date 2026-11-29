@@ -1,3 +1,4 @@
+from datetime import datetime
 from typing import Any
 from uuid import UUID
 
@@ -35,3 +36,5 @@ class ClientORM(ModuleBase, Base, UUIDMixin, TimestampMixin):
     label: Mapped[str | None] = mapped_column(String(256), default=None)
     payload: Mapped[dict[str, Any]] = mapped_column(default=dict)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
+    failure: Mapped[str | None] = mapped_column(String(32), default=None)
+    failed_at: Mapped[datetime | None] = mapped_column(default=None)

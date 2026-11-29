@@ -19,6 +19,7 @@ from notify.exc import (
     ClientNotExistsException,
     NotificationTypeUnknownException,
     NotificationTypeWithoutChannelException,
+    NotificationTypeWithoutConnectedChannelException,
     TransportNotSupportedException,
     WebPushClientInvalidException,
 )
@@ -171,6 +172,40 @@ async def test_a_type_keeps_at_least_one_channel(sessionmaker_: Maker) -> None:
 
     with pytest.raises(NotificationTypeWithoutChannelException):
         await service.patch_matrix(uuid4(), PreferenceMatrixPatchDTO(cells=off))
+
+
+async def test_a_security_type_keeps_a_connected_channel(sessionmaker_: Maker) -> None:
+    user_id = uuid4()
+    service = PreferenceService(PreferenceUOW(sessionmaker_))
+    only_telegram = [
+        CellDTO(NotificationType.security_login, EMAIL, False),
+        CellDTO(NotificationType.security_login, WEBPUSH, False),
+        CellDTO(NotificationType.security_login, TELEGRAM, True),
+    ]
+    quiet_only_telegram = [
+        CellDTO(NotificationType.other, t.type, t.type == TELEGRAM)
+        for t in registry.all_transports()
+    ]
+
+    with pytest.raises(NotificationTypeWithoutConnectedChannelException):
+        await service.patch_matrix(
+            user_id, PreferenceMatrixPatchDTO(cells=only_telegram)
+        )
+    await ClientService(ClientUOW(sessionmaker_)).register(user_id, _client())
+    push_only = await service.patch_matrix(
+        user_id,
+        PreferenceMatrixPatchDTO(
+            cells=[CellDTO(NotificationType.security_login, EMAIL, False)]
+        ),
+    )
+    quiet = await service.patch_matrix(
+        user_id, PreferenceMatrixPatchDTO(cells=quiet_only_telegram)
+    )
+
+    assert _row(push_only, NotificationType.security_login)[WEBPUSH] is True
+    assert _row(quiet, NotificationType.other)[TELEGRAM] is True
+    login = next(t for t in quiet.types if t.key == NotificationType.security_login)
+    assert login.essential
 
 
 async def test_an_unknown_type_is_rejected(sessionmaker_: Maker) -> None:

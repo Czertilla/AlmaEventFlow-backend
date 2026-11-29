@@ -1,3 +1,4 @@
+from datetime import UTC, datetime
 from logging import getLogger
 
 from core.enum.notify import DeliveryStatus
@@ -7,6 +8,12 @@ from notify.service.retry import policy
 from notify.uow.delivery import DeliveryResultUOW
 
 logger = getLogger(__name__)
+
+LASTING_FAILURES = {"forbidden": "blocked"}
+
+
+def now_utc() -> datetime:
+    return datetime.now(UTC)
 
 
 class DeliveryService(BaseService[DeliveryResultUOW]):
@@ -35,6 +42,11 @@ class DeliveryService(BaseService[DeliveryResultUOW]):
             decision = policy.after_failure(attempts_done, delivery.max_attempts)
             status = decision.status
             next_attempt_at = decision.next_attempt_at
+        if result.error in LASTING_FAILURES and delivery.client_id is not None:
+            await self.uow.clients.update_one(
+                delivery.client_id,
+                {"failure": LASTING_FAILURES[result.error], "failed_at": now_utc()},
+            )
         await self.uow.deliveries.update_one(
             result.delivery_id,
             {

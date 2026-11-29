@@ -4,7 +4,7 @@ from datetime import datetime
 from typing import ClassVar
 from uuid import UUID
 
-from core.enum.notify import TransportTypeEnum
+from core.enum.notify import ChannelFamily, TransportTypeEnum
 from core.schema.message.core import MQRequest
 from notify.dto.account import AccountDTO
 from notify.dto.client import ClientTargetDTO
@@ -49,6 +49,7 @@ class BaseTransport(ABC):
 
     type: ClassVar[TransportTypeEnum]
     label: ClassVar[str]
+    family: ClassVar[ChannelFamily]
     delivery_topic: ClassVar[str]
     delegated: ClassVar[bool] = False
     requires_client: ClassVar[bool] = True

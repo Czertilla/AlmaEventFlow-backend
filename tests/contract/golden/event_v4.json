@@ -1805,5 +1805,552 @@
         "to_status": "draft"
       }
     }
+  },
+  "todo.ChannelTodo": {
+    "full": {
+      "dump": {
+        "family": "x",
+        "label": "x",
+        "state": "x",
+        "transport": "x"
+      },
+      "fields_set": [
+        "family",
+        "label",
+        "state",
+        "transport"
+      ],
+      "input": {
+        "family": "x",
+        "label": "x",
+        "state": "x",
+        "transport": "x"
+      }
+    },
+    "required": {
+      "dump": {
+        "family": "x",
+        "label": "x",
+        "state": "x",
+        "transport": "x"
+      },
+      "fields_set": [
+        "family",
+        "label",
+        "state",
+        "transport"
+      ],
+      "input": {
+        "family": "x",
+        "label": "x",
+        "state": "x",
+        "transport": "x"
+      }
+    }
+  },
+  "todo.TodoItemV4": {
+    "full": {
+      "dump": {
+        "channel": {
+          "family": "x",
+          "label": "x",
+          "state": "x",
+          "transport": "x"
+        },
+        "collective_id": "3467096b-d38c-5a81-af45-6687ffa42662",
+        "collective_name": "x",
+        "consent": {
+          "comment": "x",
+          "fields": [
+            {
+              "key": "x",
+              "label": "x",
+              "optional": true
+            }
+          ],
+          "policy_id": "6c6e9e57-79df-5595-8e49-7881fe99f878",
+          "state": "current",
+          "text": "x",
+          "text_hash": "x",
+          "version": 1
+        },
+        "event": {
+          "created_at": "2026-01-01T10:00:00Z",
+          "date": "2026-01-01",
+          "edited_at": "2026-01-01T10:00:00Z",
+          "ends_at": "2026-01-01T10:00:00Z",
+          "format": "online",
+          "id": "47d3eff2-0596-51f6-bb9d-cc2864dc2ccd",
+          "level": "internal",
+          "location": {
+            "id": "09e33797-fd51-553e-b355-a0eeff6e8bd5",
+            "lat": 1.5,
+            "lon": 1.5,
+            "name": "x"
+          },
+          "name": "x",
+          "participations": [
+            {
+              "attended_count": 1,
+              "collective_id": "7b50de13-e674-5e5a-889e-67612bb2691c",
+              "collective_name": "x",
+              "id": "b68ef1fb-0e6d-51df-8f0e-5484657406ba",
+              "my_attendance": {
+                "comment": "x",
+                "created_at": "2026-01-01T10:00:00Z",
+                "edited_at": "2026-01-01T10:00:00Z",
+                "id": "db9b77e7-ae51-519c-802d-835db2a41ff9",
+                "is_attended": true,
+                "is_verified": true,
+                "member_id": "d17589e3-a010-565d-b5f9-eb08c4bee37e",
+                "participation_id": "c64ae457-0499-55fc-b44e-332386c7ca89"
+              },
+              "total_count": 1
+            }
+          ],
+          "starts_at": "2026-01-01T10:00:00Z",
+          "status": "draft",
+          "type": "rehearsal",
+          "updated_at": "2026-01-01T10:00:00Z"
+        },
+        "fill": {
+          "fields": [
+            {
+              "key": "x",
+              "label": "x",
+              "optional": true
+            }
+          ]
+        },
+        "id": "x",
+        "kind": "attendance",
+        "onboarding": {
+          "awaiting": "candidate",
+          "closed_at": "2026-01-01T10:00:00Z",
+          "collective_id": "fe128ef2-0593-533c-ab5d-158472990508",
+          "collective_name": "x",
+          "created_at": "2026-01-01T10:00:00Z",
+          "edited_at": "2026-01-01T10:00:00Z",
+          "expires_at": "2026-01-01T10:00:00Z",
+          "id": "06acb2ba-1ff6-53ac-bb92-308d32757621",
+          "last_entry": {
+            "author_person_id": "b30f54a5-1bb8-586f-b351-3ac10c62be68",
+            "author_side": "candidate",
+            "body": "x",
+            "created_at": "2026-01-01T10:00:00Z",
+            "id": "5d7d26c2-cfc2-54c2-99ba-16fa4732f83d",
+            "kind": "message"
+          },
+          "member_id": "344efe42-4436-5141-8c4e-9e4d574a4d92",
+          "my_side": "candidate",
+          "opened_by": "candidate",
+          "person": {
+            "id": "779f574e-a05e-5e70-832e-9b05bf312487",
+            "name": "x",
+            "patronymic": "x",
+            "surname": "x"
+          },
+          "status": "requested"
+        }
+      },
+      "fields_set": [
+        "channel",
+        "collective_id",
+        "collective_name",
+        "consent",
+        "event",
+        "fill",
+        "id",
+        "kind",
+        "onboarding"
+      ],
+      "input": {
+        "channel": {
+          "family": "x",
+          "label": "x",
+          "state": "x",
+          "transport": "x"
+        },
+        "collective_id": "3467096b-d38c-5a81-af45-6687ffa42662",
+        "collective_name": "x",
+        "consent": {
+          "comment": "x",
+          "fields": [
+            {
+              "key": "x",
+              "label": "x",
+              "optional": true
+            }
+          ],
+          "policy_id": "6c6e9e57-79df-5595-8e49-7881fe99f878",
+          "state": "current",
+          "text": "x",
+          "text_hash": "x",
+          "version": 1
+        },
+        "event": {
+          "created_at": "2026-01-01T10:00:00Z",
+          "date": "2026-01-01",
+          "edited_at": "2026-01-01T10:00:00Z",
+          "ends_at": "2026-01-01T10:00:00Z",
+          "format": "online",
+          "id": "47d3eff2-0596-51f6-bb9d-cc2864dc2ccd",
+          "level": "internal",
+          "location": {
+            "id": "09e33797-fd51-553e-b355-a0eeff6e8bd5",
+            "lat": 1.5,
+            "lon": 1.5,
+            "name": "x"
+          },
+          "name": "x",
+          "participations": [
+            {
+              "attended_count": 1,
+              "collective_id": "7b50de13-e674-5e5a-889e-67612bb2691c",
+              "collective_name": "x",
+              "id": "b68ef1fb-0e6d-51df-8f0e-5484657406ba",
+              "my_attendance": {
+                "comment": "x",
+                "created_at": "2026-01-01T10:00:00Z",
+                "edited_at": "2026-01-01T10:00:00Z",
+                "id": "db9b77e7-ae51-519c-802d-835db2a41ff9",
+                "is_attended": true,
+                "is_verified": true,
+                "member_id": "d17589e3-a010-565d-b5f9-eb08c4bee37e",
+                "participation_id": "c64ae457-0499-55fc-b44e-332386c7ca89"
+              },
+              "total_count": 1
+            }
+          ],
+          "starts_at": "2026-01-01T10:00:00Z",
+          "status": "draft",
+          "type": "rehearsal",
+          "updated_at": "2026-01-01T10:00:00Z"
+        },
+        "fill": {
+          "fields": [
+            {
+              "key": "x",
+              "label": "x",
+              "optional": true
+            }
+          ]
+        },
+        "id": "x",
+        "kind": "attendance",
+        "onboarding": {
+          "awaiting": "candidate",
+          "closed_at": "2026-01-01T10:00:00Z",
+          "collective_id": "fe128ef2-0593-533c-ab5d-158472990508",
+          "collective_name": "x",
+          "created_at": "2026-01-01T10:00:00Z",
+          "edited_at": "2026-01-01T10:00:00Z",
+          "expires_at": "2026-01-01T10:00:00Z",
+          "id": "06acb2ba-1ff6-53ac-bb92-308d32757621",
+          "last_entry": {
+            "author_person_id": "b30f54a5-1bb8-586f-b351-3ac10c62be68",
+            "author_side": "candidate",
+            "body": "x",
+            "created_at": "2026-01-01T10:00:00Z",
+            "id": "5d7d26c2-cfc2-54c2-99ba-16fa4732f83d",
+            "kind": "message"
+          },
+          "member_id": "344efe42-4436-5141-8c4e-9e4d574a4d92",
+          "my_side": "candidate",
+          "opened_by": "candidate",
+          "person": {
+            "id": "779f574e-a05e-5e70-832e-9b05bf312487",
+            "name": "x",
+            "patronymic": "x",
+            "surname": "x"
+          },
+          "status": "requested"
+        }
+      }
+    },
+    "required": {
+      "dump": {
+        "channel": null,
+        "collective_id": null,
+        "collective_name": null,
+        "consent": null,
+        "event": null,
+        "fill": null,
+        "id": "x",
+        "kind": "attendance",
+        "onboarding": null
+      },
+      "fields_set": [
+        "id",
+        "kind"
+      ],
+      "input": {
+        "id": "x",
+        "kind": "attendance"
+      }
+    }
+  },
+  "todo.TodoListV4": {
+    "full": {
+      "dump": {
+        "items": [
+          {
+            "channel": {
+              "family": "x",
+              "label": "x",
+              "state": "x",
+              "transport": "x"
+            },
+            "collective_id": "3c485e4d-339d-5b79-b657-b02f2f923c34",
+            "collective_name": "x",
+            "consent": {
+              "comment": "x",
+              "fields": [
+                {
+                  "key": "x",
+                  "label": "x",
+                  "optional": true
+                }
+              ],
+              "policy_id": "bd34c02c-52fa-5bd3-81e6-7c8226a30f66",
+              "state": "current",
+              "text": "x",
+              "text_hash": "x",
+              "version": 1
+            },
+            "event": {
+              "created_at": "2026-01-01T10:00:00Z",
+              "date": "2026-01-01",
+              "edited_at": "2026-01-01T10:00:00Z",
+              "ends_at": "2026-01-01T10:00:00Z",
+              "format": "online",
+              "id": "7a3eb870-e7ff-5613-806a-8bf375c279af",
+              "level": "internal",
+              "location": {
+                "id": "431c0428-8c83-5686-9ebb-b74fecc0d1d4",
+                "lat": 1.5,
+                "lon": 1.5,
+                "name": "x"
+              },
+              "name": "x",
+              "participations": [
+                {
+                  "attended_count": 1,
+                  "collective_id": "096dd741-cd39-5bd6-ac03-4d39252ca3a6",
+                  "collective_name": "x",
+                  "id": "e8129407-6350-5d61-9e41-6db914ece5fb",
+                  "my_attendance": {
+                    "comment": "x",
+                    "created_at": "2026-01-01T10:00:00Z",
+                    "edited_at": "2026-01-01T10:00:00Z",
+                    "id": "adff5260-ea17-5a28-819e-1aad922bfd1c",
+                    "is_attended": true,
+                    "is_verified": true,
+                    "member_id": "1d7fa0fe-83c2-54b4-842c-3f88f33b08e5",
+                    "participation_id": "0da0d38c-2735-58b4-a973-407a41770b3d"
+                  },
+                  "total_count": 1
+                }
+              ],
+              "starts_at": "2026-01-01T10:00:00Z",
+              "status": "draft",
+              "type": "rehearsal",
+              "updated_at": "2026-01-01T10:00:00Z"
+            },
+            "fill": {
+              "fields": [
+                {
+                  "key": "x",
+                  "label": "x",
+                  "optional": true
+                }
+              ]
+            },
+            "id": "x",
+            "kind": "attendance",
+            "onboarding": {
+              "awaiting": "candidate",
+              "closed_at": "2026-01-01T10:00:00Z",
+              "collective_id": "88e60930-8983-5080-b5d0-e6359aaf6f6d",
+              "collective_name": "x",
+              "created_at": "2026-01-01T10:00:00Z",
+              "edited_at": "2026-01-01T10:00:00Z",
+              "expires_at": "2026-01-01T10:00:00Z",
+              "id": "c3a0c001-8427-53ca-b8bd-914345487b28",
+              "last_entry": {
+                "author_person_id": "9e383c58-4ee2-5777-869a-8816d7dedde9",
+                "author_side": "candidate",
+                "body": "x",
+                "created_at": "2026-01-01T10:00:00Z",
+                "id": "80f89b35-36a6-5a40-ab74-ff73d7114300",
+                "kind": "message"
+              },
+              "member_id": "e6aaba43-a209-5a9a-a41a-641bc9b3acb9",
+              "my_side": "candidate",
+              "opened_by": "candidate",
+              "person": {
+                "id": "8b9d5eb1-d667-538e-aab8-82738936e1cd",
+                "name": "x",
+                "patronymic": "x",
+                "surname": "x"
+              },
+              "status": "requested"
+            }
+          }
+        ],
+        "unavailable": [
+          "attendance"
+        ]
+      },
+      "fields_set": [
+        "items",
+        "unavailable"
+      ],
+      "input": {
+        "items": [
+          {
+            "channel": {
+              "family": "x",
+              "label": "x",
+              "state": "x",
+              "transport": "x"
+            },
+            "collective_id": "3c485e4d-339d-5b79-b657-b02f2f923c34",
+            "collective_name": "x",
+            "consent": {
+              "comment": "x",
+              "fields": [
+                {
+                  "key": "x",
+                  "label": "x",
+                  "optional": true
+                }
+              ],
+              "policy_id": "bd34c02c-52fa-5bd3-81e6-7c8226a30f66",
+              "state": "current",
+              "text": "x",
+              "text_hash": "x",
+              "version": 1
+            },
+            "event": {
+              "created_at": "2026-01-01T10:00:00Z",
+              "date": "2026-01-01",
+              "edited_at": "2026-01-01T10:00:00Z",
+              "ends_at": "2026-01-01T10:00:00Z",
+              "format": "online",
+              "id": "7a3eb870-e7ff-5613-806a-8bf375c279af",
+              "level": "internal",
+              "location": {
+                "id": "431c0428-8c83-5686-9ebb-b74fecc0d1d4",
+                "lat": 1.5,
+                "lon": 1.5,
+                "name": "x"
+              },
+              "name": "x",
+              "participations": [
+                {
+                  "attended_count": 1,
+                  "collective_id": "096dd741-cd39-5bd6-ac03-4d39252ca3a6",
+                  "collective_name": "x",
+                  "id": "e8129407-6350-5d61-9e41-6db914ece5fb",
+                  "my_attendance": {
+                    "comment": "x",
+                    "created_at": "2026-01-01T10:00:00Z",
+                    "edited_at": "2026-01-01T10:00:00Z",
+                    "id": "adff5260-ea17-5a28-819e-1aad922bfd1c",
+                    "is_attended": true,
+                    "is_verified": true,
+                    "member_id": "1d7fa0fe-83c2-54b4-842c-3f88f33b08e5",
+                    "participation_id": "0da0d38c-2735-58b4-a973-407a41770b3d"
+                  },
+                  "total_count": 1
+                }
+              ],
+              "starts_at": "2026-01-01T10:00:00Z",
+              "status": "draft",
+              "type": "rehearsal",
+              "updated_at": "2026-01-01T10:00:00Z"
+            },
+            "fill": {
+              "fields": [
+                {
+                  "key": "x",
+                  "label": "x",
+                  "optional": true
+                }
+              ]
+            },
+            "id": "x",
+            "kind": "attendance",
+            "onboarding": {
+              "awaiting": "candidate",
+              "closed_at": "2026-01-01T10:00:00Z",
+              "collective_id": "88e60930-8983-5080-b5d0-e6359aaf6f6d",
+              "collective_name": "x",
+              "created_at": "2026-01-01T10:00:00Z",
+              "edited_at": "2026-01-01T10:00:00Z",
+              "expires_at": "2026-01-01T10:00:00Z",
+              "id": "c3a0c001-8427-53ca-b8bd-914345487b28",
+              "last_entry": {
+                "author_person_id": "9e383c58-4ee2-5777-869a-8816d7dedde9",
+                "author_side": "candidate",
+                "body": "x",
+                "created_at": "2026-01-01T10:00:00Z",
+                "id": "80f89b35-36a6-5a40-ab74-ff73d7114300",
+                "kind": "message"
+              },
+              "member_id": "e6aaba43-a209-5a9a-a41a-641bc9b3acb9",
+              "my_side": "candidate",
+              "opened_by": "candidate",
+              "person": {
+                "id": "8b9d5eb1-d667-538e-aab8-82738936e1cd",
+                "name": "x",
+                "patronymic": "x",
+                "surname": "x"
+              },
+              "status": "requested"
+            }
+          }
+        ],
+        "unavailable": [
+          "attendance"
+        ]
+      }
+    },
+    "required": {
+      "dump": {
+        "items": [
+          {
+            "channel": null,
+            "collective_id": null,
+            "collective_name": null,
+            "consent": null,
+            "event": null,
+            "fill": null,
+            "id": "x",
+            "kind": "attendance",
+            "onboarding": null
+          }
+        ],
+        "unavailable": [
+          "attendance"
+        ]
+      },
+      "fields_set": [
+        "items",
+        "unavailable"
+      ],
+      "input": {
+        "items": [
+          {
+            "id": "x",
+            "kind": "attendance"
+          }
+        ],
+        "unavailable": [
+          "attendance"
+        ]
+      }
+    }
   }
 }

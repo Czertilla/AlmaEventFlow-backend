@@ -253,3 +253,58 @@ async def test_type_is_taken_from_the_kind(sessionmaker_, seed):
     assert notification.type_key == NotificationType.account_link
     deliveries = await seed.all(NotificationDeliveryORM)
     assert [d.transport for d in deliveries] == [TransportTypeEnum.email]
+
+
+async def test_a_blocked_bot_breaks_the_channel_until_it_is_linked_again(
+    sessionmaker_, seed
+):
+    from core.enum.notify import ChannelState
+    from core.schema.message.notify import DeliveryResult
+    from notify.dto.client import ClientCreateDTO
+    from notify.service.client import ClientService
+    from notify.service.delivery import DeliveryService
+    from notify.service.preference import PreferenceService
+    from notify.uow.client import ClientUOW
+    from notify.uow.delivery import DeliveryResultUOW
+    from notify.uow.preference import PreferenceUOW
+
+    (user_id,) = await seed.accounts(1)
+    await _seed_client_retry(sessionmaker_, user_id, client_active=True)
+    (delivery,) = await seed.all(NotificationDeliveryORM)
+
+    await DeliveryService(DeliveryResultUOW(sessionmaker_)).apply_result(
+        DeliveryResult(
+            delivery_id=delivery.id, status=DeliveryStatus.failed, error="forbidden"
+        )
+    )
+    broken = await PreferenceService(PreferenceUOW(sessionmaker_)).channel_issues(
+        user_id
+    )
+    matrix = await PreferenceService(PreferenceUOW(sessionmaker_)).get_matrix(user_id)
+    await NotificationService(NotifyUOW(sessionmaker_)).dispatch(
+        NotificationRequest(
+            user_ids=[user_id],
+            title="t",
+            transports=[TransportTypeEnum.telegram],
+            type=NotificationType.collective_membership,
+        )
+    )
+    await ClientService(ClientUOW(sessionmaker_)).register(
+        user_id,
+        ClientCreateDTO(
+            transport=TransportTypeEnum.telegram,
+            endpoint="12345",
+            payload={"chat_id": "12345"},
+        ),
+    )
+    fixed = await PreferenceService(PreferenceUOW(sessionmaker_)).channel_issues(
+        user_id
+    )
+
+    assert [(c.transport, c.state) for c in broken] == [
+        (TransportTypeEnum.telegram, ChannelState.broken)
+    ]
+    states = {c.transport: c.state for c in matrix.channels}
+    assert states[TransportTypeEnum.telegram] == ChannelState.broken
+    assert await seed.count(NotificationDeliveryORM) == 1
+    assert fixed == []

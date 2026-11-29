@@ -212,7 +212,7 @@ class NotificationService(BaseService[NotifyUOW]):
         self, transport: BaseTransport, ctx: PlanContext
     ) -> list[DeliveryTarget]:
         if transport.requires_client:
-            rows = await self.uow.clients.get_active(ctx.user_id, transport.type)
+            rows = await self.uow.clients.get_working(ctx.user_id, transport.type)
             return [
                 DeliveryTarget(client=dto_from_orm(row, ClientTargetDTO))
                 for row in rows

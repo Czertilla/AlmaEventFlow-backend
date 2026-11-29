@@ -1,6 +1,21 @@
 from enum import StrEnum, auto
 
 
+class ChannelFamily(StrEnum):
+    """How a channel reaches the person: one email address, push to the devices,
+    or a messenger platform reached through the bot."""
+
+    email = auto()
+    push = auto()
+    messenger = auto()
+
+
+class ChannelState(StrEnum):
+    connected = auto()
+    not_connected = auto()
+    broken = auto()
+
+
 class TransportTypeEnum(StrEnum):
     """Notification delivery transport. Shared by the notify service, producers
     and the frontend (via OpenAPI)."""

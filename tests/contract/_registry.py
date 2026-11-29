@@ -147,6 +147,9 @@ RESPONSES: dict[str, tuple[str, dict[str, str]]] = {
             "settings.JoinedRoster": "event.dto.collective_settings:JoinedRosterDTO",
             "settings.JoinedMember": "event.dto.collective_settings:JoinedMemberDTO",
             "settings.RosterRow": "event.dto.collective_settings:RosterRowDTO",
+            "todo.TodoListV4": "event.dto.todo:TodoListDTO",
+            "todo.TodoItemV4": "event.dto.todo:TodoItemDTO",
+            "todo.ChannelTodo": "event.dto.todo:ChannelTodoDTO",
             "reminder.ReminderPending": (
                 "event.dto.collective_settings:PendingSummaryDTO"
             ),

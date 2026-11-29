@@ -14,3 +14,12 @@ Read with the root `AGENTS.md`, which holds the cross-service conventions. Desig
   A new type is a `NotificationType` value, its `KIND_TYPES` entries and a `TypeSpec`: at start `sync_types` registers it
   in `notification_type` and copies every user's `other` row into it. v1 `/preferences/my` is a projection: a channel is
   on when any type has it, a v1 PUT switches a channel in every type and leaves email alone.
+- **A channel has a family and a state.** `BaseTransport.family` is `email`, `push` or `messenger` (every bot
+  platform is its own transport and its own column of the matrix, the UI groups them as «Мессенджеры»); the matrix
+  reports `state` per channel: `connected`, `not_connected`, or `broken` when its only clients reported a lasting
+  failure. The bot's `forbidden` (a blocked bot) is such a failure (`LASTING_FAILURES`, `client.failure`): dispatch
+  skips the client (`get_working`), registering the same endpoint again clears it. A new platform is a transport with
+  `family = messenger` and, in the frontend, an entry of `LINKERS` (`composables/useMessengerLink.ts`).
+- **An essential type keeps a connected channel on** (`TypeSpec.essential`: the security types): a patch that touches
+  such a type and leaves no enabled `connected` channel is 422 `NOTIFY_TYPE_WITHOUT_CONNECTED_CHANNEL`. A broken channel
+  reaches the checklist as `channel` (`rpc.notify.channel-issues`, `GET /event/v4/me/todo`).

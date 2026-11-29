@@ -17,14 +17,23 @@ class TypeSpec:
     label: str
     group: str
     defaults: frozenset[TransportTypeEnum]
+    essential: bool = False
 
 
 SPECS: tuple[TypeSpec, ...] = (
     TypeSpec(
-        NotificationType.security_login, "Вход в аккаунт", "Безопасность", SECURITY
+        NotificationType.security_login,
+        "Вход в аккаунт",
+        "Безопасность",
+        SECURITY,
+        essential=True,
     ),
     TypeSpec(
-        NotificationType.account_link, "Привязка профиля", "Безопасность", SECURITY
+        NotificationType.account_link,
+        "Привязка профиля",
+        "Безопасность",
+        SECURITY,
+        essential=True,
     ),
     TypeSpec(
         NotificationType.data_changed,

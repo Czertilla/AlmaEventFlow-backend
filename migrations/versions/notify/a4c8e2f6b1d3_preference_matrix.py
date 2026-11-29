@@ -80,6 +80,11 @@ def upgrade() -> None:
         "notification",
         sa.Column("type_key", sa.String(length=64), nullable=True),
     )
+    op.add_column("client", sa.Column("failure", sa.String(length=32), nullable=True))
+    op.add_column(
+        "client",
+        sa.Column("failed_at", sa.DateTime(timezone=True), nullable=True),
+    )
 
     bind = op.get_bind()
     bind.execute(
@@ -171,6 +176,8 @@ def downgrade() -> None:
         FROM notification_preference GROUP BY user_id, transport
         """
     )
+    op.drop_column("client", "failed_at")
+    op.drop_column("client", "failure")
     op.drop_column("notification", "type_key")
     op.drop_table("notification_settings")
     op.drop_index(

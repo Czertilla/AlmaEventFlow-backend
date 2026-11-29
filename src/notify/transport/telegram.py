@@ -2,7 +2,7 @@ from html import escape
 from uuid import UUID
 
 from core.enum.mq import NotifyDeliveryQueue
-from core.enum.notify import NotificationCategory, TransportTypeEnum
+from core.enum.notify import ChannelFamily, NotificationCategory, TransportTypeEnum
 from core.schema.message.notify import (
     TelegramButton,
     TelegramDeliveryBatch,
@@ -23,6 +23,7 @@ class TelegramTransport(BaseTransport):
 
     type = TransportTypeEnum.telegram
     label = "Telegram"
+    family = ChannelFamily.messenger
     delivery_topic = NotifyDeliveryQueue.TELEGRAM
     delegated = True
     requires_client = True

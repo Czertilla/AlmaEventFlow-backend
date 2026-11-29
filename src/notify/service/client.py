@@ -33,6 +33,8 @@ class ClientService(BaseService[ClientUOW]):
                         "payload": payload,
                         "label": data.label,
                         "is_active": True,
+                        "failure": None,
+                        "failed_at": None,
                     },
                 )
                 if row is None:

@@ -44,3 +44,4 @@ class NotifyRPC(StrEnum):
     DEREGISTER_CLIENT = "deregister-client"
     GET_PREFERENCES = "get-preferences"
     SET_PREFERENCES = "set-preferences"
+    CHANNEL_ISSUES = "channel-issues"

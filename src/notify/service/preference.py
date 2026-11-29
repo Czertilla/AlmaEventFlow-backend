@@ -2,7 +2,7 @@ from collections.abc import Iterable
 from logging import getLogger
 from uuid import UUID
 
-from core.enum.notify import TransportTypeEnum
+from core.enum.notify import ChannelState, TransportTypeEnum
 from core.service.base import BaseService, required_transaction
 from notify import kinds
 from notify.dto.preference import (
@@ -18,6 +18,7 @@ from notify.dto.preference import (
 from notify.exc import (
     NotificationTypeUnknownException,
     NotificationTypeWithoutChannelException,
+    NotificationTypeWithoutConnectedChannelException,
     TransportNotSupportedException,
 )
 from notify.transport import registry
@@ -56,10 +57,28 @@ class PreferenceService(BaseService[PreferenceUOW]):
         async with self.uow as uow:
             matrix = await self._matrix(user_id)
             self._apply(matrix, patch.cells)
+            states = await self._states(user_id)
+            self._check_reachable(matrix, states, {cell.type for cell in patch.cells})
             await self._save(user_id, matrix, patch.fallback_email)
-            result = await self._read(user_id, matrix)
+            result = await self._read(user_id, matrix, states)
             await uow.commit()
         return result
+
+    async def channel_issues(self, user_id: UUID) -> list[ChannelDTO]:
+        """Channels that stopped working for the account (a blocked bot)."""
+        async with self.uow:
+            states = await self._states(user_id)
+        return [
+            ChannelDTO(
+                transport=transport.type,
+                label=transport.label,
+                family=transport.family,
+                is_available=transport.is_available(),
+                state=states[transport.type],
+            )
+            for transport in registry.all_transports()
+            if states[transport.type] == ChannelState.broken
+        ]
 
     async def get_my(self, user_id: UUID) -> PreferencesDTO:
         async with self.uow:
@@ -137,14 +156,46 @@ class PreferenceService(BaseService[PreferenceUOW]):
             ],
         )
 
+    @staticmethod
+    def _check_reachable(
+        matrix: Matrix,
+        states: dict[TransportTypeEnum, ChannelState],
+        touched: set[str],
+    ) -> None:
+        """An essential type that a patch touches keeps a connected channel on."""
+        for spec in kinds.SPECS:
+            if not spec.essential or spec.key not in touched:
+                continue
+            row = matrix[spec.key]
+            if not any(
+                enabled and states.get(transport) == ChannelState.connected
+                for transport, enabled in row.items()
+            ):
+                raise NotificationTypeWithoutConnectedChannelException()
+
     @required_transaction
-    async def _read(self, user_id: UUID, matrix: Matrix) -> PreferenceMatrixDTO:
+    async def _states(self, user_id: UUID) -> dict[TransportTypeEnum, ChannelState]:
+        return {
+            transport.type: await self._state(user_id, transport)
+            for transport in registry.all_transports()
+        }
+
+    @required_transaction
+    async def _read(
+        self,
+        user_id: UUID,
+        matrix: Matrix,
+        states: dict[TransportTypeEnum, ChannelState] | None = None,
+    ) -> PreferenceMatrixDTO:
+        if states is None:
+            states = await self._states(user_id)
         return PreferenceMatrixDTO(
             types=[
                 TypePreferenceDTO(
                     key=spec.key,
                     label=spec.label,
                     group=spec.group,
+                    essential=spec.essential,
                     channels=[
                         PreferenceItemDTO(transport=transport, is_enabled=enabled)
                         for transport, enabled in matrix[spec.key].items()
@@ -156,8 +207,9 @@ class PreferenceService(BaseService[PreferenceUOW]):
                 ChannelDTO(
                     transport=transport.type,
                     label=transport.label,
+                    family=transport.family,
                     is_available=transport.is_available(),
-                    is_connected=await self._connected(user_id, transport),
+                    state=states[transport.type],
                 )
                 for transport in registry.all_transports()
             ],
@@ -167,11 +219,16 @@ class PreferenceService(BaseService[PreferenceUOW]):
         )
 
     @required_transaction
-    async def _connected(self, user_id: UUID, transport: BaseTransport) -> bool:
+    async def _state(self, user_id: UUID, transport: BaseTransport) -> ChannelState:
         if transport.requires_client:
-            return bool(await self.uow.clients.get_active(user_id, transport.type))
+            clients = await self.uow.clients.get_active(user_id, transport.type)
+            if any(client.failure is None for client in clients):
+                return ChannelState.connected
+            return ChannelState.broken if clients else ChannelState.not_connected
         account = await self.uow.accounts.get_by_id(user_id)
-        return account is not None and bool(account.email)
+        if account is not None and account.email:
+            return ChannelState.connected
+        return ChannelState.not_connected
 
     @staticmethod
     def _any(matrix: Matrix) -> PreferencesDTO:

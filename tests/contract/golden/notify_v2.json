@@ -2,41 +2,47 @@
   "preference.NotificationChannelRead": {
     "full": {
       "dump": {
+        "family": "email",
         "is_available": true,
-        "is_connected": true,
         "label": "x",
+        "state": "connected",
         "transport": "email"
       },
       "fields_set": [
+        "family",
         "is_available",
-        "is_connected",
         "label",
+        "state",
         "transport"
       ],
       "input": {
+        "family": "email",
         "is_available": true,
-        "is_connected": true,
         "label": "x",
+        "state": "connected",
         "transport": "email"
       }
     },
     "required": {
       "dump": {
+        "family": "email",
         "is_available": true,
-        "is_connected": true,
         "label": "x",
+        "state": "connected",
         "transport": "email"
       },
       "fields_set": [
+        "family",
         "is_available",
-        "is_connected",
         "label",
+        "state",
         "transport"
       ],
       "input": {
+        "family": "email",
         "is_available": true,
-        "is_connected": true,
         "label": "x",
+        "state": "connected",
         "transport": "email"
       }
     }
@@ -50,12 +56,14 @@
             "transport": "email"
           }
         ],
+        "essential": true,
         "group": "x",
         "key": "x",
         "label": "x"
       },
       "fields_set": [
         "channels",
+        "essential",
         "group",
         "key",
         "label"
@@ -67,6 +75,7 @@
             "transport": "email"
           }
         ],
+        "essential": true,
         "group": "x",
         "key": "x",
         "label": "x"
@@ -80,12 +89,14 @@
             "transport": "email"
           }
         ],
+        "essential": true,
         "group": "x",
         "key": "x",
         "label": "x"
       },
       "fields_set": [
         "channels",
+        "essential",
         "group",
         "key",
         "label"
@@ -97,6 +108,7 @@
             "transport": "email"
           }
         ],
+        "essential": true,
         "group": "x",
         "key": "x",
         "label": "x"
@@ -216,9 +228,10 @@
       "dump": {
         "channels": [
           {
+            "family": "email",
             "is_available": true,
-            "is_connected": true,
             "label": "x",
+            "state": "connected",
             "transport": "email"
           }
         ],
@@ -231,6 +244,7 @@
                 "transport": "email"
               }
             ],
+            "essential": true,
             "group": "x",
             "key": "x",
             "label": "x"
@@ -245,9 +259,10 @@
       "input": {
         "channels": [
           {
+            "family": "email",
             "is_available": true,
-            "is_connected": true,
             "label": "x",
+            "state": "connected",
             "transport": "email"
           }
         ],
@@ -260,6 +275,7 @@
                 "transport": "email"
               }
             ],
+            "essential": true,
             "group": "x",
             "key": "x",
             "label": "x"
@@ -271,9 +287,10 @@
       "dump": {
         "channels": [
           {
+            "family": "email",
             "is_available": true,
-            "is_connected": true,
             "label": "x",
+            "state": "connected",
             "transport": "email"
           }
         ],
@@ -286,6 +303,7 @@
                 "transport": "email"
               }
             ],
+            "essential": true,
             "group": "x",
             "key": "x",
             "label": "x"
@@ -300,9 +318,10 @@
       "input": {
         "channels": [
           {
+            "family": "email",
             "is_available": true,
-            "is_connected": true,
             "label": "x",
+            "state": "connected",
             "transport": "email"
           }
         ],
@@ -315,6 +334,7 @@
                 "transport": "email"
               }
             ],
+            "essential": true,
             "group": "x",
             "key": "x",
             "label": "x"

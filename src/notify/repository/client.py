@@ -33,6 +33,18 @@ class ClientRepo(
         )
         return list((await self.execute(stmt)).scalars().all())
 
+    async def get_working(
+        self, user_id: UUID, transport: TransportTypeEnum
+    ) -> list[Model]:
+        """Active clients that did not report a lasting failure."""
+        stmt = select(self.model).where(
+            self.model.user_id == user_id,
+            self.model.transport == transport,
+            self.model.is_active.is_(True),
+            self.model.failure.is_(None),
+        )
+        return list((await self.execute(stmt)).scalars().all())
+
     async def get_by_endpoint(
         self, user_id: UUID, transport: TransportTypeEnum, endpoint: str
     ) -> Model | None:

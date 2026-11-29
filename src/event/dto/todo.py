@@ -15,6 +15,7 @@ class TodoKind(StrEnum):
     CONSENT = "consent"
     FILL_FIELDS = "fill_fields"
     ONBOARDING = "onboarding"
+    CHANNEL = "channel"
 
 
 @dataclass(frozen=True, slots=True)
@@ -41,6 +42,14 @@ class FillFieldsTodoDTO:
 
 
 @dataclass(frozen=True, slots=True)
+class ChannelTodoDTO:
+    transport: str
+    label: str
+    family: str
+    state: str
+
+
+@dataclass(frozen=True, slots=True)
 class TodoItemDTO:
     id: str
     kind: TodoKind
@@ -50,6 +59,7 @@ class TodoItemDTO:
     consent: ConsentTodoDTO | None = None
     fill: FillFieldsTodoDTO | None = None
     onboarding: OnboardingDTO | None = None
+    channel: ChannelTodoDTO | None = None
 
 
 @dataclass(frozen=True, slots=True)

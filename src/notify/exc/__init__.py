@@ -37,3 +37,8 @@ class NotificationTypeUnknownException(VancedHTTPException):
 class NotificationTypeWithoutChannelException(VancedHTTPException):
     status_code = status.HTTP_422_UNPROCESSABLE_CONTENT
     detail = ErrorCode.NOTIFY_TYPE_WITHOUT_CHANNEL
+
+
+class NotificationTypeWithoutConnectedChannelException(VancedHTTPException):
+    status_code = status.HTTP_422_UNPROCESSABLE_CONTENT
+    detail = ErrorCode.NOTIFY_TYPE_WITHOUT_CONNECTED_CHANNEL

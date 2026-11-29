@@ -46,8 +46,9 @@ Read with the root `AGENTS.md`, which holds the cross-service conventions. This 
   works it out (no `edited_at` check): "not marked" is exactly `is_attended == null`. A new place is
   declared with `POST /v2/attendances`, whose answer already has that shape; the v1 `me` endpoint
   answers with the stored value.
-- **The checklist («Чек-лист») is one request**: `GET /event/v3/me/todo` (`service/todo.py`) lists items with a stable
-  `id` and a `kind` (`attendance`, `consent`, `fill_fields`) and one payload per kind; `event` asks
+- **The checklist («Чек-лист») is one request**: `GET /event/v4/me/todo` (`service/todo.py`) lists items with a stable
+  `id` and a `kind` (`attendance`, `consent`, `fill_fields`, `onboarding`, `channel`) and one payload per kind; v3 keeps
+  its frozen `TodoKind` and never gets a later kind (the router passes no `user_id`, so notify is not asked); `event` asks
   `profile` once per call (`rpc.profile.consent-todo`), and a source that does not answer goes to
   `unavailable` instead of failing the list. A new kind is a `TodoKind` value, its payload, its source
   in `TodoService` and, in the frontend, an entry of `utils/todoKinds.ts` and a renderer in
