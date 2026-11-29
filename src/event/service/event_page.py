@@ -10,12 +10,13 @@ from event.dto.event_page import (
 )
 from event.dto.feed import PlaceDTO, RosterMemberDTO
 from event.dto.member_profile import ProfileViewerDTO
+from event.dto.roster import EventPageSummaryDTO, ParticipationSummaryDTO
 from event.dto.stage import StageDTO
 from event.enum.level import EventLevelEnumV1
 from event.enum.status import EventStatusEnumV1
 from event.enum.type import EventTypeEnumV1
 from event.exc.event import EventNotExistsException
-from event.service.attendance_stats import shown
+from event.service.attendance_stats import shown, shown_attendance
 from event.service.viewer import roster_by_collective, roster_of, viewer_context
 from event.uow.view import ViewUOW
 
@@ -132,6 +133,95 @@ class EventPageService(BaseService[ViewUOW]):
             )
             editable = next((p.collective_id for p in items if p.is_principal), None)
             return EventPageDTO(
+                event=PageEventDTO(
+                    id=row.id,
+                    name=row.name,
+                    date=row.date,
+                    description=details.description,
+                    status=EventStatusEnumV1(row.status),
+                    level=EventLevelEnumV1(row.level) if row.level else None,
+                    type=EventTypeEnumV1(row.type) if row.type else None,
+                    format=row.format,
+                    organizer_id=details.organizer_id,
+                    location_id=row.location_id,
+                    location=PlaceDTO(
+                        id=place.id, name=place.name, lat=place.lat, lon=place.lon
+                    )
+                    if place is not None
+                    else None,
+                    created_at=row.created_at,
+                    edited_at=row.edited_at,
+                ),
+                stages=stages,
+                participations=items,
+                editable_collective_id=editable,
+            )
+
+    async def summary(
+        self, event_id: UUID, viewer: ProfileViewerDTO
+    ) -> EventPageSummaryDTO:
+        """The event, its stages and every participation with its counters and the
+        caller's own place; the places themselves come page by page."""
+        async with self.uow:
+            view = self.uow.view
+            rows = await view.by_ids(viewer, [event_id], templates=True)
+            if not rows:
+                raise EventNotExistsException()
+            row = rows[0]
+            context = await viewer_context(view, viewer)
+            details = await view.event_details(event_id)
+            places = await view.places([row.location_id] if row.location_id else [])
+            place = places.get(row.location_id) if row.location_id else None
+            stages = [dto_from_orm(s, StageDTO) for s in await view.stages_of(event_id)]
+            participations = await view.participations([event_id], None)
+            led = {c.id for c in context.collectives if c.is_principal}
+            mine = {c.id: c.member_id for c in context.collectives if c.member_id}
+            seen = [
+                p
+                for p in participations
+                if viewer.is_superuser
+                or p.collective_id in led
+                or p.collective_id in mine
+            ]
+            counts = await view.place_counts([p.id for p in seen])
+            own = {
+                a.participation_id: shown_attendance(a)
+                for a in await view.attendances_of_members(
+                    [p.id for p in seen if p.collective_id in mine],
+                    list(mine.values()),
+                )
+            }
+            items: list[ParticipationSummaryDTO] = []
+            for p in participations:
+                is_principal = viewer.is_superuser or p.collective_id in led
+                is_member = p.collective_id in mine
+                can_view = is_principal or is_member
+                attended, total, unmarked, unverified = counts.get(p.id, (0, 0, 0, 0))
+                items.append(
+                    ParticipationSummaryDTO(
+                        id=p.id,
+                        collective_id=p.collective_id,
+                        collective_name=p.collective_name,
+                        priority_degree=p.priority_degree,
+                        is_principal=is_principal,
+                        is_member=is_member,
+                        can_view_attendances=can_view,
+                        attended_count=attended if can_view else None,
+                        total_count=total if can_view else None,
+                        unmarked_count=unmarked if can_view else None,
+                        unverified_count=unverified if can_view else None,
+                        my_attendance=own.get(p.id) if is_member else None,
+                    )
+                )
+            items.sort(
+                key=lambda p: (
+                    not p.can_view_attendances,
+                    p.collective_name.lower(),
+                    str(p.id),
+                )
+            )
+            editable = next((p.collective_id for p in items if p.is_principal), None)
+            return EventPageSummaryDTO(
                 event=PageEventDTO(
                     id=row.id,
                     name=row.name,

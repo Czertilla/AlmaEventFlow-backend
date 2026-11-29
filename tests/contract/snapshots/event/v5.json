@@ -1,0 +1,2922 @@
+{
+  "components": {
+    "schemas": {
+      "AttendanceByMonth": {
+        "properties": {
+          "absent": {
+            "title": "Absent",
+            "type": "integer"
+          },
+          "attended": {
+            "title": "Attended",
+            "type": "integer"
+          },
+          "month": {
+            "description": "The first day of the month.",
+            "format": "date",
+            "title": "Month",
+            "type": "string"
+          },
+          "unmarked": {
+            "title": "Unmarked",
+            "type": "integer"
+          },
+          "upcoming": {
+            "title": "Upcoming",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "attended",
+          "absent",
+          "unmarked",
+          "upcoming",
+          "month"
+        ],
+        "title": "AttendanceByMonth",
+        "type": "object"
+      },
+      "AttendanceByType": {
+        "properties": {
+          "absent": {
+            "title": "Absent",
+            "type": "integer"
+          },
+          "attended": {
+            "title": "Attended",
+            "type": "integer"
+          },
+          "type": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EventTypeEnumV1"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "unmarked": {
+            "title": "Unmarked",
+            "type": "integer"
+          },
+          "upcoming": {
+            "title": "Upcoming",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "attended",
+          "absent",
+          "unmarked",
+          "upcoming",
+          "type"
+        ],
+        "title": "AttendanceByType",
+        "type": "object"
+      },
+      "AttendanceMatrixPage": {
+        "description": "A page of members against a window of events: `attendances` are the places\nwhere they cross. Members page by `next_member_cursor`, events by the window's\ncursors, as in v2.",
+        "properties": {
+          "attendances": {
+            "items": {
+              "$ref": "#/components/schemas/AttendanceReadV2"
+            },
+            "title": "Attendances",
+            "type": "array"
+          },
+          "events": {
+            "description": "Oldest first, no templates.",
+            "items": {
+              "$ref": "#/components/schemas/CollectiveEvent"
+            },
+            "title": "Events",
+            "type": "array"
+          },
+          "future_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Future Cursor"
+          },
+          "has_more_future": {
+            "title": "Has More Future",
+            "type": "boolean"
+          },
+          "has_more_past": {
+            "title": "Has More Past",
+            "type": "boolean"
+          },
+          "next_member_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Member Cursor"
+          },
+          "past_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Past Cursor"
+          },
+          "roles": {
+            "items": {
+              "$ref": "#/components/schemas/RoleRead"
+            },
+            "title": "Roles",
+            "type": "array"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/RosterRow"
+            },
+            "title": "Rows",
+            "type": "array"
+          }
+        },
+        "required": [
+          "roles",
+          "rows",
+          "next_member_cursor",
+          "events",
+          "attendances",
+          "has_more_past",
+          "has_more_future",
+          "past_cursor",
+          "future_cursor"
+        ],
+        "title": "AttendanceMatrixPage",
+        "type": "object"
+      },
+      "AttendanceReadV2": {
+        "properties": {
+          "comment": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comment"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "edited_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Edited At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_attended": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "`null` until someone marks the place.",
+            "title": "Is Attended"
+          },
+          "is_verified": {
+            "title": "Is Verified",
+            "type": "boolean"
+          },
+          "member_id": {
+            "format": "uuid",
+            "title": "Member Id",
+            "type": "string"
+          },
+          "participation_id": {
+            "format": "uuid",
+            "title": "Participation Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "created_at",
+          "edited_at",
+          "member_id",
+          "participation_id",
+          "is_attended",
+          "is_verified",
+          "comment"
+        ],
+        "title": "AttendanceReadV2",
+        "type": "object"
+      },
+      "CollectiveAttendanceSummary": {
+        "properties": {
+          "absent": {
+            "title": "Absent",
+            "type": "integer"
+          },
+          "attended": {
+            "title": "Attended",
+            "type": "integer"
+          },
+          "events": {
+            "description": "Events of the collective inside the period.",
+            "title": "Events",
+            "type": "integer"
+          },
+          "past": {
+            "description": "Declared places of events already decided: attended + absent + unmarked.",
+            "title": "Past",
+            "type": "integer"
+          },
+          "rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "attended / past, 0..1; null while nothing is decided.",
+            "title": "Rate"
+          },
+          "unmarked": {
+            "title": "Unmarked",
+            "type": "integer"
+          },
+          "upcoming": {
+            "title": "Upcoming",
+            "type": "integer"
+          },
+          "verified": {
+            "description": "Of those, how many the leader confirmed.",
+            "title": "Verified",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "attended",
+          "absent",
+          "unmarked",
+          "upcoming",
+          "past",
+          "verified",
+          "rate",
+          "events"
+        ],
+        "title": "CollectiveAttendanceSummary",
+        "type": "object"
+      },
+      "CollectiveDay": {
+        "properties": {
+          "absent": {
+            "title": "Absent",
+            "type": "integer"
+          },
+          "attended": {
+            "title": "Attended",
+            "type": "integer"
+          },
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "unmarked": {
+            "title": "Unmarked",
+            "type": "integer"
+          },
+          "upcoming": {
+            "title": "Upcoming",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "attended",
+          "absent",
+          "unmarked",
+          "upcoming",
+          "date"
+        ],
+        "title": "CollectiveDay",
+        "type": "object"
+      },
+      "CollectiveEvent": {
+        "description": "An event the collective takes part in, with the collective's participation.",
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date"
+          },
+          "edited_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Edited At"
+          },
+          "format": {
+            "$ref": "#/components/schemas/EventFormatEnumV1"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "level": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EventLevelEnumV1"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "location": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EventPlace"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "participation_id": {
+            "format": "uuid",
+            "title": "Participation Id",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/EventStatusEnumV1"
+          },
+          "type": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EventTypeEnumV1"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "date",
+          "status",
+          "level",
+          "type",
+          "format",
+          "location",
+          "participation_id",
+          "created_at",
+          "edited_at"
+        ],
+        "title": "CollectiveEvent",
+        "type": "object"
+      },
+      "CollectiveEventItem": {
+        "properties": {
+          "absent": {
+            "title": "Absent",
+            "type": "integer"
+          },
+          "attended": {
+            "title": "Attended",
+            "type": "integer"
+          },
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "event_id": {
+            "format": "uuid",
+            "title": "Event Id",
+            "type": "string"
+          },
+          "event_name": {
+            "title": "Event Name",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/EventStatusEnumV1"
+          },
+          "type": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EventTypeEnumV1"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "unmarked": {
+            "title": "Unmarked",
+            "type": "integer"
+          },
+          "upcoming": {
+            "title": "Upcoming",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "attended",
+          "absent",
+          "unmarked",
+          "upcoming",
+          "event_id",
+          "event_name",
+          "date",
+          "status",
+          "type"
+        ],
+        "title": "CollectiveEventItem",
+        "type": "object"
+      },
+      "CollectiveInfo": {
+        "properties": {
+          "active_members": {
+            "title": "Active Members",
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_verified": {
+            "title": "Is Verified",
+            "type": "boolean"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "principal": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MemberPerson"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "is_verified",
+          "principal",
+          "active_members"
+        ],
+        "title": "CollectiveInfo",
+        "type": "object"
+      },
+      "CollectiveMemberItem": {
+        "properties": {
+          "absent": {
+            "title": "Absent",
+            "type": "integer"
+          },
+          "attended": {
+            "title": "Attended",
+            "type": "integer"
+          },
+          "is_active": {
+            "title": "Is Active",
+            "type": "boolean"
+          },
+          "member_id": {
+            "format": "uuid",
+            "title": "Member Id",
+            "type": "string"
+          },
+          "past": {
+            "description": "attended + absent + unmarked of the member.",
+            "title": "Past",
+            "type": "integer"
+          },
+          "person": {
+            "$ref": "#/components/schemas/MemberPerson"
+          },
+          "rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "attended / past, 0..1.",
+            "title": "Rate"
+          },
+          "unmarked": {
+            "title": "Unmarked",
+            "type": "integer"
+          },
+          "upcoming": {
+            "title": "Upcoming",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "attended",
+          "absent",
+          "unmarked",
+          "upcoming",
+          "member_id",
+          "person",
+          "is_active",
+          "past",
+          "rate"
+        ],
+        "title": "CollectiveMemberItem",
+        "type": "object"
+      },
+      "CollectiveProfileSummary": {
+        "description": "The collective's card and its counts for the period; the members are read\npage by page (`/profile/members`).",
+        "properties": {
+          "by_month": {
+            "items": {
+              "$ref": "#/components/schemas/AttendanceByMonth"
+            },
+            "title": "By Month",
+            "type": "array"
+          },
+          "by_type": {
+            "items": {
+              "$ref": "#/components/schemas/AttendanceByType"
+            },
+            "title": "By Type",
+            "type": "array"
+          },
+          "can_manage": {
+            "description": "The caller leads the collective (or is a superuser).",
+            "title": "Can Manage",
+            "type": "boolean"
+          },
+          "collective": {
+            "$ref": "#/components/schemas/CollectiveInfo"
+          },
+          "date_from": {
+            "format": "date",
+            "title": "Date From",
+            "type": "string"
+          },
+          "date_to": {
+            "format": "date",
+            "title": "Date To",
+            "type": "string"
+          },
+          "days": {
+            "description": "One entry per day with events, oldest first.",
+            "items": {
+              "$ref": "#/components/schemas/CollectiveDay"
+            },
+            "title": "Days",
+            "type": "array"
+          },
+          "events": {
+            "description": "Newest first.",
+            "items": {
+              "$ref": "#/components/schemas/CollectiveEventItem"
+            },
+            "title": "Events",
+            "type": "array"
+          },
+          "member_total": {
+            "description": "How many members the member list holds for the period.",
+            "title": "Member Total",
+            "type": "integer"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/CollectiveAttendanceSummary"
+          },
+          "years": {
+            "description": "Years with events of the collective, newest first, any period.",
+            "items": {
+              "type": "integer"
+            },
+            "title": "Years",
+            "type": "array"
+          }
+        },
+        "required": [
+          "collective",
+          "can_manage",
+          "date_from",
+          "date_to",
+          "years",
+          "summary",
+          "by_type",
+          "by_month",
+          "days",
+          "events",
+          "member_total"
+        ],
+        "title": "CollectiveProfileSummary",
+        "type": "object"
+      },
+      "CollectiveRosterPage": {
+        "description": "A page of the roster; `roles` are every role of the collective, by name.",
+        "properties": {
+          "collective_id": {
+            "format": "uuid",
+            "title": "Collective Id",
+            "type": "string"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          },
+          "roles": {
+            "items": {
+              "$ref": "#/components/schemas/RoleRead"
+            },
+            "title": "Roles",
+            "type": "array"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/RosterRow"
+            },
+            "title": "Rows",
+            "type": "array"
+          }
+        },
+        "required": [
+          "collective_id",
+          "roles",
+          "rows",
+          "next_cursor"
+        ],
+        "title": "CollectiveRosterPage",
+        "type": "object"
+      },
+      "ErrorModel": {
+        "properties": {
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              }
+            ],
+            "title": "Detail"
+          }
+        },
+        "required": [
+          "detail"
+        ],
+        "title": "ErrorModel",
+        "type": "object"
+      },
+      "EventFormatEnumV1": {
+        "enum": [
+          "online",
+          "offline"
+        ],
+        "title": "EventFormatEnumV1",
+        "type": "string"
+      },
+      "EventLevelEnumV1": {
+        "enum": [
+          "internal",
+          "regional",
+          "national",
+          "international"
+        ],
+        "title": "EventLevelEnumV1",
+        "type": "string"
+      },
+      "EventPageSummary": {
+        "description": "The page of an event without its places: those come page by page\n(`/participations/{id}/attendances`). Collectives are the participating ones,\nthe caller's own first, then by name.",
+        "properties": {
+          "editable_collective_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The collective the caller edits the event on behalf of, if any.",
+            "title": "Editable Collective Id"
+          },
+          "event": {
+            "$ref": "#/components/schemas/PageEvent"
+          },
+          "participations": {
+            "items": {
+              "$ref": "#/components/schemas/ParticipationSummary"
+            },
+            "title": "Participations",
+            "type": "array"
+          },
+          "stages": {
+            "description": "By start.",
+            "items": {
+              "$ref": "#/components/schemas/StageRead"
+            },
+            "title": "Stages",
+            "type": "array"
+          }
+        },
+        "required": [
+          "event",
+          "stages",
+          "participations",
+          "editable_collective_id"
+        ],
+        "title": "EventPageSummary",
+        "type": "object"
+      },
+      "EventPlace": {
+        "description": "Where an event is, as geo last told: the text to show and a point on the map.",
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "lat": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lat"
+          },
+          "lon": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lon"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "lat",
+          "lon"
+        ],
+        "title": "EventPlace",
+        "type": "object"
+      },
+      "EventPriorityEnumV1": {
+        "enum": [
+          "hight",
+          "medium",
+          "low"
+        ],
+        "title": "EventPriorityEnumV1",
+        "type": "string"
+      },
+      "EventStatusEnumV1": {
+        "enum": [
+          "draft",
+          "template",
+          "planned",
+          "active",
+          "archived"
+        ],
+        "title": "EventStatusEnumV1",
+        "type": "string"
+      },
+      "EventTypeEnumV1": {
+        "enum": [
+          "rehearsal",
+          "competition",
+          "concert",
+          "festival",
+          "play",
+          "performance"
+        ],
+        "title": "EventTypeEnumV1",
+        "type": "string"
+      },
+      "FeedDirection": {
+        "enum": [
+          "around",
+          "past",
+          "future"
+        ],
+        "title": "FeedDirection",
+        "type": "string"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "JoinedMember": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_active": {
+            "title": "Is Active",
+            "type": "boolean"
+          },
+          "joined_at": {
+            "description": "The first joining, or the last return when the collective resets it.",
+            "format": "date-time",
+            "title": "Joined At",
+            "type": "string"
+          },
+          "person": {
+            "$ref": "#/components/schemas/MemberPerson"
+          },
+          "roles": {
+            "items": {
+              "$ref": "#/components/schemas/RolePreview"
+            },
+            "title": "Roles",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "person",
+          "is_active",
+          "roles",
+          "joined_at"
+        ],
+        "title": "JoinedMember",
+        "type": "object"
+      },
+      "MemberPerson": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "patronymic": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Patronymic"
+          },
+          "surname": {
+            "title": "Surname",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "surname",
+          "name",
+          "patronymic"
+        ],
+        "title": "MemberPerson",
+        "type": "object"
+      },
+      "PageEvent": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "edited_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Edited At"
+          },
+          "format": {
+            "$ref": "#/components/schemas/EventFormatEnumV1"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "level": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EventLevelEnumV1"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "location": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EventPlace"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The text to show and the point on the map; geo has the rest."
+          },
+          "location_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location Id"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "organizer_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Organizer Id"
+          },
+          "status": {
+            "$ref": "#/components/schemas/EventStatusEnumV1"
+          },
+          "type": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EventTypeEnumV1"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "date",
+          "description",
+          "status",
+          "level",
+          "type",
+          "format",
+          "organizer_id",
+          "location_id",
+          "location",
+          "created_at",
+          "edited_at"
+        ],
+        "title": "PageEvent",
+        "type": "object"
+      },
+      "ParticipationSummary": {
+        "properties": {
+          "attended_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null unless the places are visible.",
+            "title": "Attended Count"
+          },
+          "can_view_attendances": {
+            "description": "Only the leader and the members see the places.",
+            "title": "Can View Attendances",
+            "type": "boolean"
+          },
+          "collective_id": {
+            "format": "uuid",
+            "title": "Collective Id",
+            "type": "string"
+          },
+          "collective_name": {
+            "title": "Collective Name",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_member": {
+            "description": "The caller has a membership in the collective.",
+            "title": "Is Member",
+            "type": "boolean"
+          },
+          "is_principal": {
+            "description": "The caller leads the collective (or is a superuser).",
+            "title": "Is Principal",
+            "type": "boolean"
+          },
+          "my_attendance": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AttendanceReadV2"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The caller's own place, if they have one."
+          },
+          "priority_degree": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EventPriorityEnumV1"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "total_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Count"
+          },
+          "unmarked_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unmarked Count"
+          },
+          "unverified_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unverified Count"
+          }
+        },
+        "required": [
+          "id",
+          "collective_id",
+          "collective_name",
+          "priority_degree",
+          "is_principal",
+          "is_member",
+          "can_view_attendances",
+          "attended_count",
+          "total_count",
+          "unmarked_count",
+          "unverified_count",
+          "my_attendance"
+        ],
+        "title": "ParticipationSummary",
+        "type": "object"
+      },
+      "PlaceRow": {
+        "properties": {
+          "attendance": {
+            "$ref": "#/components/schemas/AttendanceReadV2"
+          },
+          "member": {
+            "$ref": "#/components/schemas/JoinedMember"
+          },
+          "role_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The role the row stands under, as in the roster.",
+            "title": "Role Id"
+          }
+        },
+        "required": [
+          "member",
+          "role_id",
+          "attendance"
+        ],
+        "title": "PlaceRow",
+        "type": "object"
+      },
+      "PlacesPage": {
+        "description": "A page of the places of a participation, in the order of the roster.",
+        "properties": {
+          "collective_id": {
+            "format": "uuid",
+            "title": "Collective Id",
+            "type": "string"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          },
+          "participation_id": {
+            "format": "uuid",
+            "title": "Participation Id",
+            "type": "string"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/PlaceRow"
+            },
+            "title": "Rows",
+            "type": "array"
+          }
+        },
+        "required": [
+          "participation_id",
+          "collective_id",
+          "rows",
+          "next_cursor"
+        ],
+        "title": "PlacesPage",
+        "type": "object"
+      },
+      "ProfileMemberOrder": {
+        "enum": [
+          "collective",
+          "name",
+          "rate"
+        ],
+        "title": "ProfileMemberOrder",
+        "type": "string"
+      },
+      "ProfileMembersPage": {
+        "description": "The active members and the former ones with places in the period.",
+        "properties": {
+          "date_from": {
+            "format": "date",
+            "title": "Date From",
+            "type": "string"
+          },
+          "date_to": {
+            "format": "date",
+            "title": "Date To",
+            "type": "string"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/CollectiveMemberItem"
+            },
+            "title": "Rows",
+            "type": "array"
+          }
+        },
+        "required": [
+          "date_from",
+          "date_to",
+          "rows",
+          "next_cursor"
+        ],
+        "title": "ProfileMembersPage",
+        "type": "object"
+      },
+      "RolePreview": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "RolePreview",
+        "type": "object"
+      },
+      "RoleRead": {
+        "properties": {
+          "collective_id": {
+            "format": "uuid",
+            "title": "Collective Id",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "edited_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Edited At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "created_at",
+          "edited_at",
+          "id",
+          "name",
+          "collective_id"
+        ],
+        "title": "RoleRead",
+        "type": "object"
+      },
+      "RosterOrder": {
+        "enum": [
+          "collective",
+          "name",
+          "roles"
+        ],
+        "title": "RosterOrder",
+        "type": "string"
+      },
+      "RosterRow": {
+        "properties": {
+          "member": {
+            "$ref": "#/components/schemas/JoinedMember"
+          },
+          "role_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The role the row stands under; a member with several roles has a row per role when the collective lists them under each.",
+            "title": "Role Id"
+          }
+        },
+        "required": [
+          "member",
+          "role_id"
+        ],
+        "title": "RosterRow",
+        "type": "object"
+      },
+      "StageRead": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "maxLength": 1024,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "edited_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Edited At"
+          },
+          "end_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End At"
+          },
+          "event_id": {
+            "format": "uuid",
+            "title": "Event Id",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 32,
+            "title": "Name",
+            "type": "string"
+          },
+          "start_at": {
+            "format": "date-time",
+            "title": "Start At",
+            "type": "string"
+          },
+          "timezone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timezone"
+          }
+        },
+        "required": [
+          "created_at",
+          "edited_at",
+          "id",
+          "name",
+          "start_at",
+          "event_id"
+        ],
+        "title": "StageRead",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
+      }
+    }
+  },
+  "paths": {
+    "/event/v5/collectives/{collective_id}/attendance-matrix": {
+      "get": {
+        "description": "A page of members against a window of the collective's events, with the\nplaces where they cross. For its leader and superusers.",
+        "operationId": "get_attendance_matrix_page_event_v5_collectives__collective_id__attendance_matrix_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "collective_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Collective Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "As in the feed: `around` a day, or the next events `past` / `future` of `cursor`. Ignored when both ends of a range are given.",
+            "in": "query",
+            "name": "direction",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/FeedDirection",
+              "default": "around",
+              "description": "As in the feed: `around` a day, or the next events `past` / `future` of `cursor`. Ignored when both ends of a range are given."
+            }
+          },
+          {
+            "description": "Today when omitted.",
+            "in": "query",
+            "name": "anchor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Today when omitted.",
+              "title": "Anchor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "description": "Events per side.",
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "description": "Events per side.",
+              "maximum": 50,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "With `date_to`: every event of the range (500 at most).",
+            "in": "query",
+            "name": "date_from",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "With `date_to`: every event of the range (500 at most).",
+              "title": "Date From"
+            }
+          },
+          {
+            "in": "query",
+            "name": "date_to",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date To"
+            }
+          },
+          {
+            "in": "query",
+            "name": "member_limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Member Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "`next_member_cursor` of the previous answer.",
+            "in": "query",
+            "name": "member_cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "`next_member_cursor` of the previous answer.",
+              "title": "Member Cursor"
+            }
+          },
+          {
+            "description": "A part of a member's name or role.",
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "A part of a member's name or role.",
+              "title": "Search"
+            }
+          },
+          {
+            "description": "Only the active or only the former members; both when omitted.",
+            "in": "query",
+            "name": "is_active",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only the active or only the former members; both when omitted.",
+              "title": "Is Active"
+            }
+          },
+          {
+            "description": "Only the members holding one of these roles, and those without any role.",
+            "in": "query",
+            "name": "role_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "maxItems": 200,
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only the members holding one of these roles, and those without any role.",
+              "title": "Role Id"
+            }
+          },
+          {
+            "description": "`collective`: the collective's `member_sort`; `name`: by name; `roles`: by the first of `role_order` a member holds, then by name. Former members come last.",
+            "in": "query",
+            "name": "order",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/RosterOrder",
+              "default": "collective",
+              "description": "`collective`: the collective's `member_sort`; `name`: by name; `roles`: by the first of `role_order` a member holds, then by name. Former members come last."
+            }
+          },
+          {
+            "description": "The roles in the reader's order, for `order=roles`.",
+            "in": "query",
+            "name": "role_order",
+            "required": false,
+            "schema": {
+              "description": "The roles in the reader's order, for `order=roles`.",
+              "items": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "maxItems": 200,
+              "title": "Role Order",
+              "type": "array"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttendanceMatrixPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "INVALID_AUTHENTICATION_CREDENTIALS": {
+                    "summary": "Token decode failed",
+                    "value": {
+                      "detail": "INVALID_AUTHENTICATION_CREDENTIALS"
+                    }
+                  },
+                  "NOT_AUTHENTICATED": {
+                    "summary": "Missing or invalid authentication token",
+                    "value": {
+                      "detail": "NOT_AUTHENTICATED"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Missing or invalid authentication token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "FORBIDDEN": {
+                    "summary": "Not superuser or not verified",
+                    "value": {
+                      "detail": "FORBIDDEN"
+                    }
+                  },
+                  "NOT_COLLECTIVE_PRINCIPAL": {
+                    "summary": "NOT_COLLECTIVE_PRINCIPAL",
+                    "value": {
+                      "detail": "NOT_COLLECTIVE_PRINCIPAL"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "FORBIDDEN, NOT_COLLECTIVE_PRINCIPAL"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "COLLECTIVE_NOT_FOUND": {
+                    "summary": "COLLECTIVE_NOT_FOUND",
+                    "value": {
+                      "detail": "COLLECTIVE_NOT_FOUND"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "COLLECTIVE_NOT_FOUND"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "ROSTER_CURSOR_INVALID": {
+                    "summary": "ROSTER_CURSOR_INVALID",
+                    "value": {
+                      "detail": "ROSTER_CURSOR_INVALID"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "ROSTER_CURSOR_INVALID"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Attendance Matrix Page",
+        "tags": [
+          "collective"
+        ]
+      }
+    },
+    "/event/v5/collectives/{collective_id}/profile": {
+      "get": {
+        "description": "A collective's card with the attendance of its roster, without the member\nlist. For the leader, the active members and superusers.",
+        "operationId": "get_collective_profile_summary_event_v5_collectives__collective_id__profile_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "collective_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Collective Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "First day of the period; the last 365 days when omitted.",
+            "in": "query",
+            "name": "date_from",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "First day of the period; the last 365 days when omitted.",
+              "title": "Date From"
+            }
+          },
+          {
+            "description": "Last day of the period; today when omitted.",
+            "in": "query",
+            "name": "date_to",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Last day of the period; today when omitted.",
+              "title": "Date To"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectiveProfileSummary"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "INVALID_AUTHENTICATION_CREDENTIALS": {
+                    "summary": "Token decode failed",
+                    "value": {
+                      "detail": "INVALID_AUTHENTICATION_CREDENTIALS"
+                    }
+                  },
+                  "NOT_AUTHENTICATED": {
+                    "summary": "Missing or invalid authentication token",
+                    "value": {
+                      "detail": "NOT_AUTHENTICATED"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Missing or invalid authentication token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "FORBIDDEN": {
+                    "summary": "Not superuser or not verified",
+                    "value": {
+                      "detail": "FORBIDDEN"
+                    }
+                  },
+                  "NOT_COLLECTIVE_MEMBER": {
+                    "summary": "NOT_COLLECTIVE_MEMBER",
+                    "value": {
+                      "detail": "NOT_COLLECTIVE_MEMBER"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "FORBIDDEN, NOT_COLLECTIVE_MEMBER"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "COLLECTIVE_NOT_FOUND": {
+                    "summary": "COLLECTIVE_NOT_FOUND",
+                    "value": {
+                      "detail": "COLLECTIVE_NOT_FOUND"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "COLLECTIVE_NOT_FOUND"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Collective Profile Summary",
+        "tags": [
+          "collective"
+        ]
+      }
+    },
+    "/event/v5/collectives/{collective_id}/profile/members": {
+      "get": {
+        "description": "A page of the profile's members with their counts for the period, sorted\nand keyset-paged on the server.",
+        "operationId": "get_collective_profile_members_event_v5_collectives__collective_id__profile_members_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "collective_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Collective Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "First day of the period; the last 365 days when omitted.",
+            "in": "query",
+            "name": "date_from",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "First day of the period; the last 365 days when omitted.",
+              "title": "Date From"
+            }
+          },
+          {
+            "description": "Last day of the period; today when omitted.",
+            "in": "query",
+            "name": "date_to",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Last day of the period; today when omitted.",
+              "title": "Date To"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "`next_cursor` of the previous answer, as given.",
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "`next_cursor` of the previous answer, as given.",
+              "title": "Cursor"
+            }
+          },
+          {
+            "description": "A part of the name or of a role.",
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "A part of the name or of a role.",
+              "title": "Search"
+            }
+          },
+          {
+            "description": "`name`; `rate`: the best attendance first, then the most places; `collective`: the collective's `member_sort`. Former members last.",
+            "in": "query",
+            "name": "order",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/ProfileMemberOrder",
+              "default": "name",
+              "description": "`name`; `rate`: the best attendance first, then the most places; `collective`: the collective's `member_sort`. Former members last."
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileMembersPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "INVALID_AUTHENTICATION_CREDENTIALS": {
+                    "summary": "Token decode failed",
+                    "value": {
+                      "detail": "INVALID_AUTHENTICATION_CREDENTIALS"
+                    }
+                  },
+                  "NOT_AUTHENTICATED": {
+                    "summary": "Missing or invalid authentication token",
+                    "value": {
+                      "detail": "NOT_AUTHENTICATED"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Missing or invalid authentication token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "FORBIDDEN": {
+                    "summary": "Not superuser or not verified",
+                    "value": {
+                      "detail": "FORBIDDEN"
+                    }
+                  },
+                  "NOT_COLLECTIVE_MEMBER": {
+                    "summary": "NOT_COLLECTIVE_MEMBER",
+                    "value": {
+                      "detail": "NOT_COLLECTIVE_MEMBER"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "FORBIDDEN, NOT_COLLECTIVE_MEMBER"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "COLLECTIVE_NOT_FOUND": {
+                    "summary": "COLLECTIVE_NOT_FOUND",
+                    "value": {
+                      "detail": "COLLECTIVE_NOT_FOUND"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "COLLECTIVE_NOT_FOUND"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "ROSTER_CURSOR_INVALID": {
+                    "summary": "ROSTER_CURSOR_INVALID",
+                    "value": {
+                      "detail": "ROSTER_CURSOR_INVALID"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "ROSTER_CURSOR_INVALID"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Collective Profile Members",
+        "tags": [
+          "collective"
+        ]
+      }
+    },
+    "/event/v5/collectives/{collective_id}/roster": {
+      "get": {
+        "description": "A page of the members with their roles, in the collective's order or the\nreader's own, filtered and keyset-paged on the server. For the leader, the\nactive members and superusers.",
+        "operationId": "get_roster_page_event_v5_collectives__collective_id__roster_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "collective_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Collective Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "`next_cursor` of the previous answer, as given.",
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "`next_cursor` of the previous answer, as given.",
+              "title": "Cursor"
+            }
+          },
+          {
+            "description": "A part of the name or of a role.",
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "A part of the name or of a role.",
+              "title": "Search"
+            }
+          },
+          {
+            "description": "Only the active or only the former members; both when omitted.",
+            "in": "query",
+            "name": "is_active",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only the active or only the former members; both when omitted.",
+              "title": "Is Active"
+            }
+          },
+          {
+            "description": "Only the members holding one of these roles, and those without any role.",
+            "in": "query",
+            "name": "role_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "maxItems": 200,
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only the members holding one of these roles, and those without any role.",
+              "title": "Role Id"
+            }
+          },
+          {
+            "description": "`collective`: the collective's `member_sort`; `name`: by name; `roles`: by the first of `role_order` a member holds, then by name. Former members come last.",
+            "in": "query",
+            "name": "order",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/RosterOrder",
+              "default": "collective",
+              "description": "`collective`: the collective's `member_sort`; `name`: by name; `roles`: by the first of `role_order` a member holds, then by name. Former members come last."
+            }
+          },
+          {
+            "description": "The roles in the reader's order, for `order=roles`.",
+            "in": "query",
+            "name": "role_order",
+            "required": false,
+            "schema": {
+              "description": "The roles in the reader's order, for `order=roles`.",
+              "items": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "maxItems": 200,
+              "title": "Role Order",
+              "type": "array"
+            }
+          },
+          {
+            "description": "Only these members, in the order asked for.",
+            "in": "query",
+            "name": "member_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "maxItems": 200,
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only these members, in the order asked for.",
+              "title": "Member Id"
+            }
+          },
+          {
+            "description": "Only the members without a place in this participation.",
+            "in": "query",
+            "name": "not_declared_to",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only the members without a place in this participation.",
+              "title": "Not Declared To"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectiveRosterPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "INVALID_AUTHENTICATION_CREDENTIALS": {
+                    "summary": "Token decode failed",
+                    "value": {
+                      "detail": "INVALID_AUTHENTICATION_CREDENTIALS"
+                    }
+                  },
+                  "NOT_AUTHENTICATED": {
+                    "summary": "Missing or invalid authentication token",
+                    "value": {
+                      "detail": "NOT_AUTHENTICATED"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Missing or invalid authentication token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "FORBIDDEN": {
+                    "summary": "Not superuser or not verified",
+                    "value": {
+                      "detail": "FORBIDDEN"
+                    }
+                  },
+                  "NOT_COLLECTIVE_MEMBER": {
+                    "summary": "NOT_COLLECTIVE_MEMBER",
+                    "value": {
+                      "detail": "NOT_COLLECTIVE_MEMBER"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "FORBIDDEN, NOT_COLLECTIVE_MEMBER"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "COLLECTIVE_NOT_FOUND": {
+                    "summary": "COLLECTIVE_NOT_FOUND",
+                    "value": {
+                      "detail": "COLLECTIVE_NOT_FOUND"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "COLLECTIVE_NOT_FOUND"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "ROSTER_CURSOR_INVALID": {
+                    "summary": "ROSTER_CURSOR_INVALID",
+                    "value": {
+                      "detail": "ROSTER_CURSOR_INVALID"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "ROSTER_CURSOR_INVALID"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Roster Page",
+        "tags": [
+          "collective"
+        ]
+      }
+    },
+    "/event/v5/events/{event_id}": {
+      "get": {
+        "description": "The event with its stages, its place and every participation with its\ncounters and the caller's own place. An event the caller may not see is not\nfound.",
+        "operationId": "get_event_page_summary_event_v5_events__event_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "event_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Event Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventPageSummary"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "INVALID_AUTHENTICATION_CREDENTIALS": {
+                    "summary": "Token decode failed",
+                    "value": {
+                      "detail": "INVALID_AUTHENTICATION_CREDENTIALS"
+                    }
+                  },
+                  "NOT_AUTHENTICATED": {
+                    "summary": "Missing or invalid authentication token",
+                    "value": {
+                      "detail": "NOT_AUTHENTICATED"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Missing or invalid authentication token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "FORBIDDEN": {
+                    "summary": "Not superuser or not verified",
+                    "value": {
+                      "detail": "FORBIDDEN"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Insufficient permissions"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "EVENT_NOT_FOUND": {
+                    "summary": "EVENT_NOT_FOUND",
+                    "value": {
+                      "detail": "EVENT_NOT_FOUND"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "EVENT_NOT_FOUND"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Event Page Summary",
+        "tags": [
+          "event"
+        ]
+      }
+    },
+    "/event/v5/participations/{participation_id}/attendances": {
+      "get": {
+        "description": "A page of the places of a participation with the names and roles of the\nmembers, in the collective's order or the reader's own. For the leader, the\nmembers of the collective and superusers.",
+        "operationId": "get_participation_places_event_v5_participations__participation_id__attendances_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "participation_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Participation Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "`next_cursor` of the previous answer, as given.",
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "`next_cursor` of the previous answer, as given.",
+              "title": "Cursor"
+            }
+          },
+          {
+            "description": "A part of the name or of a role.",
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "A part of the name or of a role.",
+              "title": "Search"
+            }
+          },
+          {
+            "description": "Only the active or only the former members; both when omitted.",
+            "in": "query",
+            "name": "is_active",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only the active or only the former members; both when omitted.",
+              "title": "Is Active"
+            }
+          },
+          {
+            "description": "Only the members holding one of these roles, and those without any role.",
+            "in": "query",
+            "name": "role_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "maxItems": 200,
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only the members holding one of these roles, and those without any role.",
+              "title": "Role Id"
+            }
+          },
+          {
+            "description": "`collective`: the collective's `member_sort`; `name`: by name; `roles`: by the first of `role_order` a member holds, then by name. Former members come last.",
+            "in": "query",
+            "name": "order",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/RosterOrder",
+              "default": "collective",
+              "description": "`collective`: the collective's `member_sort`; `name`: by name; `roles`: by the first of `role_order` a member holds, then by name. Former members come last."
+            }
+          },
+          {
+            "description": "The roles in the reader's order, for `order=roles`.",
+            "in": "query",
+            "name": "role_order",
+            "required": false,
+            "schema": {
+              "description": "The roles in the reader's order, for `order=roles`.",
+              "items": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "maxItems": 200,
+              "title": "Role Order",
+              "type": "array"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlacesPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "INVALID_AUTHENTICATION_CREDENTIALS": {
+                    "summary": "Token decode failed",
+                    "value": {
+                      "detail": "INVALID_AUTHENTICATION_CREDENTIALS"
+                    }
+                  },
+                  "NOT_AUTHENTICATED": {
+                    "summary": "Missing or invalid authentication token",
+                    "value": {
+                      "detail": "NOT_AUTHENTICATED"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Missing or invalid authentication token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "FORBIDDEN": {
+                    "summary": "Not superuser or not verified",
+                    "value": {
+                      "detail": "FORBIDDEN"
+                    }
+                  },
+                  "NOT_COLLECTIVE_MEMBER": {
+                    "summary": "NOT_COLLECTIVE_MEMBER",
+                    "value": {
+                      "detail": "NOT_COLLECTIVE_MEMBER"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "FORBIDDEN, NOT_COLLECTIVE_MEMBER"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "PARTICIPATION_NOT_FOUND": {
+                    "summary": "PARTICIPATION_NOT_FOUND",
+                    "value": {
+                      "detail": "PARTICIPATION_NOT_FOUND"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "PARTICIPATION_NOT_FOUND"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "ROSTER_CURSOR_INVALID": {
+                    "summary": "ROSTER_CURSOR_INVALID",
+                    "value": {
+                      "detail": "ROSTER_CURSOR_INVALID"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "ROSTER_CURSOR_INVALID"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Participation Places",
+        "tags": [
+          "event"
+        ]
+      }
+    }
+  }
+}

@@ -45,6 +45,16 @@ def _person(person: Any) -> MemberPersonDTO:
     )
 
 
+def period_bounds(
+    period: MemberProfilePeriodDTO, today: datetime.date
+) -> tuple[datetime.date, datetime.date]:
+    date_to = period.date_to or today
+    date_from = period.date_from or date_to - datetime.timedelta(
+        days=DEFAULT_WINDOW_DAYS - 1
+    )
+    return date_from, date_to
+
+
 class CollectiveProfileService(BaseService[CollectiveProfileUOW]):
     @required_transaction
     async def _read_collective(self, collective_id: UUID) -> CollectiveORM:
@@ -131,10 +141,7 @@ class CollectiveProfileService(BaseService[CollectiveProfileUOW]):
         today: datetime.date | None = None,
     ) -> CollectiveProfileDTO:
         today = today or datetime.date.today()
-        date_to = period.date_to or today
-        date_from = period.date_from or date_to - datetime.timedelta(
-            days=DEFAULT_WINDOW_DAYS - 1
-        )
+        date_from, date_to = period_bounds(period, today)
         async with self.uow:
             collective = await self._read_collective(collective_id)
             can_manage = await self._access(collective, viewer)

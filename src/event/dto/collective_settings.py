@@ -363,6 +363,24 @@ class RosterQueryDTO:
     search: str | None = None
     member_ids: list[UUID] | None = None
     include_inactive: bool = True
+    only_inactive: bool = False
+    role_ids: list[UUID] | None = None
+    with_roleless: bool = True
+    declared_to: UUID | None = None
+    not_declared_to: UUID | None = None
+    period: "RosterPeriodDTO | None" = None
+
+
+@dataclass(frozen=True, slots=True)
+class RosterPeriodDTO:
+    """Per-member counts of the places in a period; a former member without one is
+    left out."""
+
+    date_from: datetime.date
+    date_to: datetime.date
+    today: datetime.date
+    statuses: tuple[str, ...]
+    by_rate: bool = False
 
 
 @dataclass(frozen=True, slots=True)

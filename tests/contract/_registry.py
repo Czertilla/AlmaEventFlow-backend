@@ -6,6 +6,7 @@ SCHEMA_PACKAGES = {
     "event_v2": "event.api.v2.schema",
     "event_v3": "event.api.v3.schema",
     "event_v4": "event.api.v4.schema",
+    "event_v5": "event.api.v5.schema",
     "geo_v1": "geo.api.v1.schema",
     "geo_v2": "geo.api.v2.schema",
     "notify_v1": "notify.api.v1.schema",
@@ -152,6 +153,23 @@ RESPONSES: dict[str, tuple[str, dict[str, str]]] = {
             "settings.CollectiveSettingsRead": (
                 "event.dto.collective_settings:CollectiveSettingsReadDTO"
             ),
+        },
+    ),
+    "event_v5": (
+        "event.api.v5.schema",
+        {
+            "event_page.EventPageSummary": "event.dto.roster:EventPageSummaryDTO",
+            "event_page.ParticipationSummary": (
+                "event.dto.roster:ParticipationSummaryDTO"
+            ),
+            "event_page.PlaceRow": "event.dto.roster:PlaceRowDTO",
+            "event_page.PlacesPage": "event.dto.roster:PlacesPageDTO",
+            "matrix.AttendanceMatrixPage": "event.dto.roster:MatrixPageDTO",
+            "profile.CollectiveProfileSummary": (
+                "event.dto.roster:CollectiveProfileSummaryDTO"
+            ),
+            "profile.ProfileMembersPage": "event.dto.roster:ProfileMembersPageDTO",
+            "roster.CollectiveRosterPage": "event.dto.roster:CollectiveRosterPageDTO",
         },
     ),
     "geo_v2": (

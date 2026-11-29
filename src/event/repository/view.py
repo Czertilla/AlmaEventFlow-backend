@@ -411,6 +411,38 @@ class ViewRepo(SQLAlchemyRepository[EventORM]):
             for pid, attended, total, latest in (await self.execute(stmt)).all()
         }
 
+    async def participation(self, participation_id: UUID) -> Row[Any] | None:
+        stmt = select(
+            ParticipationORM.id,
+            ParticipationORM.event_id,
+            ParticipationORM.collective_id,
+        ).where(ParticipationORM.id == participation_id)
+        return (await self.execute(stmt)).one_or_none()
+
+    async def place_counts(
+        self, participation_ids: Collection[UUID]
+    ) -> dict[UUID, tuple[int, int, int, int]]:
+        """Attended, declared, unmarked and unverified places per participation."""
+        if not participation_ids:
+            return {}
+        stmt = (
+            select(
+                AttendanceORM.participation_id,
+                func.count().filter(AttendanceORM.is_attended.is_(True), MARKED),
+                func.count(),
+                func.count().filter(~MARKED),
+                func.count().filter(AttendanceORM.is_verified.is_(False)),
+            )
+            .where(AttendanceORM.participation_id.in_(participation_ids))
+            .group_by(AttendanceORM.participation_id)
+        )
+        return {
+            pid: (attended, total, unmarked, unverified)
+            for pid, attended, total, unmarked, unverified in (
+                await self.execute(stmt)
+            ).all()
+        }
+
     async def attendances_of_members(
         self, participation_ids: Collection[UUID], member_ids: Collection[UUID]
     ) -> list[AttendanceORM]:

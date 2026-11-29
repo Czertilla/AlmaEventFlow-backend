@@ -1,0 +1,368 @@
+{
+  "event_page.EventPageSummary": {
+    "response": {
+      "editable_collective_id": "9d667e47-8fad-50d8-b663-56d026193aef",
+      "event": {
+        "created_at": "2026-01-01T10:00:00Z",
+        "date": "2026-01-01",
+        "description": "x",
+        "edited_at": "2026-01-01T10:00:00Z",
+        "format": "online",
+        "id": "3b2ee4f8-6fde-516b-ba7e-b02b440b2aa9",
+        "level": "internal",
+        "location": {
+          "id": "2a2b3e79-dbca-5c0a-8cd4-4e58200e257d",
+          "lat": 1.5,
+          "lon": 1.5,
+          "name": "x"
+        },
+        "location_id": "b4a5c41d-5e71-57a8-80e8-7e93ec51c557",
+        "name": "x",
+        "organizer_id": "35ad735d-84c2-5fce-8fb2-1f29aa78f4f0",
+        "status": "draft",
+        "type": "rehearsal"
+      },
+      "participations": [
+        {
+          "attended_count": 1,
+          "can_view_attendances": true,
+          "collective_id": "81cbcda3-beff-5816-beaf-3cfee4b8464d",
+          "collective_name": "x",
+          "id": "8a5f96a0-fce4-5905-85b2-d5b670c075d3",
+          "is_member": true,
+          "is_principal": true,
+          "my_attendance": {
+            "comment": "x",
+            "created_at": "2026-01-01T10:00:00Z",
+            "edited_at": "2026-01-01T10:00:00Z",
+            "id": "361de6df-50b1-5472-b08e-f045dc6be7c1",
+            "is_attended": true,
+            "is_verified": true,
+            "member_id": "1546004b-d6b0-5890-ad79-312fd85d4fa6",
+            "participation_id": "485ece83-d600-5ad4-b976-04e843313787"
+          },
+          "priority_degree": "hight",
+          "total_count": 1,
+          "unmarked_count": 1,
+          "unverified_count": 1
+        }
+      ],
+      "stages": [
+        {
+          "created_at": "2026-01-01T10:00:00Z",
+          "description": "x",
+          "edited_at": "2026-01-01T10:00:00Z",
+          "end_at": "2026-01-01T10:00:00Z",
+          "event_id": "444b24a3-bce7-59c1-b703-ca4bec0ae840",
+          "id": "42c7c3aa-69fa-5937-aee4-b1049a261187",
+          "name": "x",
+          "start_at": "2026-01-01T10:00:00Z",
+          "timezone": "Europe/Moscow"
+        }
+      ]
+    }
+  },
+  "event_page.ParticipationSummary": {
+    "response": {
+      "attended_count": 1,
+      "can_view_attendances": true,
+      "collective_id": "69e78900-8b57-598d-babb-411a271f4345",
+      "collective_name": "x",
+      "id": "c94cbce0-3018-5149-a9e1-08005aff3527",
+      "is_member": true,
+      "is_principal": true,
+      "my_attendance": {
+        "comment": "x",
+        "created_at": "2026-01-01T10:00:00Z",
+        "edited_at": "2026-01-01T10:00:00Z",
+        "id": "9c2d6990-7a0b-56f0-8afd-0d257fca0863",
+        "is_attended": true,
+        "is_verified": true,
+        "member_id": "f9a3d909-a00f-5af4-8184-4a33948c7bf6",
+        "participation_id": "6961fa81-f7c2-55b9-aca7-56b9559b348e"
+      },
+      "priority_degree": "hight",
+      "total_count": 1,
+      "unmarked_count": 1,
+      "unverified_count": 1
+    }
+  },
+  "event_page.PlaceRow": {
+    "response": {
+      "attendance": {
+        "comment": "x",
+        "created_at": "2026-01-01T10:00:00Z",
+        "edited_at": "2026-01-01T10:00:00Z",
+        "id": "6a44f83e-18c1-56fe-b6a3-44d3f9f68803",
+        "is_attended": true,
+        "is_verified": true,
+        "member_id": "75a6e2c9-abb8-5813-9b5e-c6a71c413cc2",
+        "participation_id": "81b3793c-9a07-5a67-9990-4c8c28261a45"
+      },
+      "member": {
+        "id": "b8158e98-d5c0-53a0-ba4f-deec203b4532",
+        "is_active": true,
+        "joined_at": "2026-01-01T10:00:00Z",
+        "person": {
+          "id": "aa8e1603-530a-57a9-bd38-98c1105e5a20",
+          "name": "x",
+          "patronymic": "x",
+          "surname": "x"
+        },
+        "roles": [
+          {
+            "id": "bcc5336f-b6a4-5d72-94bc-190ebd629377",
+            "name": "x"
+          }
+        ]
+      },
+      "role_id": "d92a141b-5ce3-5a12-a38f-5228c05267ae"
+    }
+  },
+  "event_page.PlacesPage": {
+    "response": {
+      "collective_id": "6ccffacf-20ea-5849-8d1c-b768651ee318",
+      "next_cursor": "WyJ4Il0",
+      "participation_id": "aa4af2b8-2ef1-5ead-a695-78ae20825348",
+      "rows": [
+        {
+          "attendance": {
+            "comment": "x",
+            "created_at": "2026-01-01T10:00:00Z",
+            "edited_at": "2026-01-01T10:00:00Z",
+            "id": "3abd70f2-5e2c-5b79-9215-a011f9585c3d",
+            "is_attended": true,
+            "is_verified": true,
+            "member_id": "81c5187d-fec5-5f1e-aad1-3c837f0cacb5",
+            "participation_id": "fa33eece-a16b-55d6-9e8f-bb8231a95f9c"
+          },
+          "member": {
+            "id": "c0130e54-de09-5e0f-9a24-d727f3aa9389",
+            "is_active": true,
+            "joined_at": "2026-01-01T10:00:00Z",
+            "person": {
+              "id": "b5266c40-a369-5eeb-b227-d90a75efe337",
+              "name": "x",
+              "patronymic": "x",
+              "surname": "x"
+            },
+            "roles": [
+              {
+                "id": "3252238b-96b8-5c87-be0d-d86d9929007d",
+                "name": "x"
+              }
+            ]
+          },
+          "role_id": "f9b9f70f-bdba-5f44-86c8-3a71f3e57999"
+        }
+      ]
+    }
+  },
+  "matrix.AttendanceMatrixPage": {
+    "response": {
+      "attendances": [
+        {
+          "comment": "x",
+          "created_at": "2026-01-01T10:00:00Z",
+          "edited_at": "2026-01-01T10:00:00Z",
+          "id": "28cb1df0-338d-587b-a06d-1bbcfc1ed4d2",
+          "is_attended": true,
+          "is_verified": true,
+          "member_id": "fee11d07-3272-5568-a5d6-f7a56619dece",
+          "participation_id": "fcf0cda5-e725-5736-967c-61f685b78bb9"
+        }
+      ],
+      "events": [
+        {
+          "created_at": "2026-01-01T10:00:00Z",
+          "date": "2026-01-01",
+          "edited_at": "2026-01-01T10:00:00Z",
+          "format": "online",
+          "id": "072d2db3-0b4f-54a4-ad3f-7092c37bacf6",
+          "level": "internal",
+          "location": {
+            "id": "df98ed68-7bdd-52bf-a82d-76d34375bec9",
+            "lat": 1.5,
+            "lon": 1.5,
+            "name": "x"
+          },
+          "name": "x",
+          "participation_id": "258cf244-e1c1-52da-ba98-6fa26882aead",
+          "status": "draft",
+          "type": "rehearsal"
+        }
+      ],
+      "future_cursor": "MjAyNi0wMS0wMXwxZmVlOGQ5OC01YjFiLTU3YWMtODRjNS0wZjcyODBhYTE5YWE",
+      "has_more_future": true,
+      "has_more_past": true,
+      "next_member_cursor": "WyJ4Il0",
+      "past_cursor": "MjAyNi0wMS0wMXxiMDFhMTJhNS1kYzJlLTVlYjQtYjY2ZC1hZGRlMjcwZWM2MTY",
+      "roles": [
+        {
+          "collective_id": "71c482a2-c2e1-5192-9a73-48f4e03c28c5",
+          "created_at": "2026-01-01T10:00:00Z",
+          "edited_at": "2026-01-01T10:00:00Z",
+          "id": "29219d62-91d5-5a99-b0e0-36620acc3d39",
+          "name": "x"
+        }
+      ],
+      "rows": [
+        {
+          "member": {
+            "id": "1534a543-2c1b-53c1-ad56-dd4ebde9a4a7",
+            "is_active": true,
+            "joined_at": "2026-01-01T10:00:00Z",
+            "person": {
+              "id": "f4ef5608-7e6f-5797-8c71-4f731c310e52",
+              "name": "x",
+              "patronymic": "x",
+              "surname": "x"
+            },
+            "roles": [
+              {
+                "id": "e4a66306-97cf-55db-aae1-1ea02bbe25c9",
+                "name": "x"
+              }
+            ]
+          },
+          "role_id": "90aab045-9328-557f-9b19-4075c86c1b01"
+        }
+      ]
+    }
+  },
+  "profile.CollectiveProfileSummary": {
+    "response": {
+      "by_month": [
+        {
+          "absent": 1,
+          "attended": 1,
+          "month": "2026-01-01",
+          "unmarked": 1,
+          "upcoming": 1
+        }
+      ],
+      "by_type": [
+        {
+          "absent": 1,
+          "attended": 1,
+          "type": "rehearsal",
+          "unmarked": 1,
+          "upcoming": 1
+        }
+      ],
+      "can_manage": true,
+      "collective": {
+        "active_members": 1,
+        "id": "81356ee4-d9da-532b-8119-38c9af64cad4",
+        "is_verified": true,
+        "name": "x",
+        "principal": {
+          "id": "9272b60c-0199-5915-9d44-4553e81533a1",
+          "name": "x",
+          "patronymic": "x",
+          "surname": "x"
+        }
+      },
+      "date_from": "2026-01-01",
+      "date_to": "2026-01-01",
+      "days": [
+        {
+          "absent": 1,
+          "attended": 1,
+          "date": "2026-01-01",
+          "unmarked": 1,
+          "upcoming": 1
+        }
+      ],
+      "events": [
+        {
+          "absent": 1,
+          "attended": 1,
+          "date": "2026-01-01",
+          "event_id": "415612e8-c717-560d-bc84-0a4202994a65",
+          "event_name": "x",
+          "status": "draft",
+          "type": "rehearsal",
+          "unmarked": 1,
+          "upcoming": 1
+        }
+      ],
+      "member_total": 1,
+      "summary": {
+        "absent": 1,
+        "attended": 1,
+        "events": 1,
+        "past": 1,
+        "rate": 1.5,
+        "unmarked": 1,
+        "upcoming": 1,
+        "verified": 1
+      },
+      "years": [
+        1
+      ]
+    }
+  },
+  "profile.ProfileMembersPage": {
+    "response": {
+      "date_from": "2026-01-01",
+      "date_to": "2026-01-01",
+      "next_cursor": "WyJ4Il0",
+      "rows": [
+        {
+          "absent": 1,
+          "attended": 1,
+          "is_active": true,
+          "member_id": "3e1d1e27-f92d-5caa-8940-75eb50a3f700",
+          "past": 1,
+          "person": {
+            "id": "dc712792-4ee4-574a-9ad9-f4a43d5696b1",
+            "name": "x",
+            "patronymic": "x",
+            "surname": "x"
+          },
+          "rate": 1.5,
+          "unmarked": 1,
+          "upcoming": 1
+        }
+      ]
+    }
+  },
+  "roster.CollectiveRosterPage": {
+    "response": {
+      "collective_id": "dd27a3ba-f822-52b4-87b2-17a190fd947d",
+      "next_cursor": "WyJ4Il0",
+      "roles": [
+        {
+          "collective_id": "0dc6a0d2-95ee-59f2-a50b-1ede9c77162c",
+          "created_at": "2026-01-01T10:00:00Z",
+          "edited_at": "2026-01-01T10:00:00Z",
+          "id": "9377f53f-a200-5fa4-8d51-a3f7bbbfdda2",
+          "name": "x"
+        }
+      ],
+      "rows": [
+        {
+          "member": {
+            "id": "11df2520-2786-51a8-b2d9-e4ed0c62959a",
+            "is_active": true,
+            "joined_at": "2026-01-01T10:00:00Z",
+            "person": {
+              "id": "03f734fd-b245-5065-b20f-5abfbbe93f54",
+              "name": "x",
+              "patronymic": "x",
+              "surname": "x"
+            },
+            "roles": [
+              {
+                "id": "ce26027b-076b-5af8-9849-e728547e9105",
+                "name": "x"
+              }
+            ]
+          },
+          "role_id": "7f444f11-8fdc-51cc-b31b-7951dc0c4339"
+        }
+      ]
+    }
+  }
+}

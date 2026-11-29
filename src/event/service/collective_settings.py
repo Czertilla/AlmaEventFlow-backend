@@ -1,6 +1,4 @@
-import hashlib
-import json
-from collections.abc import Mapping, Sequence
+from collections.abc import Mapping
 from datetime import UTC, datetime
 from typing import Any
 from uuid import UUID
@@ -11,11 +9,8 @@ from core.utils.exc.http import VancedHTTPException
 from event.dto.collective_settings import (
     CollectiveSettingsDTO,
     CollectiveSettingsReadDTO,
-    JoinedMemberDTO,
     JoinedRosterDTO,
-    MemberSortDTO,
     RosterQueryDTO,
-    RosterRowDTO,
     SettingsInvalidError,
     SettingsViewerDTO,
     check_fragment,
@@ -23,15 +18,13 @@ from event.dto.collective_settings import (
     merge_patch,
     parse,
 )
-from event.dto.member_profile import MemberPersonDTO
 from event.exc.event import CollectiveNotExistsException
 from event.exc.settings import (
     CollectiveSettingsInvalidException,
     PresetNotFoundException,
-    RosterCursorInvalidException,
 )
 from event.models.settings import CollectiveSettingsORM
-from event.repository.roster import order_names
+from event.service.roster import collective_spec, read_roster
 from event.uow.settings import CollectiveSettingsUOW
 
 
@@ -60,47 +53,14 @@ class CollectiveSettingsService(BaseService[CollectiveSettingsUOW]):
     ) -> JoinedRosterDTO:
         async with self.uow:
             await self._access(collective_id, viewer)
-            row = await self.uow.collective_settings.of(collective_id)
-            spec = parse(row.data if row is not None else {}).member_sort
-            roles = await self.uow.view.roles_of_collective(collective_id)
-            ranks = role_ranks(spec, [role.id for role in roles])
-            mark = fingerprint(spec)
-            names = order_names(spec)
-            after = (
-                None
-                if query.cursor is None
-                else _cursor_values(query.cursor, mark, names)
-            )
-            found = await self.uow.roster.ordered(
-                collective_id, spec, ranks, query, after
-            )
-            page = found[: query.limit]
-            held = await self.uow.view.roles_of_members({r.id for r in page})
-            rows = [
-                RosterRowDTO(
-                    member=JoinedMemberDTO(
-                        id=r.id,
-                        person=MemberPersonDTO(
-                            id=r.person_id,
-                            surname=r.surname,
-                            name=r.name,
-                            patronymic=r.patronymic,
-                        ),
-                        is_active=r.is_active,
-                        roles=held.get(r.id, []),
-                        joined_at=r.joined_at,
-                    ),
-                    role_id=r.role_id,
-                )
-                for r in page
-            ]
-            next_cursor = (
-                [mark, *(_cursor_text(getattr(page[-1], name)) for name in names)]
-                if len(found) > query.limit
-                else None
+            spec = await collective_spec(self.uow.collective_settings, collective_id)
+            page = await read_roster(
+                self.uow.roster, self.uow.view, collective_id, spec, query
             )
             return JoinedRosterDTO(
-                collective_id=collective_id, rows=rows, next_cursor=next_cursor
+                collective_id=collective_id,
+                rows=page.rows,
+                next_cursor=page.next_cursor,
             )
 
     async def patch(
@@ -188,50 +148,3 @@ class CollectiveSettingsService(BaseService[CollectiveSettingsUOW]):
         )
 
 
-def role_ranks(spec: MemberSortDTO, role_ids: Sequence[UUID]) -> dict[UUID, int]:
-    """The place of every counted role: the leader's order first, the rest by name."""
-    known = [r for r in spec.role_order if r in role_ids]
-    ordered = known + [r for r in role_ids if r not in known]
-    counted = [r for r in ordered if r not in spec.exclude_roles]
-    return {role_id: index for index, role_id in enumerate(counted)}
-
-
-def fingerprint(spec: MemberSortDTO) -> str:
-    raw = json.dumps(dump_sort(spec), sort_keys=True).encode()
-    return hashlib.sha256(raw).hexdigest()[:16]
-
-
-def dump_sort(spec: MemberSortDTO) -> dict[str, Any]:
-    return {
-        "keys": [key.value for key in spec.keys],
-        "role_order": [str(r) for r in spec.role_order],
-        "exclude_roles": [str(r) for r in spec.exclude_roles],
-        "duplicates": spec.duplicates.value,
-        "without_role": spec.without_role.value,
-        "reset_on_return": spec.reset_on_return,
-    }
-
-
-def _cursor_text(value: Any) -> str:
-    return value.isoformat() if isinstance(value, datetime) else str(value)
-
-
-CURSOR_TYPES: dict[str, Any] = {
-    "former": int,
-    "rank": int,
-    "name_key": str,
-    "joined_at": datetime.fromisoformat,
-    "id": UUID,
-}
-
-
-def _cursor_values(
-    cursor: Sequence[str], mark: str, names: Sequence[str]
-) -> list[Any]:
-    """The cursor names the order it was made in; a changed order starts over."""
-    if len(cursor) != len(names) + 1 or cursor[0] != mark:
-        raise RosterCursorInvalidException()
-    try:
-        return [CURSOR_TYPES[n](v) for n, v in zip(names, cursor[1:], strict=True)]
-    except ValueError as exc:
-        raise RosterCursorInvalidException() from exc

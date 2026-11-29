@@ -95,6 +95,7 @@ Read with the root `AGENTS.md`, which holds the cross-service conventions. This 
   nobody was declared to does not appear. The member list holds the active members and the former ones
   who have rows in the period. `rate` of the summary and of a member is `attended / past` (unmarked
   count in `past`), while the UI colours a day by `attended / (attended + absent)`.
+  The page reads it through v5 (`/v5/collectives/{id}/profile` and its paged `/profile/members`).
 
 ## Onboarding and live updates (ADR 0008)
 
@@ -156,5 +157,27 @@ Read with the root `AGENTS.md`, which holds the cross-service conventions. This 
   `search` over names and role names, `member_id`). A row is a member, or a member and a role when `duplicates` is
   `each`; the cursor carries a fingerprint of the order, so a cursor of a changed order is 422
   `ROSTER_CURSOR_INVALID` and the client starts over. `joined_at` is the first joining (`created_at`), or the last
-  return (`activated_at`) when `reset_on_return` is on. The client never sorts in that mode; a person's own order
-  (`utils/roleSort.ts`, «По ролям», «По алфавиту») stays on the client over the v2 roster.
+  return (`activated_at`) when `reset_on_return` is on.
+
+## Member pages (API v5)
+
+- **No screen reads a collective's whole member list in one answer** (the unpaged v2 `roster`, `attendance-matrix`,
+  `profile` and `/v2/events/{id}` stay for older clients). v5 pages by member with the same keyset as the v4 roster,
+  all through `read_roster` (`service/roster.py`) over `RosterRepo.ordered`: `order=collective` is `member_sort`,
+  `name` and `roles` (+ `role_order`) are a reader's own order (`personal_spec`), sorted in SQL like the collective's;
+  former members always come last. Filters are in the repository too: `search`, `is_active` (omitted is both),
+  `role_id` (a member holding one of them, or none at all), `member_id`, `not_declared_to` / `declared_to` (a place
+  in a participation). The client never sorts or filters a page.
+- `GET /v5/collectives/{id}/roster` (leader, active members, superusers) carries `roles` of the collective with
+  every page. `GET /v5/collectives/{id}/attendance-matrix` (leader, superusers) is the v2 event window crossed
+  with a page of members (`member_limit`, `member_cursor`): `attendances` are only those of the page. More members
+  for the loaded events are asked with the range of their dates (no day limit in v5, 500 events at most); more
+  events for the loaded members with the event cursor and the member pages from the start.
+- `GET /v5/collectives/{id}/profile` is the v2 profile without `members` and with `member_total`;
+  `/profile/members` pages its members with their counts (`RosterPeriodDTO`: the counts are SQL over the same
+  period and `COUNTED_STATUSES`, a former member without a place in the period is left out; `order=rate` is
+  `attended / past`, best first, then the most places, as an integer key so the cursor stays exact).
+- `GET /v5/events/{id}` is the event page without places: per participation `attended_count`, `total_count`,
+  `unmarked_count`, `unverified_count` and the caller's `my_attendance`. The places come from
+  `GET /v5/participations/{id}/attendances` (leader, members of the collective, superusers; an event the caller
+  may not see is a 404) in the roster's order; members to add are the v5 roster with `not_declared_to`.
