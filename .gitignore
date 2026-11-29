@@ -1,5 +1,6 @@
 /logs
-.claude/
+.claude/*
+!.claude/skills/
 
 # Python-generated files
 __pycache__/
