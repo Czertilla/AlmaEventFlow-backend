@@ -145,6 +145,7 @@ RESPONSES: dict[str, tuple[str, dict[str, str]]] = {
             "preset.PresetRead": "event.dto.collective_settings:PresetDTO",
             "settings.JoinedRoster": "event.dto.collective_settings:JoinedRosterDTO",
             "settings.JoinedMember": "event.dto.collective_settings:JoinedMemberDTO",
+            "settings.RosterRow": "event.dto.collective_settings:RosterRowDTO",
             "reminder.ReminderPending": (
                 "event.dto.collective_settings:PendingSummaryDTO"
             ),

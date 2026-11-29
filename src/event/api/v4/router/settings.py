@@ -1,14 +1,21 @@
+from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Query
 
 from core.dependencies.auth import UserJWTDep
 from core.schema.user import UserJWT
-from event.api.v4.docs import PRESET_APPLY, SETTINGS_READ, SETTINGS_WRITE
+from event.api.v4.docs import (
+    PRESET_APPLY,
+    ROSTER_READ,
+    SETTINGS_READ,
+    SETTINGS_WRITE,
+)
 from event.api.v4.schema.settings import (
     CollectiveSettingsPatch,
     CollectiveSettingsRead,
     JoinedRoster,
+    RosterParams,
 )
 from event.dependency.settings import CollectiveSettingsUOWDep
 from event.dto.collective_settings import SettingsViewerDTO
@@ -65,11 +72,17 @@ async def apply_settings_preset(
     )
 
 
-@router.get("/{collective_id:uuid}/roster", responses={**SETTINGS_READ})
+@router.get("/{collective_id:uuid}/roster", responses={**ROSTER_READ})
 async def get_joined_roster(
-    collective_id: UUID, user: UserJWTDep, uow: CollectiveSettingsUOWDep
+    collective_id: UUID,
+    user: UserJWTDep,
+    uow: CollectiveSettingsUOWDep,
+    params: Annotated[RosterParams, Query()],
 ) -> JoinedRoster:
-    """Every member with when they joined, for the order the settings describe."""
+    """The roster in the collective's order (`member_sort`), sorted and paged on the
+    server: keyset paging, a cursor of an order that has changed since is a 422."""
     return JoinedRoster.from_dto(
-        await CollectiveSettingsService(uow).roster(collective_id, viewer_of(user))
+        await CollectiveSettingsService(uow).roster(
+            collective_id, viewer_of(user), params.to_dto()
+        )
     )

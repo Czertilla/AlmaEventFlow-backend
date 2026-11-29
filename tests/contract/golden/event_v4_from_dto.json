@@ -44,6 +44,7 @@
           "keys": [
             "role"
           ],
+          "reset_on_return": true,
           "role_order": [
             "6db34c7b-6cdc-5c50-8d34-8189e94da256"
           ],
@@ -100,25 +101,51 @@
   "settings.JoinedRoster": {
     "response": {
       "collective_id": "3747821a-0cd5-54bb-8a49-be1116007c18",
-      "members": [
+      "next_cursor": "WyJ4Il0",
+      "rows": [
         {
-          "id": "b8b03ff8-fa89-59ac-a591-e567146f89ce",
-          "is_active": true,
-          "joined_at": "2026-01-01T10:00:00Z",
-          "person": {
-            "id": "069256b9-41f2-5f39-93f1-eb2b9ab70c42",
-            "name": "x",
-            "patronymic": "x",
-            "surname": "x"
+          "member": {
+            "id": "e6825f22-b16a-5772-bb51-343a541c8d57",
+            "is_active": true,
+            "joined_at": "2026-01-01T10:00:00Z",
+            "person": {
+              "id": "e6acaeb5-2cd1-5286-b7e9-9962f858efbd",
+              "name": "x",
+              "patronymic": "x",
+              "surname": "x"
+            },
+            "roles": [
+              {
+                "id": "bf7520c9-ecb9-5312-8150-7a7f4001b75c",
+                "name": "x"
+              }
+            ]
           },
-          "roles": [
-            {
-              "id": "fd6795f2-48e1-5e5e-ad65-b6f5404cadd0",
-              "name": "x"
-            }
-          ]
+          "role_id": "6ce0a8bd-043a-57ab-8fc2-6f8e97d34a4e"
         }
       ]
+    }
+  },
+  "settings.RosterRow": {
+    "response": {
+      "member": {
+        "id": "86a0c1ea-851e-5704-9e7c-3407940c3ff2",
+        "is_active": true,
+        "joined_at": "2026-01-01T10:00:00Z",
+        "person": {
+          "id": "aac0f89e-2246-5a95-9515-fb752e5cbca7",
+          "name": "x",
+          "patronymic": "x",
+          "surname": "x"
+        },
+        "roles": [
+          {
+            "id": "53e13636-5885-5bda-9d80-ab90452826e5",
+            "name": "x"
+          }
+        ]
+      },
+      "role_id": "289cbf57-2b83-5702-a3a9-f50b2c12391c"
     }
   }
 }

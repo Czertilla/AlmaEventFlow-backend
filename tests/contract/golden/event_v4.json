@@ -14,6 +14,7 @@
               "keys": [
                 "role"
               ],
+              "reset_on_return": true,
               "role_order": [
                 "a7539cae-27f4-50f9-99cb-31f0fe4d7c97"
               ],
@@ -61,6 +62,7 @@
             "keys": [
               "role"
             ],
+            "reset_on_return": true,
             "role_order": [
               "a7539cae-27f4-50f9-99cb-31f0fe4d7c97"
             ],
@@ -113,6 +115,7 @@
             "keys": [
               "role"
             ],
+            "reset_on_return": true,
             "role_order": [
               "a7539cae-27f4-50f9-99cb-31f0fe4d7c97"
             ],
@@ -200,6 +203,7 @@
               "keys": [
                 "role"
               ],
+              "reset_on_return": true,
               "role_order": [
                 "6151bdbd-6ecb-55d9-8d53-0c66894e1134"
               ],
@@ -247,6 +251,7 @@
             "keys": [
               "role"
             ],
+            "reset_on_return": true,
             "role_order": [
               "6151bdbd-6ecb-55d9-8d53-0c66894e1134"
             ],
@@ -299,6 +304,7 @@
             "keys": [
               "role"
             ],
+            "reset_on_return": true,
             "role_order": [
               "6151bdbd-6ecb-55d9-8d53-0c66894e1134"
             ],
@@ -370,6 +376,7 @@
             "keys": [
               "role"
             ],
+            "reset_on_return": true,
             "role_order": [
               "18e24c6f-9088-5898-b894-7ba262b7b1e8"
             ],
@@ -432,6 +439,7 @@
             "keys": [
               "role"
             ],
+            "reset_on_return": true,
             "role_order": [
               "18e24c6f-9088-5898-b894-7ba262b7b1e8"
             ],
@@ -609,6 +617,7 @@
           "keys": [
             "role"
           ],
+          "reset_on_return": true,
           "role_order": [
             "aaa76b65-6cc4-5b26-9948-4f07c164b06e"
           ],
@@ -655,6 +664,7 @@
           "keys": [
             "role"
           ],
+          "reset_on_return": true,
           "role_order": [
             "aaa76b65-6cc4-5b26-9948-4f07c164b06e"
           ],
@@ -698,6 +708,7 @@
           "keys": [
             "role"
           ],
+          "reset_on_return": false,
           "role_order": [
             "aaa76b65-6cc4-5b26-9948-4f07c164b06e"
           ],
@@ -786,6 +797,7 @@
           "keys": [
             "role"
           ],
+          "reset_on_return": true,
           "role_order": [
             "3f732230-487c-5951-8fdf-b7c983ff3090"
           ],
@@ -832,6 +844,7 @@
           "keys": [
             "role"
           ],
+          "reset_on_return": true,
           "role_order": [
             "3f732230-487c-5951-8fdf-b7c983ff3090"
           ],
@@ -891,6 +904,7 @@
             "keys": [
               "role"
             ],
+            "reset_on_return": true,
             "role_order": [
               "984360e3-4eae-5f42-aa31-d23399f4b448"
             ],
@@ -945,6 +959,7 @@
             "keys": [
               "role"
             ],
+            "reset_on_return": true,
             "role_order": [
               "984360e3-4eae-5f42-aa31-d23399f4b448"
             ],
@@ -994,6 +1009,7 @@
             "keys": [
               "role"
             ],
+            "reset_on_return": false,
             "role_order": [
               "984360e3-4eae-5f42-aa31-d23399f4b448"
             ],
@@ -1172,49 +1188,58 @@
     "full": {
       "dump": {
         "collective_id": "7e4a254c-d238-51c9-a3cb-bdb883f5f8ed",
-        "members": [
+        "next_cursor": "x",
+        "rows": [
           {
-            "id": "13f6ecf9-1429-5443-be7e-1848a320781b",
-            "is_active": true,
-            "joined_at": "2026-01-01T10:00:00Z",
-            "person": {
-              "id": "28f6a5b0-f2e2-5871-97c9-d10df074adcc",
-              "name": "x",
-              "patronymic": "x",
-              "surname": "x"
+            "member": {
+              "id": "4b812546-1838-5655-9e23-02ecbdb2059f",
+              "is_active": true,
+              "joined_at": "2026-01-01T10:00:00Z",
+              "person": {
+                "id": "fbde6c2b-c3d8-5762-af49-120b3e5a2cd0",
+                "name": "x",
+                "patronymic": "x",
+                "surname": "x"
+              },
+              "roles": [
+                {
+                  "id": "de6418a3-56fc-5029-b566-5a398ed3f0c2",
+                  "name": "x"
+                }
+              ]
             },
-            "roles": [
-              {
-                "id": "41d1b7c1-3c22-5ebc-9502-cf25c2741456",
-                "name": "x"
-              }
-            ]
+            "role_id": "31f423be-7271-58fd-88a4-ce9ebba8b754"
           }
         ]
       },
       "fields_set": [
         "collective_id",
-        "members"
+        "next_cursor",
+        "rows"
       ],
       "input": {
         "collective_id": "7e4a254c-d238-51c9-a3cb-bdb883f5f8ed",
-        "members": [
+        "next_cursor": "x",
+        "rows": [
           {
-            "id": "13f6ecf9-1429-5443-be7e-1848a320781b",
-            "is_active": true,
-            "joined_at": "2026-01-01T10:00:00Z",
-            "person": {
-              "id": "28f6a5b0-f2e2-5871-97c9-d10df074adcc",
-              "name": "x",
-              "patronymic": "x",
-              "surname": "x"
+            "member": {
+              "id": "4b812546-1838-5655-9e23-02ecbdb2059f",
+              "is_active": true,
+              "joined_at": "2026-01-01T10:00:00Z",
+              "person": {
+                "id": "fbde6c2b-c3d8-5762-af49-120b3e5a2cd0",
+                "name": "x",
+                "patronymic": "x",
+                "surname": "x"
+              },
+              "roles": [
+                {
+                  "id": "de6418a3-56fc-5029-b566-5a398ed3f0c2",
+                  "name": "x"
+                }
+              ]
             },
-            "roles": [
-              {
-                "id": "41d1b7c1-3c22-5ebc-9502-cf25c2741456",
-                "name": "x"
-              }
-            ]
+            "role_id": "31f423be-7271-58fd-88a4-ce9ebba8b754"
           }
         ]
       }
@@ -1222,49 +1247,58 @@
     "required": {
       "dump": {
         "collective_id": "7e4a254c-d238-51c9-a3cb-bdb883f5f8ed",
-        "members": [
+        "next_cursor": "x",
+        "rows": [
           {
-            "id": "13f6ecf9-1429-5443-be7e-1848a320781b",
-            "is_active": true,
-            "joined_at": "2026-01-01T10:00:00Z",
-            "person": {
-              "id": "28f6a5b0-f2e2-5871-97c9-d10df074adcc",
-              "name": "x",
-              "patronymic": "x",
-              "surname": "x"
+            "member": {
+              "id": "4b812546-1838-5655-9e23-02ecbdb2059f",
+              "is_active": true,
+              "joined_at": "2026-01-01T10:00:00Z",
+              "person": {
+                "id": "fbde6c2b-c3d8-5762-af49-120b3e5a2cd0",
+                "name": "x",
+                "patronymic": "x",
+                "surname": "x"
+              },
+              "roles": [
+                {
+                  "id": "de6418a3-56fc-5029-b566-5a398ed3f0c2",
+                  "name": "x"
+                }
+              ]
             },
-            "roles": [
-              {
-                "id": "41d1b7c1-3c22-5ebc-9502-cf25c2741456",
-                "name": "x"
-              }
-            ]
+            "role_id": "31f423be-7271-58fd-88a4-ce9ebba8b754"
           }
         ]
       },
       "fields_set": [
         "collective_id",
-        "members"
+        "next_cursor",
+        "rows"
       ],
       "input": {
         "collective_id": "7e4a254c-d238-51c9-a3cb-bdb883f5f8ed",
-        "members": [
+        "next_cursor": "x",
+        "rows": [
           {
-            "id": "13f6ecf9-1429-5443-be7e-1848a320781b",
-            "is_active": true,
-            "joined_at": "2026-01-01T10:00:00Z",
-            "person": {
-              "id": "28f6a5b0-f2e2-5871-97c9-d10df074adcc",
-              "name": "x",
-              "patronymic": "x",
-              "surname": "x"
+            "member": {
+              "id": "4b812546-1838-5655-9e23-02ecbdb2059f",
+              "is_active": true,
+              "joined_at": "2026-01-01T10:00:00Z",
+              "person": {
+                "id": "fbde6c2b-c3d8-5762-af49-120b3e5a2cd0",
+                "name": "x",
+                "patronymic": "x",
+                "surname": "x"
+              },
+              "roles": [
+                {
+                  "id": "de6418a3-56fc-5029-b566-5a398ed3f0c2",
+                  "name": "x"
+                }
+              ]
             },
-            "roles": [
-              {
-                "id": "41d1b7c1-3c22-5ebc-9502-cf25c2741456",
-                "name": "x"
-              }
-            ]
+            "role_id": "31f423be-7271-58fd-88a4-ce9ebba8b754"
           }
         ]
       }
@@ -1280,6 +1314,7 @@
         "keys": [
           "role"
         ],
+        "reset_on_return": true,
         "role_order": [
           "7710847c-60ea-563c-870e-6861cd3bef2d"
         ],
@@ -1289,6 +1324,7 @@
         "duplicates",
         "exclude_roles",
         "keys",
+        "reset_on_return",
         "role_order",
         "without_role"
       ],
@@ -1300,6 +1336,7 @@
         "keys": [
           "role"
         ],
+        "reset_on_return": true,
         "role_order": [
           "7710847c-60ea-563c-870e-6861cd3bef2d"
         ],
@@ -1315,6 +1352,7 @@
         "keys": [
           "role"
         ],
+        "reset_on_return": false,
         "role_order": [
           "7710847c-60ea-563c-870e-6861cd3bef2d"
         ],
@@ -1352,6 +1390,7 @@
         "keys": [
           "role"
         ],
+        "reset_on_return": true,
         "role_order": [
           "56dbeb84-386c-534f-b59b-926cb2eda27e"
         ],
@@ -1361,6 +1400,7 @@
         "duplicates",
         "exclude_roles",
         "keys",
+        "reset_on_return",
         "role_order",
         "without_role"
       ],
@@ -1372,6 +1412,7 @@
         "keys": [
           "role"
         ],
+        "reset_on_return": true,
         "role_order": [
           "56dbeb84-386c-534f-b59b-926cb2eda27e"
         ],
@@ -1383,6 +1424,7 @@
         "duplicates": null,
         "exclude_roles": null,
         "keys": null,
+        "reset_on_return": null,
         "role_order": null,
         "without_role": null
       },
@@ -1588,6 +1630,138 @@
       },
       "fields_set": [],
       "input": {}
+    }
+  },
+  "settings.RosterParams": {
+    "full": {
+      "error": [
+        "cursor:value_error"
+      ],
+      "input": {
+        "cursor": "x",
+        "include_inactive": true,
+        "limit": 1,
+        "member_id": [
+          "86dd43fd-fce1-551a-982b-317add4d24be"
+        ],
+        "search": "x"
+      }
+    },
+    "required": {
+      "dto": {
+        "dropped": [
+          "member_id"
+        ],
+        "mapped": {
+          "cursor": null,
+          "include_inactive": true,
+          "limit": 50,
+          "search": null
+        }
+      },
+      "dump": {
+        "cursor": null,
+        "include_inactive": true,
+        "limit": 50,
+        "member_id": null,
+        "search": null
+      },
+      "fields_set": [],
+      "input": {}
+    }
+  },
+  "settings.RosterRow": {
+    "full": {
+      "dump": {
+        "member": {
+          "id": "167a3775-aa7f-5eb8-a8a3-8727fa697d18",
+          "is_active": true,
+          "joined_at": "2026-01-01T10:00:00Z",
+          "person": {
+            "id": "1ce51d7d-227a-5d98-b1a3-a0760ffcc087",
+            "name": "x",
+            "patronymic": "x",
+            "surname": "x"
+          },
+          "roles": [
+            {
+              "id": "0f6d0aba-e98d-5a3a-be22-06a2755d56b8",
+              "name": "x"
+            }
+          ]
+        },
+        "role_id": "1234cead-8391-5a7d-b528-2bb892dd579f"
+      },
+      "fields_set": [
+        "member",
+        "role_id"
+      ],
+      "input": {
+        "member": {
+          "id": "167a3775-aa7f-5eb8-a8a3-8727fa697d18",
+          "is_active": true,
+          "joined_at": "2026-01-01T10:00:00Z",
+          "person": {
+            "id": "1ce51d7d-227a-5d98-b1a3-a0760ffcc087",
+            "name": "x",
+            "patronymic": "x",
+            "surname": "x"
+          },
+          "roles": [
+            {
+              "id": "0f6d0aba-e98d-5a3a-be22-06a2755d56b8",
+              "name": "x"
+            }
+          ]
+        },
+        "role_id": "1234cead-8391-5a7d-b528-2bb892dd579f"
+      }
+    },
+    "required": {
+      "dump": {
+        "member": {
+          "id": "167a3775-aa7f-5eb8-a8a3-8727fa697d18",
+          "is_active": true,
+          "joined_at": "2026-01-01T10:00:00Z",
+          "person": {
+            "id": "1ce51d7d-227a-5d98-b1a3-a0760ffcc087",
+            "name": "x",
+            "patronymic": "x",
+            "surname": "x"
+          },
+          "roles": [
+            {
+              "id": "0f6d0aba-e98d-5a3a-be22-06a2755d56b8",
+              "name": "x"
+            }
+          ]
+        },
+        "role_id": "1234cead-8391-5a7d-b528-2bb892dd579f"
+      },
+      "fields_set": [
+        "member",
+        "role_id"
+      ],
+      "input": {
+        "member": {
+          "id": "167a3775-aa7f-5eb8-a8a3-8727fa697d18",
+          "is_active": true,
+          "joined_at": "2026-01-01T10:00:00Z",
+          "person": {
+            "id": "1ce51d7d-227a-5d98-b1a3-a0760ffcc087",
+            "name": "x",
+            "patronymic": "x",
+            "surname": "x"
+          },
+          "roles": [
+            {
+              "id": "0f6d0aba-e98d-5a3a-be22-06a2755d56b8",
+              "name": "x"
+            }
+          ]
+        },
+        "role_id": "1234cead-8391-5a7d-b528-2bb892dd579f"
+      }
     }
   },
   "settings.StatusRule": {

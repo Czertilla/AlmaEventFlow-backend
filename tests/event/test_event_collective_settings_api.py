@@ -323,16 +323,106 @@ async def _back_to_planned(engine: AsyncEngine, event_id: UUID) -> None:
         )
 
 
-async def test_the_roster_says_when_each_member_joined(
+async def _walk(
+    api: httpx.AsyncClient, url: str, headers: dict[str, str], **params: Any
+) -> list[tuple[str, str | None]]:
+    rows: list[tuple[str, str | None]] = []
+    cursor: str | None = None
+    while True:
+        query = {**params, **({"cursor": cursor} if cursor else {})}
+        page = await api.get(url, params=query, headers=headers)
+        assert page.status_code == 200, page.text
+        body = page.json()
+        rows += [(r["member"]["person"]["surname"], r["role_id"]) for r in body["rows"]]
+        cursor = body["next_cursor"]
+        if cursor is None:
+            return rows
+
+
+async def test_the_roster_is_sorted_and_paged_on_the_server(
     api: httpx.AsyncClient, world: World
 ) -> None:
+    carl = await seed.person(world.engine, "Sidorov", "Carl")
+    dina = await seed.person(world.engine, "Antonova", "Dina")
+    await seed.member(world.engine, carl, world.choir)
+    await seed.member(world.engine, dina, world.choir, active=False)
+    solo = await seed.role(world.engine, world.choir, "Solo", [world.anna_member])
+    bass = await seed.role(
+        world.engine, world.choir, "Bass", [world.anna_member, world.boris_member]
+    )
+    settings_url = f"{V4}/collectives/{world.choir}/settings"
     url = f"{V4}/collectives/{world.choir}/roster"
+    sort = {"role_order": [str(solo), str(bass)], "duplicates": "each"}
+    patched = await api.patch(
+        settings_url, json={"member_sort": sort}, headers=world.as_leader
+    )
+    assert patched.status_code == 200, patched.text
 
-    roster = await api.get(url, headers=world.as_anna)
+    each = await _walk(api, url, world.as_anna, limit=2)
+    first = await api.get(url, params={"limit": 2}, headers=world.as_anna)
+    await api.patch(
+        settings_url,
+        json={"member_sort": {"duplicates": "first", "without_role": "hidden"}},
+        headers=world.as_leader,
+    )
+    stale = await api.get(
+        url, params={"cursor": first.json()["next_cursor"]}, headers=world.as_anna
+    )
+    hidden = await _walk(api, url, world.as_anna, limit=1)
+    only = await _walk(api, url, world.as_anna, member_id=str(world.boris_member))
+    found = await _walk(api, url, world.as_anna, search="petro")
+    by_role = await _walk(api, url, world.as_anna, search="sol")
     stranger = await api.get(url, headers=world.as_stranger)
 
-    assert roster.status_code == 200, roster.text
-    members = roster.json()["members"]
-    assert {m["person"]["id"] for m in members} == {str(world.anna), str(world.boris)}
-    assert all(m["joined_at"] for m in members)
+    assert each == [
+        ("Petrova", str(solo)),
+        ("Ivanov", str(bass)),
+        ("Petrova", str(bass)),
+        ("Sidorov", None),
+        ("Antonova", None),
+    ]
+    assert stale.status_code == 422
+    assert stale.json()["detail"] == "ROSTER_CURSOR_INVALID"
+    assert hidden == [("Petrova", str(solo)), ("Ivanov", str(bass))]
+    assert only == [("Ivanov", str(bass))]
+    assert found == [("Petrova", str(solo))]
+    assert by_role == [("Petrova", str(solo))]
     assert stranger.status_code == 403
+
+
+async def test_the_join_date_is_the_first_one_unless_the_collective_resets_it(
+    api: httpx.AsyncClient, world: World
+) -> None:
+    first = datetime.datetime(2025, 1, 1, tzinfo=datetime.UTC)
+    back = datetime.datetime(2026, 6, 1, tzinfo=datetime.UTC)
+    async with world.engine.begin() as conn:
+        await conn.execute(text("SET LOCAL session_replication_role = replica"))
+        await conn.execute(
+            text("UPDATE member SET created_at = :c, activated_at = :c WHERE id = :m"),
+            {"c": first + datetime.timedelta(days=30), "m": world.anna_member},
+        )
+        await conn.execute(
+            text("UPDATE member SET created_at = :c, activated_at = :a WHERE id = :m"),
+            {"c": first, "a": back, "m": world.boris_member},
+        )
+    settings_url = f"{V4}/collectives/{world.choir}/settings"
+    url = f"{V4}/collectives/{world.choir}/roster"
+    by_joining = {"member_sort": {"keys": ["joined_at"]}}
+    await api.patch(settings_url, json=by_joining, headers=world.as_leader)
+
+    kept = await api.get(url, headers=world.as_anna)
+    await api.patch(
+        settings_url,
+        json={"member_sort": {"reset_on_return": True}},
+        headers=world.as_leader,
+    )
+    reset = await api.get(url, headers=world.as_anna)
+
+    def order(page: httpx.Response) -> list[tuple[str, str]]:
+        return [
+            (r["member"]["person"]["surname"], r["member"]["joined_at"][:10])
+            for r in page.json()["rows"]
+        ]
+
+    assert order(kept) == [("Ivanov", "2025-01-01"), ("Petrova", "2025-01-31")]
+    assert order(reset) == [("Petrova", "2025-01-31"), ("Ivanov", "2026-06-01")]

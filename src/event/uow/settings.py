@@ -1,4 +1,5 @@
 from core.uow.sqlalchemy import UnitOfWork
+from event.repository.roster import RosterRepo
 from event.repository.settings import (
     AutomationRepo,
     CollectiveSettingsRepo,
@@ -25,7 +26,8 @@ class AutomationMixin:
 
 class CollectiveSettingsUOW(
     UnitOfWork, SettingsMixin, CollectiveMixin, MemberMixin, ViewMixin
-): ...
+):
+    roster: RosterRepo
 
 
 class AutomationUOW(

@@ -167,7 +167,7 @@
             "type": "boolean"
           },
           "joined_at": {
-            "description": "When the membership became active last.",
+            "description": "The first joining, or the last return when the collective resets it.",
             "format": "date-time",
             "title": "Joined At",
             "type": "string"
@@ -194,23 +194,36 @@
         "type": "object"
       },
       "JoinedRoster": {
+        "description": "A page of the roster in the order the collective's settings describe.",
         "properties": {
           "collective_id": {
             "format": "uuid",
             "title": "Collective Id",
             "type": "string"
           },
-          "members": {
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          },
+          "rows": {
             "items": {
-              "$ref": "#/components/schemas/JoinedMember"
+              "$ref": "#/components/schemas/RosterRow"
             },
-            "title": "Members",
+            "title": "Rows",
             "type": "array"
           }
         },
         "required": [
           "collective_id",
-          "members"
+          "rows",
+          "next_cursor"
         ],
         "title": "JoinedRoster",
         "type": "object"
@@ -274,6 +287,12 @@
             "minItems": 1,
             "title": "Keys",
             "type": "array"
+          },
+          "reset_on_return": {
+            "default": false,
+            "description": "The join date of a member who came back is the day of the return, not the first one.",
+            "title": "Reset On Return",
+            "type": "boolean"
           },
           "role_order": {
             "items": {
@@ -341,6 +360,17 @@
               }
             ],
             "title": "Keys"
+          },
+          "reset_on_return": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reset On Return"
           },
           "role_order": {
             "anyOf": [
@@ -868,6 +898,32 @@
         "title": "RolePreview",
         "type": "object"
       },
+      "RosterRow": {
+        "properties": {
+          "member": {
+            "$ref": "#/components/schemas/JoinedMember"
+          },
+          "role_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The role the row stands under; a member with several roles has a row per role when the collective lists them under each.",
+            "title": "Role Id"
+          }
+        },
+        "required": [
+          "member",
+          "role_id"
+        ],
+        "title": "RosterRow",
+        "type": "object"
+      },
       "SortKey": {
         "enum": [
           "role",
@@ -1256,7 +1312,7 @@
     },
     "/event/v4/collectives/{collective_id}/roster": {
       "get": {
-        "description": "Every member with when they joined, for the order the settings describe.",
+        "description": "The roster in the collective's order (`member_sort`), sorted and paged on the\nserver: keyset paging, a cursor of an order that has changed since is a 422.",
         "operationId": "get_joined_roster_event_v4_collectives__collective_id__roster_get",
         "parameters": [
           {
@@ -1267,6 +1323,88 @@
               "format": "uuid",
               "title": "Collective Id",
               "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "`next_cursor` of the previous answer, as given.",
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "`next_cursor` of the previous answer, as given.",
+              "title": "Cursor"
+            }
+          },
+          {
+            "description": "A part of the name or of a role.",
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "A part of the name or of a role.",
+              "title": "Search"
+            }
+          },
+          {
+            "description": "Only these members, in the collective's order.",
+            "in": "query",
+            "name": "member_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "maxItems": 200,
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only these members, in the collective's order.",
+              "title": "Member Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "include_inactive",
+            "required": false,
+            "schema": {
+              "default": true,
+              "title": "Include Inactive",
+              "type": "boolean"
             }
           }
         ],
@@ -1350,12 +1488,20 @@
           "422": {
             "content": {
               "application/json": {
+                "examples": {
+                  "ROSTER_CURSOR_INVALID": {
+                    "summary": "ROSTER_CURSOR_INVALID",
+                    "value": {
+                      "detail": "ROSTER_CURSOR_INVALID"
+                    }
+                  }
+                },
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorModel"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "ROSTER_CURSOR_INVALID"
           }
         },
         "security": [

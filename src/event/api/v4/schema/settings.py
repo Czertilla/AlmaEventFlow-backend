@@ -1,15 +1,19 @@
+import base64
 import datetime
-from typing import Any
+import json
+from typing import Any, cast
 from uuid import UUID
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from core.schema.v1.mixin.dto import FromDTOMixinV1
 from event.api.v1.schema.role import RolePreview
 from event.api.v2.schema.member_profile import MemberPerson
 from event.dto.collective_settings import (
     AutoStatus,
+    JoinedRosterDTO,
     RoleDuplicates,
+    RosterQueryDTO,
     SortKey,
     StatusAnchor,
     StatusCondition,
@@ -55,6 +59,11 @@ class MemberSort(BaseModel):
         description="A member with several roles: under the first one or under each."
     )
     without_role: WithoutRole
+    reset_on_return: bool = Field(
+        default=False,
+        description="The join date of a member who came back is the day of the return, "
+        "not the first one.",
+    )
 
 
 class CollectiveSettings(BaseModel):
@@ -89,6 +98,7 @@ class MemberSortPatch(BaseModel):
     exclude_roles: list[UUID] | None = Field(default=None, max_length=100)
     duplicates: RoleDuplicates | None = None
     without_role: WithoutRole | None = None
+    reset_on_return: bool | None = None
 
 
 class CollectiveSettingsPatch(BaseModel):
@@ -102,16 +112,91 @@ class CollectiveSettingsPatch(BaseModel):
         return self.model_dump(mode="json", exclude_unset=True, exclude_none=True)
 
 
+MAX_ROSTER_LIMIT = 200
+
+
+def encode_roster_cursor(values: list[str]) -> str:
+    raw = json.dumps(values, ensure_ascii=False).encode()
+    return base64.urlsafe_b64encode(raw).decode().rstrip("=")
+
+
+def decode_roster_cursor(cursor: str) -> list[str]:
+    try:
+        padded = cursor + "=" * (-len(cursor) % 4)
+        values: Any = json.loads(base64.urlsafe_b64decode(padded))
+    except (ValueError, UnicodeDecodeError) as exc:
+        raise ValueError("the cursor is not one this API gave") from exc
+    if not isinstance(values, list) or not all(
+        isinstance(v, str) for v in cast("list[Any]", values)
+    ):
+        raise ValueError("the cursor is not one this API gave")
+    return cast("list[str]", values)
+
+
+class RosterParams(BaseModel):
+    limit: int = Field(default=50, ge=1, le=MAX_ROSTER_LIMIT)
+    cursor: str | None = Field(
+        default=None, description="`next_cursor` of the previous answer, as given."
+    )
+    search: str | None = Field(
+        default=None, max_length=100, description="A part of the name or of a role."
+    )
+    member_id: list[UUID] | None = Field(
+        default=None,
+        max_length=MAX_ROSTER_LIMIT,
+        description="Only these members, in the collective's order.",
+    )
+    include_inactive: bool = True
+
+    @field_validator("cursor")
+    @classmethod
+    def _cursor(cls, value: str | None) -> str | None:
+        if value is not None:
+            decode_roster_cursor(value)
+        return value
+
+    def to_dto(self) -> RosterQueryDTO:
+        return RosterQueryDTO(
+            limit=self.limit,
+            cursor=None if self.cursor is None else decode_roster_cursor(self.cursor),
+            search=self.search.strip() or None if self.search else None,
+            member_ids=self.member_id,
+            include_inactive=self.include_inactive,
+        )
+
+
 class JoinedMember(FromDTOMixinV1, BaseModel):
     id: UUID
     person: MemberPerson
     is_active: bool
     roles: list[RolePreview]
     joined_at: datetime.datetime = Field(
-        description="When the membership became active last."
+        description="The first joining, or the last return when the collective "
+        "resets it."
     )
 
 
-class JoinedRoster(FromDTOMixinV1, BaseModel):
+class RosterRow(FromDTOMixinV1, BaseModel):
+    member: JoinedMember
+    role_id: UUID | None = Field(
+        description="The role the row stands under; a member with several roles "
+        "has a row per role when the collective lists them under each."
+    )
+
+
+class JoinedRoster(BaseModel):
+    """A page of the roster in the order the collective's settings describe."""
+
     collective_id: UUID
-    members: list[JoinedMember]
+    rows: list[RosterRow]
+    next_cursor: str | None
+
+    @classmethod
+    def from_dto(cls, dto: JoinedRosterDTO) -> "JoinedRoster":
+        return cls(
+            collective_id=dto.collective_id,
+            rows=[RosterRow.from_dto(row) for row in dto.rows],
+            next_cursor=None
+            if dto.next_cursor is None
+            else encode_roster_cursor(dto.next_cursor),
+        )

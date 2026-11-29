@@ -32,3 +32,8 @@ class PresetLeadersOnlyException(VancedHTTPException):
 class ReminderCooldownException(VancedHTTPException):
     status_code = status.HTTP_429_TOO_MANY_REQUESTS
     detail = ErrorCode.REMINDER_COOLDOWN
+
+
+class RosterCursorInvalidException(VancedHTTPException):
+    status_code = status.HTTP_422_UNPROCESSABLE_CONTENT
+    detail = ErrorCode.ROSTER_CURSOR_INVALID

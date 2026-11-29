@@ -10,6 +10,7 @@ SETTINGS_READ = responses(
     codes(403, ErrorCode.NOT_COLLECTIVE_MEMBER),
     codes(404, ErrorCode.COLLECTIVE_NOT_FOUND),
 )
+ROSTER_READ = merged(SETTINGS_READ, codes(422, ErrorCode.ROSTER_CURSOR_INVALID))
 SETTINGS_WRITE = responses(
     codes(403, ErrorCode.NOT_COLLECTIVE_PRINCIPAL, ErrorCode.NOT_COLLECTIVE_MEMBER),
     codes(404, ErrorCode.COLLECTIVE_NOT_FOUND),

@@ -74,6 +74,7 @@ class MemberSortDTO:
     exclude_roles: list[UUID] = field(default_factory=list[UUID])
     duplicates: RoleDuplicates = RoleDuplicates.FIRST
     without_role: WithoutRole = WithoutRole.LAST
+    reset_on_return: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -134,6 +135,7 @@ def defaults() -> dict[str, Any]:
             "exclude_roles": [],
             "duplicates": RoleDuplicates.FIRST.value,
             "without_role": WithoutRole.LAST.value,
+            "reset_on_return": False,
         },
     }
 
@@ -156,6 +158,12 @@ def merge_patch(target: Any, patch: Any) -> Any:
 
 def _int(raw: Any, low: int, high: int, name: str) -> int:
     if isinstance(raw, bool) or not isinstance(raw, int) or not low <= raw <= high:
+        raise SettingsInvalidError(name)
+    return raw
+
+
+def _bool(raw: Any, name: str) -> bool:
+    if not isinstance(raw, bool):
         raise SettingsInvalidError(name)
     return raw
 
@@ -224,6 +232,9 @@ def parse(data: Mapping[str, Any]) -> CollectiveSettingsDTO:
         exclude_roles=_uuids(sort_raw.get("exclude_roles", []), "exclude_roles"),
         duplicates=_enum(RoleDuplicates, sort_raw.get("duplicates"), "duplicates"),
         without_role=_enum(WithoutRole, sort_raw.get("without_role"), "without_role"),
+        reset_on_return=_bool(
+            sort_raw.get("reset_on_return", False), "reset_on_return"
+        ),
     )
     return CollectiveSettingsDTO(
         reminders=RemindersDTO(
@@ -260,6 +271,7 @@ def dump(settings: CollectiveSettingsDTO) -> dict[str, Any]:
             "exclude_roles": [str(r) for r in settings.member_sort.exclude_roles],
             "duplicates": settings.member_sort.duplicates.value,
             "without_role": settings.member_sort.without_role.value,
+            "reset_on_return": settings.member_sort.reset_on_return,
         },
     }
 
@@ -339,6 +351,22 @@ class JoinedMemberDTO:
 
 
 @dataclass(frozen=True, slots=True)
+class RosterRowDTO:
+    member: JoinedMemberDTO
+    role_id: UUID | None
+
+
+@dataclass(frozen=True, slots=True)
+class RosterQueryDTO:
+    limit: int
+    cursor: list[str] | None = None
+    search: str | None = None
+    member_ids: list[UUID] | None = None
+    include_inactive: bool = True
+
+
+@dataclass(frozen=True, slots=True)
 class JoinedRosterDTO:
     collective_id: UUID
-    members: list[JoinedMemberDTO]
+    rows: list[RosterRowDTO]
+    next_cursor: list[str] | None

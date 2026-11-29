@@ -151,7 +151,10 @@ Read with the root `AGENTS.md`, which holds the cross-service conventions. This 
   of statuses) through `EventService._update` and `_publish_activation`, so the announcements of a manual change
   follow. The rules of an event are its organizer's when that is a collective, else those of the collective that
   joined it first; an event without stages counts from midnight of its date in `DISPLAY_TIMEZONE`.
-- **The order of members** is the collective's `member_sort` (`utils/memberSort.ts` on the client: roles, name,
-  `joined_at` from `GET /event/v4/collectives/{id}/roster`). Each person may keep their own order
-  (`utils/roleSort.ts`, «Как в коллективе» is the default unless they saved one); the event page asks for the
-  collective's order only when it first shows the places.
+- **The order of members** is the collective's `member_sort`, applied on the server:
+  `GET /event/v4/collectives/{id}/roster` (`RosterRepo.ordered`) sorts in SQL and pages by keyset (`limit`, `cursor`,
+  `search` over names and role names, `member_id`). A row is a member, or a member and a role when `duplicates` is
+  `each`; the cursor carries a fingerprint of the order, so a cursor of a changed order is 422
+  `ROSTER_CURSOR_INVALID` and the client starts over. `joined_at` is the first joining (`created_at`), or the last
+  return (`activated_at`) when `reset_on_return` is on. The client never sorts in that mode; a person's own order
+  (`utils/roleSort.ts`, «По ролям», «По алфавиту») stays on the client over the v2 roster.
