@@ -294,6 +294,15 @@ class PresetDTO:
     is_mine: bool
     created_at: datetime.datetime
     edited_at: datetime.datetime | None
+    author_person_id: UUID | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class PresetFilterDTO:
+    search: str | None = None
+    mine: bool | None = None
+    official: bool | None = None
+    sections: list[str] = field(default_factory=list[str])
 
 
 @dataclass(frozen=True, slots=True)

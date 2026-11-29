@@ -54,6 +54,7 @@ def upgrade() -> None:
         sa.Column("description", sa.String(length=500), nullable=True),
         sa.Column("data", postgresql.JSONB(), nullable=False),
         sa.Column("author_user_id", sa.Uuid(), nullable=False),
+        sa.Column("author_person_id", sa.Uuid(), nullable=True),
         sa.Column("author_label", sa.String(length=80), nullable=True),
         sa.Column("is_official", sa.Boolean(), nullable=False),
         sa.Column("created_at", sa.DateTime(timezone=True), nullable=False),

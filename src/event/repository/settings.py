@@ -8,6 +8,7 @@ from sqlalchemy import case, func, insert, or_, select
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 
 from core.database.sqlalchemy.core import SQLAlchemyRepository
+from event.dto.collective_settings import PresetFilterDTO
 from event.models.attendance import AttendanceORM
 from event.models.collective import CollectiveORM
 from event.models.event import EventORM, EventStatusORM
@@ -77,14 +78,25 @@ class SettingsPresetRepo(SQLAlchemyRepository[SettingsPresetORM]):
         return int((await self.execute(stmt)).scalar_one())
 
     async def page(
-        self, viewer_user_id: UUID, search: str | None, offset: int, limit: int
+        self,
+        viewer_user_id: UUID,
+        filters: PresetFilterDTO,
+        offset: int,
+        limit: int,
     ) -> tuple[list[SettingsPresetORM], int]:
         where: list[Any] = []
-        if search:
-            like = f"%{search.strip()}%"
+        if filters.search:
+            like = f"%{filters.search.strip()}%"
             where.append(
                 or_(self.model.title.ilike(like), self.model.description.ilike(like))
             )
+        if filters.mine is not None:
+            mine = self.model.author_user_id == viewer_user_id
+            where.append(mine if filters.mine else ~mine)
+        if filters.official is not None:
+            where.append(self.model.is_official.is_(filters.official))
+        for section in filters.sections:
+            where.append(self.model.data.has_key(section))
         total = (
             await self.execute(
                 select(func.count()).select_from(self.model).where(*where)

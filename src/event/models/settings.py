@@ -36,6 +36,7 @@ class SettingsPresetORM(ModuleBase, Base, UUIDMixin, TimestampMixin):
     description: Mapped[str | None] = mapped_column(String(500), default=None)
     data: Mapped[dict[str, Any]] = mapped_column(default=dict)
     author_user_id: Mapped[UUID] = mapped_column(index=True)
+    author_person_id: Mapped[UUID | None] = mapped_column(default=None)
     author_label: Mapped[str | None] = mapped_column(String(80), default=None)
     is_official: Mapped[bool] = mapped_column(default=False)
 

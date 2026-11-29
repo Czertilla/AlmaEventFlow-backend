@@ -1,4 +1,5 @@
 import datetime
+from enum import StrEnum
 from typing import Any
 from uuid import UUID
 
@@ -9,12 +10,23 @@ from event.api.v4.schema.settings import CollectiveSettingsPatch
 from event.dto.collective_settings import PresetPatchDTO, PresetWriteDTO
 
 
+class PresetSection(StrEnum):
+    REMINDERS = "reminders"
+    STATUS_RULES = "status_rules"
+    MEMBER_SORT = "member_sort"
+
+
 class PresetRead(FromDTOMixinV1, BaseModel):
     id: UUID
     title: str
     description: str | None
     data: CollectiveSettingsPatch
     author_label: str | None = Field(description="The signature its author chose.")
+    author_person_id: UUID | None = Field(
+        default=None,
+        description="The author; their name is shown as far as its audience allows "
+        "(`POST /profile/v2/persons/names`).",
+    )
     is_official: bool = Field(description="Published by the administration.")
     is_mine: bool
     created_at: datetime.datetime

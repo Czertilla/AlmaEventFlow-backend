@@ -157,6 +157,18 @@ async def test_presets_are_public_limited_for_leaders_and_applied_as_a_patch(
     assert official.status_code == 201 and official.json()["is_official"] is True
     titles = [item["title"] for item in listed.json()["items"]]
     assert titles == ["By roles and joining", "Official"]
+    assert created.json()["author_person_id"] == str(world.leader)
+
+    async def titles_of(**params: Any) -> list[str]:
+        page = await api.get(f"{V4}/presets", params=params, headers=world.as_leader)
+        return [item["title"] for item in page.json()["items"]]
+
+    assert await titles_of(mine="true") == ["By roles and joining"]
+    assert await titles_of(official="true") == ["Official"]
+    both = ["By roles and joining", "Official"]
+    assert await titles_of(section="member_sort") == both
+    assert await titles_of(section="reminders") == []
+    assert await titles_of(search="offic") == ["Official"]
 
     url = f"{V4}/collectives/{world.choir}/settings"
     await api.patch(
@@ -426,3 +438,19 @@ async def test_the_join_date_is_the_first_one_unless_the_collective_resets_it(
 
     assert order(kept) == [("Ivanov", "2025-01-01"), ("Petrova", "2025-01-31")]
     assert order(reset) == [("Petrova", "2025-01-31"), ("Ivanov", "2026-06-01")]
+
+
+async def test_the_defaults_automate_nothing_and_the_catalog_names_the_conditions(
+    api: httpx.AsyncClient, world: World
+) -> None:
+    from event.dto.collective_settings import StatusCondition, defaults, parse
+
+    settings_of_new = parse(defaults())
+    catalog = await api.get(f"{V4}/settings-catalog", headers=world.as_anna)
+
+    assert not any(rule.enabled for _, rule in settings_of_new.reminders.items())
+    assert settings_of_new.status_rules == []
+    assert catalog.status_code == 200, catalog.text
+    assert {c["key"] for c in catalog.json()["conditions"]} == {
+        c.value for c in StatusCondition
+    }

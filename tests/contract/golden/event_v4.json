@@ -1,4 +1,78 @@
 {
+  "catalog.SettingsCatalog": {
+    "full": {
+      "dump": {
+        "conditions": [
+          {
+            "key": "none",
+            "label": "x"
+          }
+        ]
+      },
+      "fields_set": [
+        "conditions"
+      ],
+      "input": {
+        "conditions": [
+          {
+            "key": "none",
+            "label": "x"
+          }
+        ]
+      }
+    },
+    "required": {
+      "dump": {
+        "conditions": [
+          {
+            "key": "none",
+            "label": "x"
+          }
+        ]
+      },
+      "fields_set": [
+        "conditions"
+      ],
+      "input": {
+        "conditions": [
+          {
+            "key": "none",
+            "label": "x"
+          }
+        ]
+      }
+    }
+  },
+  "catalog.StatusConditionInfo": {
+    "full": {
+      "dump": {
+        "key": "none",
+        "label": "x"
+      },
+      "fields_set": [
+        "key",
+        "label"
+      ],
+      "input": {
+        "key": "none",
+        "label": "x"
+      }
+    },
+    "required": {
+      "dump": {
+        "key": "none",
+        "label": "x"
+      },
+      "fields_set": [
+        "key",
+        "label"
+      ],
+      "input": {
+        "key": "none",
+        "label": "x"
+      }
+    }
+  },
   "preset.PresetCreate": {
     "full": {
       "dto": {
@@ -366,6 +440,7 @@
     "full": {
       "dump": {
         "author_label": "x",
+        "author_person_id": "d36e65b8-3c29-5273-9262-0358ea2e5ab7",
         "created_at": "2026-01-01T10:00:00Z",
         "data": {
           "member_sort": {
@@ -418,6 +493,7 @@
       },
       "fields_set": [
         "author_label",
+        "author_person_id",
         "created_at",
         "data",
         "description",
@@ -429,6 +505,7 @@
       ],
       "input": {
         "author_label": "x",
+        "author_person_id": "d36e65b8-3c29-5273-9262-0358ea2e5ab7",
         "created_at": "2026-01-01T10:00:00Z",
         "data": {
           "member_sort": {
@@ -483,6 +560,7 @@
     "required": {
       "dump": {
         "author_label": "x",
+        "author_person_id": null,
         "created_at": "2026-01-01T10:00:00Z",
         "data": {
           "member_sort": null,

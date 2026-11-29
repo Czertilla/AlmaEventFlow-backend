@@ -1273,6 +1273,19 @@
             "description": "The signature its author chose.",
             "title": "Author Label"
           },
+          "author_person_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The author; their name is shown as far as its audience allows (`POST /profile/v2/persons/names`).",
+            "title": "Author Person Id"
+          },
           "created_at": {
             "format": "date-time",
             "title": "Created At",
@@ -1336,6 +1349,15 @@
         ],
         "title": "PresetRead",
         "type": "object"
+      },
+      "PresetSection": {
+        "enum": [
+          "reminders",
+          "status_rules",
+          "member_sort"
+        ],
+        "title": "PresetSection",
+        "type": "string"
       },
       "ReminderKind": {
         "enum": [
@@ -1640,6 +1662,22 @@
         "title": "RosterRow",
         "type": "object"
       },
+      "SettingsCatalog": {
+        "properties": {
+          "conditions": {
+            "items": {
+              "$ref": "#/components/schemas/StatusConditionInfo"
+            },
+            "title": "Conditions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "conditions"
+        ],
+        "title": "SettingsCatalog",
+        "type": "object"
+      },
       "SortKey": {
         "enum": [
           "role",
@@ -1666,6 +1704,23 @@
         ],
         "title": "StatusCondition",
         "type": "string"
+      },
+      "StatusConditionInfo": {
+        "properties": {
+          "key": {
+            "$ref": "#/components/schemas/StatusCondition"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "label"
+        ],
+        "title": "StatusConditionInfo",
+        "type": "object"
       },
       "StatusRule": {
         "properties": {
@@ -2876,6 +2931,61 @@
             }
           },
           {
+            "description": "Only the caller's own, or only others'.",
+            "in": "query",
+            "name": "mine",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only the caller's own, or only others'.",
+              "title": "Mine"
+            }
+          },
+          {
+            "in": "query",
+            "name": "official",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Official"
+            }
+          },
+          {
+            "description": "Only presets that hold every section named.",
+            "in": "query",
+            "name": "section",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "$ref": "#/components/schemas/PresetSection"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only presets that hold every section named.",
+              "title": "Section"
+            }
+          },
+          {
             "in": "query",
             "name": "page",
             "required": false,
@@ -3438,6 +3548,75 @@
           }
         ],
         "summary": "Patch Settings Preset",
+        "tags": [
+          "collective-settings"
+        ]
+      }
+    },
+    "/event/v4/settings-catalog": {
+      "get": {
+        "description": "What the settings can name, with the words to show: a new condition of a\nstatus rule appears here without a change of the client.",
+        "operationId": "get_settings_catalog_event_v4_settings_catalog_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettingsCatalog"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "INVALID_AUTHENTICATION_CREDENTIALS": {
+                    "summary": "Token decode failed",
+                    "value": {
+                      "detail": "INVALID_AUTHENTICATION_CREDENTIALS"
+                    }
+                  },
+                  "NOT_AUTHENTICATED": {
+                    "summary": "Missing or invalid authentication token",
+                    "value": {
+                      "detail": "NOT_AUTHENTICATED"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Missing or invalid authentication token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "FORBIDDEN": {
+                    "summary": "Not superuser or not verified",
+                    "value": {
+                      "detail": "FORBIDDEN"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Insufficient permissions"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Settings Catalog",
         "tags": [
           "collective-settings"
         ]

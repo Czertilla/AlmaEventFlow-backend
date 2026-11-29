@@ -27,7 +27,6 @@ from event.dto.collective_settings import (
     ReminderTarget,
     SettingsViewerDTO,
     StatusAnchor,
-    StatusCondition,
     StatusRuleDTO,
     parse,
 )
@@ -35,6 +34,7 @@ from event.enum.status import EventStatusEnumV1
 from event.exc.event import CollectiveNotExistsException
 from event.exc.settings import ReminderCooldownException
 from event.service.event import EventService, EventSnapshot
+from event.service.status_conditions import CONDITIONS, EventFacts, Fact, needed
 from event.uow.settings import AutomationUOW, AutoStatusUOW
 
 logger = getLogger(__name__)
@@ -412,9 +412,10 @@ class StatusAutomationService(BaseService[AutoStatusUOW]):
             )
             ids = [event[0] for event in events]
             spans = await self.uow.view.stage_spans(ids)
+            facts_needed = needed({rule.condition for rule in rules})
             unmarked = (
                 await self.uow.automation.unmarked_counts(ids)
-                if any(r.condition == StatusCondition.ALL_MARKED for r in rules)
+                if Fact.UNMARKED in facts_needed
                 else {}
             )
         decided: list[tuple[UUID, StatusRuleDTO]] = []
@@ -428,13 +429,12 @@ class StatusAutomationService(BaseService[AutoStatusUOW]):
                     or anchor + timedelta(minutes=rule.offset_minutes) > now
                 ):
                     continue
-                holds = {
-                    StatusCondition.NONE: True,
-                    StatusCondition.HAS_LOCATION: location_id is not None,
-                    StatusCondition.HAS_STAGES: event_id in spans,
-                    StatusCondition.ALL_MARKED: unmarked.get(event_id, 0) == 0,
-                }[rule.condition]
-                if holds:
+                facts = EventFacts(
+                    location_id=location_id,
+                    has_stages=event_id in spans,
+                    unmarked=unmarked.get(event_id, 0),
+                )
+                if CONDITIONS[rule.condition].check(facts):
                     decided.append((event_id, rule))
                     break
         return decided

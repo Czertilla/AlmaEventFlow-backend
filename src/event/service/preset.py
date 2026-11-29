@@ -5,6 +5,7 @@ from core.dto.pagination import PageDTO, PageParamDTO, PaginationDTO
 from core.service.base import BaseService, required_transaction
 from event.dto.collective_settings import (
     PresetDTO,
+    PresetFilterDTO,
     PresetPatchDTO,
     PresetWriteDTO,
     SettingsInvalidError,
@@ -40,11 +41,11 @@ class PresetService(BaseService[CollectiveSettingsUOW]):
     have no limit and are marked official."""
 
     async def page(
-        self, viewer: SettingsViewerDTO, search: str | None, page: PageParamDTO
+        self, viewer: SettingsViewerDTO, filters: PresetFilterDTO, page: PageParamDTO
     ) -> PageDTO[PresetDTO]:
         async with self.uow:
             rows, total = await self.uow.presets.page(
-                viewer.user_id, search, page.offset, page.limit
+                viewer.user_id, filters, page.offset, page.limit
             )
             items = [self._dto(row, viewer) for row in rows]
         return PageDTO(
@@ -67,6 +68,7 @@ class PresetService(BaseService[CollectiveSettingsUOW]):
                 description=_text(data.description),
                 data=data.data,
                 author_user_id=viewer.user_id,
+                author_person_id=viewer.person_id,
                 author_label=_text(data.author_label),
                 is_official=viewer.is_superuser,
             )
@@ -142,6 +144,7 @@ class PresetService(BaseService[CollectiveSettingsUOW]):
             author_label=row.author_label,
             is_official=row.is_official,
             is_mine=row.author_user_id == viewer.user_id,
+            author_person_id=row.author_person_id,
             created_at=row.created_at,
             edited_at=row.edited_at,
         )

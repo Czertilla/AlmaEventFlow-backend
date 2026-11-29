@@ -139,8 +139,14 @@ Read with the root `AGENTS.md`, which holds the cross-service conventions. This 
 - **Presets** (`collective_settings_preset`, `/event/v4/presets`, `service/preset.py`) are parts of the document,
   public to everyone, the caller's own first. Applying one is the same merge patch, so what it leaves out stays. A
   leader may keep `COLLECTIVE_PRESETS_PER_USER`, counted only when one is made; a superuser's are unlimited and
-  `is_official`. The author is the label they typed (`author_label`), never the person's name: a preset reaches
-  people the name's audience does not.
+  `is_official`. The author is the person who made it (`author_person_id`); the client shows the name only as far
+  as its audience allows (`POST /profile/v2/persons/names`), else «Руководитель коллектива»; `author_label` is an
+  optional signature next to it. The list filters by `search`, `mine`, `official` and `section` (a preset that holds
+  every section named) on the server; the client applies a preset or saves the settings through a preview of the
+  changed fields (`utils/settingsDiff.ts`), each of which can be left out.
+- **A condition of a status rule is one entry of `CONDITIONS`** (`service/status_conditions.py`: a label, a check over
+  `EventFacts` and the facts it needs, each loaded once per collective and only when a rule needs it).
+  `GET /event/v4/settings-catalog` serves the labels, so a new condition needs no change of the client.
 - **Reminders and status rules run in `CollectiveAutomationWorker`** (`worker/automation.py`, every
   `AUTOMATION_POLL_SECONDS`, started by `EventContextManager`, which the monolith also runs). Each tick claims due
   collectives (`reminders_due_at`, `statuses_due_at`) with `FOR UPDATE SKIP LOCKED`, moves the due time and commits
