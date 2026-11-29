@@ -205,7 +205,7 @@ class CollectiveReadService(BaseService[CollectiveReadUOW]):
             by_month=by_month(items),
             days=by_day(items),
             events=by_event(items),
-            member_total=listed,
+            member_total=listed if can_manage else active,
         )
 
     async def profile_members(
@@ -216,14 +216,14 @@ class CollectiveReadService(BaseService[CollectiveReadUOW]):
         *,
         today: datetime.date | None = None,
     ) -> ProfileMembersPageDTO:
-        """The active members and the former ones with places in the period, with
-        their counts, in the order asked for."""
+        """The active members and, for the leader and superusers, the former ones with
+        places in the period, with their counts, in the order asked for."""
         today = today or datetime.date.today()
         date_from, date_to = period_bounds(
             MemberProfilePeriodDTO(query.date_from, query.date_to), today
         )
         async with self.uow:
-            await self._access(collective_id, viewer)
+            can_manage = await self._access(collective_id, viewer)
             if query.order is ProfileMemberOrder.COLLECTIVE:
                 spec = one_row_per_member(
                     await collective_spec(self.uow.collective_settings, collective_id)
@@ -245,7 +245,9 @@ class CollectiveReadService(BaseService[CollectiveReadUOW]):
                 self.uow.view,
                 collective_id,
                 spec,
-                replace(roster_query(members), period=period),
+                replace(
+                    roster_query(members), period=period, include_inactive=can_manage
+                ),
             )
             rows = [
                 CollectiveMemberItemDTO(

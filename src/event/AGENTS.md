@@ -93,8 +93,8 @@ Read with the root `AGENTS.md`, which holds the cross-service conventions. This 
   `attendance_stats.to_item` and rolled up per day, event, month, type and member). Access is the
   leader, the active members and superusers (`403 NOT_COLLECTIVE_MEMBER`); `can_manage` is the leader
   and superusers. A place is a declared attendance row of the collective's participation, so an event
-  nobody was declared to does not appear. The member list holds the active members and the former ones
-  who have rows in the period. `rate` of the summary and of a member is `attended / past` (unmarked
+  nobody was declared to does not appear. The member list holds the active members and, for the leader and
+  superusers only, the former ones who have rows in the period. `rate` of the summary and of a member is `attended / past` (unmarked
   count in `past`), while the UI colours a day by `attended / (attended + absent)`.
   The page reads it through v5 (`/v5/collectives/{id}/profile` and its paged `/profile/members`).
 

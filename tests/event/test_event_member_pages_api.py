@@ -152,7 +152,7 @@ async def test_the_matrix_pages_by_member_and_carries_their_places_only(
     assert member.status_code == 403
 
 
-async def test_the_profile_lists_its_members_page_by_page(
+async def test_the_profile_lists_its_active_members_to_a_member_page_by_page(
     api: httpx.AsyncClient, event_engine: AsyncEngine
 ) -> None:
     world = await _world(event_engine)
@@ -165,6 +165,9 @@ async def test_the_profile_lists_its_members_page_by_page(
         api, f"{url}/members", member, order="rate", limit=1, **period
     )
     by_name = await _walk(api, f"{url}/members", member, order="name", **period)
+    leader = principal(person_id=world.leader)
+    lead_summary = await api.get(url, params=period, headers=leader)
+    lead_names = await _walk(api, f"{url}/members", leader, order="name", **period)
     stranger = await api.get(
         f"{url}/members", headers=principal(person_id=world.choir)
     )
@@ -172,13 +175,15 @@ async def test_the_profile_lists_its_members_page_by_page(
     body = summary.json()
     assert summary.status_code == 200, summary.text
     assert "members" not in body
-    assert body["member_total"] == 4
+    assert body["member_total"] == 3
+    assert lead_summary.json()["member_total"] == 4
     assert body["collective"]["active_members"] == 3
     assert body["summary"]["attended"] == 4
     assert [
         (r["person"]["surname"], r["rate"], r["past"]) for r in by_rate
-    ] == [("Abramov", 1.0, 2), ("Mem", 1.0, 2), ("Zeta", None, 0), ("Gone", 0.0, 1)]
-    assert [r["person"]["surname"] for r in by_name] == [
+    ] == [("Abramov", 1.0, 2), ("Mem", 1.0, 2), ("Zeta", None, 0)]
+    assert [r["person"]["surname"] for r in by_name] == ["Abramov", "Mem", "Zeta"]
+    assert [r["person"]["surname"] for r in lead_names] == [
         "Abramov",
         "Mem",
         "Zeta",
