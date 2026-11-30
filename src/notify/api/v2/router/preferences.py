@@ -29,8 +29,8 @@ async def get_my_preference_matrix(
         **detail_400(ErrorCode.NOTIFY_TRANSPORT_NOT_SUPPORTED),
         **error_response(
             422,
-            "Unknown type, a type left without a channel, or a security type left "
-            "without a connected one",
+            "Unknown type, or a type left without a channel or without a connected "
+            "one",
             {
                 code: {"summary": code.value}
                 for code in (

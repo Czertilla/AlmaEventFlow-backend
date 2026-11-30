@@ -4,8 +4,7 @@ from uuid import UUID
 
 from core.broker.rpc import rpc_call
 from core.enum.profile import ConsentState
-from core.enum.rpc import NotifyRPC, ProfileRPC
-from core.schema.message.notify import ChannelIssuesRequest, ChannelIssuesResponse
+from core.enum.rpc import ProfileRPC
 from core.schema.message.profile import (
     ConsentTodoData,
     ConsentTodoRequest,
@@ -17,7 +16,6 @@ from core.service.base import BaseService
 from event.dto.feed import ViewerContextDTO
 from event.dto.member_profile import ProfileViewerDTO
 from event.dto.todo import (
-    ChannelTodoDTO,
     ConsentTodoDTO,
     FillFieldsTodoDTO,
     TodoFieldDTO,
@@ -91,38 +89,13 @@ def _consent_items(found: Sequence[ConsentTodoData]) -> list[TodoItemDTO]:
     return items
 
 
-async def _channel_items(user_id: UUID) -> list[TodoItemDTO]:
-    """Channels notify reports as broken for the account (a blocked bot)."""
-    response = await rpc_call(
-        NotifyRPC.CHANNEL_ISSUES,
-        ChannelIssuesRequest(user_id=user_id),
-        ChannelIssuesResponse,
-        timeout_s=RPC_TIMEOUT_S,
-    )
-    return [
-        TodoItemDTO(
-            id=f"channel:{issue.transport}",
-            kind=TodoKind.CHANNEL,
-            channel=ChannelTodoDTO(
-                transport=issue.transport.value,
-                label=issue.label,
-                family=issue.family.value,
-                state=issue.state.value,
-            ),
-        )
-        for issue in response.items
-    ]
-
-
 class TodoService(BaseService[TodoUOW]):
     """Everything a person has to do, in one answer: places to mark, policies of
     their collectives to agree to, fields those policies need, onboardings that
     wait for their answer. A source that does not answer leaves its kind in
     `unavailable` instead of failing the list."""
 
-    async def todo(
-        self, viewer: ProfileViewerDTO, user_id: UUID | None = None
-    ) -> TodoListDTO:
+    async def todo(self, viewer: ProfileViewerDTO) -> TodoListDTO:
         feed = FeedService(self.uow)
         async with self.uow:
             context = await feed._context(viewer)  # pyright: ignore[reportPrivateUsage]  # composed in this transaction
@@ -157,14 +130,6 @@ class TodoService(BaseService[TodoUOW]):
                 "The profile service did not answer %s", ProfileRPC.CONSENT_TODO
             )
             unavailable.extend((TodoKind.CONSENT, TodoKind.FILL_FIELDS))
-        if user_id is not None:
-            try:
-                items.extend(await _channel_items(user_id))
-            except Exception:
-                logger.exception(
-                    "The notify service did not answer %s", NotifyRPC.CHANNEL_ISSUES
-                )
-                unavailable.append(TodoKind.CHANNEL)
         return TodoListDTO(items=items, unavailable=unavailable)
 
     @staticmethod

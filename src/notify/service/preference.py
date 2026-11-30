@@ -64,22 +64,6 @@ class PreferenceService(BaseService[PreferenceUOW]):
             await uow.commit()
         return result
 
-    async def channel_issues(self, user_id: UUID) -> list[ChannelDTO]:
-        """Channels that stopped working for the account (a blocked bot)."""
-        async with self.uow:
-            states = await self._states(user_id)
-        return [
-            ChannelDTO(
-                transport=transport.type,
-                label=transport.label,
-                family=transport.family,
-                is_available=transport.is_available(),
-                state=states[transport.type],
-            )
-            for transport in registry.all_transports()
-            if states[transport.type] == ChannelState.broken
-        ]
-
     async def get_my(self, user_id: UUID) -> PreferencesDTO:
         async with self.uow:
             matrix = await self._matrix(user_id)
@@ -162,9 +146,9 @@ class PreferenceService(BaseService[PreferenceUOW]):
         states: dict[TransportTypeEnum, ChannelState],
         touched: set[str],
     ) -> None:
-        """An essential type that a patch touches keeps a connected channel on."""
+        """A type that a patch touches keeps a channel on that can deliver."""
         for spec in kinds.SPECS:
-            if not spec.essential or spec.key not in touched:
+            if spec.key not in touched:
                 continue
             row = matrix[spec.key]
             if not any(
@@ -195,7 +179,6 @@ class PreferenceService(BaseService[PreferenceUOW]):
                     key=spec.key,
                     label=spec.label,
                     group=spec.group,
-                    essential=spec.essential,
                     channels=[
                         PreferenceItemDTO(transport=transport, is_enabled=enabled)
                         for transport, enabled in matrix[spec.key].items()

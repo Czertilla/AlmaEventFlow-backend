@@ -277,9 +277,6 @@ async def test_a_blocked_bot_breaks_the_channel_until_it_is_linked_again(
             delivery_id=delivery.id, status=DeliveryStatus.failed, error="forbidden"
         )
     )
-    broken = await PreferenceService(PreferenceUOW(sessionmaker_)).channel_issues(
-        user_id
-    )
     matrix = await PreferenceService(PreferenceUOW(sessionmaker_)).get_matrix(user_id)
     await NotificationService(NotifyUOW(sessionmaker_)).dispatch(
         NotificationRequest(
@@ -297,14 +294,10 @@ async def test_a_blocked_bot_breaks_the_channel_until_it_is_linked_again(
             payload={"chat_id": "12345"},
         ),
     )
-    fixed = await PreferenceService(PreferenceUOW(sessionmaker_)).channel_issues(
-        user_id
-    )
+    fixed = await PreferenceService(PreferenceUOW(sessionmaker_)).get_matrix(user_id)
 
-    assert [(c.transport, c.state) for c in broken] == [
-        (TransportTypeEnum.telegram, ChannelState.broken)
-    ]
     states = {c.transport: c.state for c in matrix.channels}
     assert states[TransportTypeEnum.telegram] == ChannelState.broken
     assert await seed.count(NotificationDeliveryORM) == 1
-    assert fixed == []
+    fixed_states = {c.transport: c.state for c in fixed.channels}
+    assert fixed_states[TransportTypeEnum.telegram] == ChannelState.connected

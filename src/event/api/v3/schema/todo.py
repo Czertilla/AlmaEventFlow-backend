@@ -1,4 +1,3 @@
-from enum import StrEnum
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -7,16 +6,7 @@ from core.enum.profile import ConsentState
 from core.schema.v1.mixin.dto import FromDTOMixinV1
 from event.api.v2.schema.feed import EventCard
 from event.api.v3.schema.onboarding import OnboardingRead
-
-
-class TodoKind(StrEnum):
-    """A kind of thing a person has to do. A new kind is a value here, its payload
-    on `TodoItemDTO` and the source that fills it in `TodoService`."""
-
-    ATTENDANCE = "attendance"
-    CONSENT = "consent"
-    FILL_FIELDS = "fill_fields"
-    ONBOARDING = "onboarding"
+from event.dto.todo import TodoKind
 
 
 class TodoField(FromDTOMixinV1, BaseModel):

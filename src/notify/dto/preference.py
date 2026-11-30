@@ -41,7 +41,6 @@ class TypePreferenceDTO:
     label: str
     group: str
     channels: list[PreferenceItemDTO]
-    essential: bool = False
 
 
 @dataclass(frozen=True, slots=True)

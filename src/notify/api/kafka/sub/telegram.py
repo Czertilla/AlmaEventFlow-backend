@@ -5,9 +5,6 @@ from core.broker.rpc import rpc_respond
 from core.enum.rpc import NotifyRPC
 from core.schema.message.core import Ack, MQResponse
 from core.schema.message.notify import (
-    ChannelIssueData,
-    ChannelIssuesRequest,
-    ChannelIssuesResponse,
     ClientData,
     DeregisterClientRequest,
     GetPreferencesRequest,
@@ -70,22 +67,6 @@ async def on_get_preferences(
             preferences=[
                 PreferenceItemData.model_validate(p, from_attributes=True)
                 for p in prefs.preferences
-            ]
-        )
-
-    return await rpc_respond(_call())
-
-
-@router.subscriber(NotifyRPC.CHANNEL_ISSUES)
-async def on_channel_issues(
-    request: ChannelIssuesRequest, uow: PreferenceUOW = PreferenceUOWDep
-) -> MQResponse[ChannelIssuesResponse]:
-    async def _call() -> ChannelIssuesResponse:
-        issues = await PreferenceService(uow).channel_issues(request.user_id)
-        return ChannelIssuesResponse(
-            items=[
-                ChannelIssueData.model_validate(issue, from_attributes=True)
-                for issue in issues
             ]
         )
 

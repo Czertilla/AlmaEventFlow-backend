@@ -20,6 +20,7 @@ Read with the root `AGENTS.md`, which holds the cross-service conventions. Desig
   failure. The bot's `forbidden` (a blocked bot) is such a failure (`LASTING_FAILURES`, `client.failure`): dispatch
   skips the client (`get_working`), registering the same endpoint again clears it. A new platform is a transport with
   `family = messenger` and, in the frontend, an entry of `LINKERS` (`composables/useMessengerLink.ts`).
-- **An essential type keeps a connected channel on** (`TypeSpec.essential`: the security types): a patch that touches
-  such a type and leaves no enabled `connected` channel is 422 `NOTIFY_TYPE_WITHOUT_CONNECTED_CHANNEL`. A broken channel
-  reaches the checklist as `channel` (`rpc.notify.channel-issues`, `GET /event/v4/me/todo`).
+- **Every type keeps a connected channel on**: a patch that touches a type and leaves it no enabled `connected`
+  channel is 422 `NOTIFY_TYPE_WITHOUT_CONNECTED_CHANNEL` (`_check_reachable`); a row nobody touches keeps whatever it
+  had, the UI marks it «Не дойдёт». The UI switches a channel in every type at once («Все виды», `columnChange`) and
+  leaves out the types the rule would refuse. A broken channel is not a checklist item.

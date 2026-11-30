@@ -85,11 +85,6 @@
             "title": "Channels",
             "type": "array"
           },
-          "essential": {
-            "description": "Security notices: one connected channel always stays on.",
-            "title": "Essential",
-            "type": "boolean"
-          },
           "group": {
             "title": "Group",
             "type": "string"
@@ -107,8 +102,7 @@
           "key",
           "label",
           "group",
-          "channels",
-          "essential"
+          "channels"
         ],
         "title": "NotificationTypeRead",
         "type": "object"
@@ -402,7 +396,7 @@
                 }
               }
             },
-            "description": "Unknown type, a type left without a channel, or a security type left without a connected one"
+            "description": "Unknown type, or a type left without a channel or without a connected one"
           }
         },
         "security": [

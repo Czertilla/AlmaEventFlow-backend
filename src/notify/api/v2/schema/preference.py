@@ -11,9 +11,6 @@ class NotificationTypeRead(FromDTOMixinV1, BaseModel):
     label: str
     group: str
     channels: list[PreferenceItem]
-    essential: bool = Field(
-        description="Security notices: one connected channel always stays on."
-    )
 
 
 class NotificationChannelRead(FromDTOMixinV1, BaseModel):

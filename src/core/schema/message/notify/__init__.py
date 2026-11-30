@@ -6,8 +6,6 @@ from pydantic import EmailStr, Field, model_validator
 
 from core.enum.notify import (
     KIND_TYPES,
-    ChannelFamily,
-    ChannelState,
     DeliveryStatus,
     NotificationCategory,
     NotificationType,
@@ -194,21 +192,6 @@ class PreferenceItemData(MQRequest):
 
 class PreferencesData(MQRequest):
     preferences: list[PreferenceItemData]
-
-
-class ChannelIssuesRequest(MQRequest):
-    user_id: UUID
-
-
-class ChannelIssueData(MQRequest):
-    transport: TransportTypeEnum
-    label: str
-    family: ChannelFamily
-    state: ChannelState
-
-
-class ChannelIssuesResponse(MQRequest):
-    items: list[ChannelIssueData]
 
 
 class SetPreferencesRequest(MQRequest):

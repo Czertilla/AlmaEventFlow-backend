@@ -16,7 +16,6 @@
           "transport": "email"
         }
       ],
-      "essential": true,
       "group": "x",
       "key": "x",
       "label": "x"
@@ -42,7 +41,6 @@
               "transport": "email"
             }
           ],
-          "essential": true,
           "group": "x",
           "key": "x",
           "label": "x"
