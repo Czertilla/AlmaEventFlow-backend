@@ -27,7 +27,7 @@ class MyPassportData(BaseModel, ToDTOMixinV1):
         default=None,
         description="Keeps and changes an existing passport; one left out is deleted.",
     )
-    number: str = Field(min_length=1, max_length=32)
+    number: str = Field(max_length=32)
     expire_date: datetime.date | None = None
     is_foreign: bool = False
     issued_date: datetime.date | None = None

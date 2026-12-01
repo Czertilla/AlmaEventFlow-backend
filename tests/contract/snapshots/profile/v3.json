@@ -649,7 +649,6 @@
           },
           "number": {
             "maxLength": 32,
-            "minLength": 1,
             "title": "Number",
             "type": "string"
           }
