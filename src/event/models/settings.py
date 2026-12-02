@@ -80,3 +80,32 @@ class StatusTransitionLogORM(ModuleBase, Base):
     created_at: Mapped[datetime] = mapped_column(
         server_default=text("clock_timestamp()")
     )
+
+
+class SettingsChangeLogORM(ModuleBase, Base):
+    """A saved change of a collective's settings: the document before and after.
+    Append-only; outlives the collective."""
+
+    __tablename__ = "collective_settings_change_log"
+    __table_args__ = (
+        Index(
+            "ix_collective_settings_change_log_revision",
+            "collective_id",
+            "revision",
+            unique=True,
+        ),
+    )
+
+    id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
+    collective_id: Mapped[UUID]
+    revision: Mapped[int]
+    author_user_id: Mapped[UUID]
+    author_person_id: Mapped[UUID | None]
+    by_superuser: Mapped[bool]
+    preset_id: Mapped[UUID | None]
+    preset_title: Mapped[str | None] = mapped_column(String(80))
+    before: Mapped[dict[str, Any]]
+    after: Mapped[dict[str, Any]]
+    created_at: Mapped[datetime] = mapped_column(
+        server_default=text("clock_timestamp()")
+    )

@@ -17,6 +17,7 @@ from event.models.participation import ParticipationORM
 from event.models.settings import (
     CollectiveSettingsORM,
     ReminderLogORM,
+    SettingsChangeLogORM,
     SettingsPresetORM,
     StatusTransitionLogORM,
 )
@@ -64,6 +65,20 @@ class CollectiveSettingsRepo(SQLAlchemyRepository[CollectiveSettingsORM]):
             .limit(limit)
             .with_for_update(skip_locked=True)
         )
+        return list((await self.execute(stmt)).scalars().all())
+
+
+class SettingsChangeLogRepo(SQLAlchemyRepository[SettingsChangeLogORM]):
+    model = SettingsChangeLogORM
+
+    async def page(
+        self, collective_id: UUID, before_revision: int | None, limit: int
+    ) -> list[SettingsChangeLogORM]:
+        """Newest first; `limit + 1` rows tell the caller whether there are more."""
+        stmt = select(self.model).where(self.model.collective_id == collective_id)
+        if before_revision is not None:
+            stmt = stmt.where(self.model.revision < before_revision)
+        stmt = stmt.order_by(self.model.revision.desc()).limit(limit + 1)
         return list((await self.execute(stmt)).scalars().all())
 
 

@@ -284,6 +284,25 @@ class SettingsViewerDTO:
 
 
 @dataclass(frozen=True, slots=True)
+class SettingsChangeDTO:
+    revision: int
+    created_at: datetime.datetime
+    author_person_id: UUID | None
+    by_superuser: bool
+    preset_id: UUID | None
+    preset_title: str | None
+    before: CollectiveSettingsDTO
+    after: CollectiveSettingsDTO
+
+
+@dataclass(frozen=True, slots=True)
+class SettingsHistoryDTO:
+    collective_id: UUID
+    items: list[SettingsChangeDTO]
+    next_cursor: int | None
+
+
+@dataclass(frozen=True, slots=True)
 class PresetDTO:
     id: UUID
     title: str

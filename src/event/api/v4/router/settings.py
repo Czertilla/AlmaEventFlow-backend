@@ -8,6 +8,7 @@ from core.schema.user import UserJWT
 from event.api.v4.docs import (
     PRESET_APPLY,
     ROSTER_READ,
+    SETTINGS_HISTORY,
     SETTINGS_READ,
     SETTINGS_WRITE,
 )
@@ -16,6 +17,8 @@ from event.api.v4.schema.settings import (
     CollectiveSettingsRead,
     JoinedRoster,
     RosterParams,
+    SettingsHistory,
+    SettingsHistoryParams,
 )
 from event.dependency.settings import CollectiveSettingsUOWDep
 from event.dto.collective_settings import SettingsViewerDTO
@@ -53,6 +56,22 @@ async def patch_collective_settings(
     return CollectiveSettingsRead.from_dto(
         await CollectiveSettingsService(uow).patch(
             collective_id, viewer_of(user), data.fragment()
+        )
+    )
+
+
+@router.get(f"{ONE}/history", responses={**SETTINGS_HISTORY})
+async def get_collective_settings_history(
+    collective_id: UUID,
+    user: UserJWTDep,
+    uow: CollectiveSettingsUOWDep,
+    params: Annotated[SettingsHistoryParams, Query()],
+) -> SettingsHistory:
+    """Every saved change, newest first, paged by revision. The leader and
+    superusers read it."""
+    return SettingsHistory.from_dto(
+        await CollectiveSettingsService(uow).history(
+            collective_id, viewer_of(user), params.before, params.limit
         )
     )
 

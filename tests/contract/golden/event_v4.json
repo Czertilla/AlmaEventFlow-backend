@@ -1842,6 +1842,816 @@
       }
     }
   },
+  "settings.SettingsChange": {
+    "full": {
+      "dump": {
+        "after": {
+          "member_sort": {
+            "duplicates": "first",
+            "exclude_roles": [
+              "5b0de013-190e-52b8-b63b-672e074dab85"
+            ],
+            "keys": [
+              "role"
+            ],
+            "reset_on_return": true,
+            "role_order": [
+              "ba437186-e279-55ca-886c-05980f976336"
+            ],
+            "without_role": "first"
+          },
+          "reminders": {
+            "attendance": {
+              "after_hours": 1,
+              "enabled": true,
+              "interval_hours": 1
+            },
+            "consent": {
+              "after_hours": 1,
+              "enabled": true,
+              "interval_hours": 1
+            },
+            "fill_fields": {
+              "after_hours": 1,
+              "enabled": true,
+              "interval_hours": 1
+            }
+          },
+          "status_rules": [
+            {
+              "anchor": "first_stage_start",
+              "condition": "none",
+              "from_status": "draft",
+              "offset_minutes": 1,
+              "to_status": "draft"
+            }
+          ]
+        },
+        "author_person_id": "e23e3479-430c-5ae7-9668-cfa245ab7cb9",
+        "before": {
+          "member_sort": {
+            "duplicates": "first",
+            "exclude_roles": [
+              "58bc3fe5-1e6e-5431-8cc8-551648ef098a"
+            ],
+            "keys": [
+              "role"
+            ],
+            "reset_on_return": true,
+            "role_order": [
+              "5db4cf85-56ad-51b2-96f3-f61f9e2d3a6e"
+            ],
+            "without_role": "first"
+          },
+          "reminders": {
+            "attendance": {
+              "after_hours": 1,
+              "enabled": true,
+              "interval_hours": 1
+            },
+            "consent": {
+              "after_hours": 1,
+              "enabled": true,
+              "interval_hours": 1
+            },
+            "fill_fields": {
+              "after_hours": 1,
+              "enabled": true,
+              "interval_hours": 1
+            }
+          },
+          "status_rules": [
+            {
+              "anchor": "first_stage_start",
+              "condition": "none",
+              "from_status": "draft",
+              "offset_minutes": 1,
+              "to_status": "draft"
+            }
+          ]
+        },
+        "by_superuser": true,
+        "created_at": "2026-01-01T10:00:00Z",
+        "preset_id": "59a92708-e539-54ee-a0da-598c1e44eaa8",
+        "preset_title": "x",
+        "revision": 1
+      },
+      "fields_set": [
+        "after",
+        "author_person_id",
+        "before",
+        "by_superuser",
+        "created_at",
+        "preset_id",
+        "preset_title",
+        "revision"
+      ],
+      "input": {
+        "after": {
+          "member_sort": {
+            "duplicates": "first",
+            "exclude_roles": [
+              "5b0de013-190e-52b8-b63b-672e074dab85"
+            ],
+            "keys": [
+              "role"
+            ],
+            "reset_on_return": true,
+            "role_order": [
+              "ba437186-e279-55ca-886c-05980f976336"
+            ],
+            "without_role": "first"
+          },
+          "reminders": {
+            "attendance": {
+              "after_hours": 1,
+              "enabled": true,
+              "interval_hours": 1
+            },
+            "consent": {
+              "after_hours": 1,
+              "enabled": true,
+              "interval_hours": 1
+            },
+            "fill_fields": {
+              "after_hours": 1,
+              "enabled": true,
+              "interval_hours": 1
+            }
+          },
+          "status_rules": [
+            {
+              "anchor": "first_stage_start",
+              "condition": "none",
+              "from_status": "draft",
+              "offset_minutes": 1,
+              "to_status": "draft"
+            }
+          ]
+        },
+        "author_person_id": "e23e3479-430c-5ae7-9668-cfa245ab7cb9",
+        "before": {
+          "member_sort": {
+            "duplicates": "first",
+            "exclude_roles": [
+              "58bc3fe5-1e6e-5431-8cc8-551648ef098a"
+            ],
+            "keys": [
+              "role"
+            ],
+            "reset_on_return": true,
+            "role_order": [
+              "5db4cf85-56ad-51b2-96f3-f61f9e2d3a6e"
+            ],
+            "without_role": "first"
+          },
+          "reminders": {
+            "attendance": {
+              "after_hours": 1,
+              "enabled": true,
+              "interval_hours": 1
+            },
+            "consent": {
+              "after_hours": 1,
+              "enabled": true,
+              "interval_hours": 1
+            },
+            "fill_fields": {
+              "after_hours": 1,
+              "enabled": true,
+              "interval_hours": 1
+            }
+          },
+          "status_rules": [
+            {
+              "anchor": "first_stage_start",
+              "condition": "none",
+              "from_status": "draft",
+              "offset_minutes": 1,
+              "to_status": "draft"
+            }
+          ]
+        },
+        "by_superuser": true,
+        "created_at": "2026-01-01T10:00:00Z",
+        "preset_id": "59a92708-e539-54ee-a0da-598c1e44eaa8",
+        "preset_title": "x",
+        "revision": 1
+      }
+    },
+    "required": {
+      "dump": {
+        "after": {
+          "member_sort": {
+            "duplicates": "first",
+            "exclude_roles": [
+              "5b0de013-190e-52b8-b63b-672e074dab85"
+            ],
+            "keys": [
+              "role"
+            ],
+            "reset_on_return": false,
+            "role_order": [
+              "ba437186-e279-55ca-886c-05980f976336"
+            ],
+            "without_role": "first"
+          },
+          "reminders": {
+            "attendance": {
+              "after_hours": 1,
+              "enabled": true,
+              "interval_hours": 1
+            },
+            "consent": {
+              "after_hours": 1,
+              "enabled": true,
+              "interval_hours": 1
+            },
+            "fill_fields": {
+              "after_hours": 1,
+              "enabled": true,
+              "interval_hours": 1
+            }
+          },
+          "status_rules": [
+            {
+              "anchor": "first_stage_start",
+              "condition": "none",
+              "from_status": "draft",
+              "offset_minutes": 0,
+              "to_status": "draft"
+            }
+          ]
+        },
+        "author_person_id": "e23e3479-430c-5ae7-9668-cfa245ab7cb9",
+        "before": {
+          "member_sort": {
+            "duplicates": "first",
+            "exclude_roles": [
+              "58bc3fe5-1e6e-5431-8cc8-551648ef098a"
+            ],
+            "keys": [
+              "role"
+            ],
+            "reset_on_return": false,
+            "role_order": [
+              "5db4cf85-56ad-51b2-96f3-f61f9e2d3a6e"
+            ],
+            "without_role": "first"
+          },
+          "reminders": {
+            "attendance": {
+              "after_hours": 1,
+              "enabled": true,
+              "interval_hours": 1
+            },
+            "consent": {
+              "after_hours": 1,
+              "enabled": true,
+              "interval_hours": 1
+            },
+            "fill_fields": {
+              "after_hours": 1,
+              "enabled": true,
+              "interval_hours": 1
+            }
+          },
+          "status_rules": [
+            {
+              "anchor": "first_stage_start",
+              "condition": "none",
+              "from_status": "draft",
+              "offset_minutes": 0,
+              "to_status": "draft"
+            }
+          ]
+        },
+        "by_superuser": true,
+        "created_at": "2026-01-01T10:00:00Z",
+        "preset_id": "59a92708-e539-54ee-a0da-598c1e44eaa8",
+        "preset_title": "x",
+        "revision": 1
+      },
+      "fields_set": [
+        "after",
+        "author_person_id",
+        "before",
+        "by_superuser",
+        "created_at",
+        "preset_id",
+        "preset_title",
+        "revision"
+      ],
+      "input": {
+        "after": {
+          "member_sort": {
+            "duplicates": "first",
+            "exclude_roles": [
+              "5b0de013-190e-52b8-b63b-672e074dab85"
+            ],
+            "keys": [
+              "role"
+            ],
+            "role_order": [
+              "ba437186-e279-55ca-886c-05980f976336"
+            ],
+            "without_role": "first"
+          },
+          "reminders": {
+            "attendance": {
+              "after_hours": 1,
+              "enabled": true,
+              "interval_hours": 1
+            },
+            "consent": {
+              "after_hours": 1,
+              "enabled": true,
+              "interval_hours": 1
+            },
+            "fill_fields": {
+              "after_hours": 1,
+              "enabled": true,
+              "interval_hours": 1
+            }
+          },
+          "status_rules": [
+            {
+              "from_status": "draft",
+              "to_status": "draft"
+            }
+          ]
+        },
+        "author_person_id": "e23e3479-430c-5ae7-9668-cfa245ab7cb9",
+        "before": {
+          "member_sort": {
+            "duplicates": "first",
+            "exclude_roles": [
+              "58bc3fe5-1e6e-5431-8cc8-551648ef098a"
+            ],
+            "keys": [
+              "role"
+            ],
+            "role_order": [
+              "5db4cf85-56ad-51b2-96f3-f61f9e2d3a6e"
+            ],
+            "without_role": "first"
+          },
+          "reminders": {
+            "attendance": {
+              "after_hours": 1,
+              "enabled": true,
+              "interval_hours": 1
+            },
+            "consent": {
+              "after_hours": 1,
+              "enabled": true,
+              "interval_hours": 1
+            },
+            "fill_fields": {
+              "after_hours": 1,
+              "enabled": true,
+              "interval_hours": 1
+            }
+          },
+          "status_rules": [
+            {
+              "from_status": "draft",
+              "to_status": "draft"
+            }
+          ]
+        },
+        "by_superuser": true,
+        "created_at": "2026-01-01T10:00:00Z",
+        "preset_id": "59a92708-e539-54ee-a0da-598c1e44eaa8",
+        "preset_title": "x",
+        "revision": 1
+      }
+    }
+  },
+  "settings.SettingsHistory": {
+    "full": {
+      "dump": {
+        "collective_id": "a75a7bb6-3c8a-52fc-95ad-b11168f29210",
+        "items": [
+          {
+            "after": {
+              "member_sort": {
+                "duplicates": "first",
+                "exclude_roles": [
+                  "662c58d6-2a4e-5e34-a2e0-02b9e78674f1"
+                ],
+                "keys": [
+                  "role"
+                ],
+                "reset_on_return": true,
+                "role_order": [
+                  "5545998c-750b-5b63-81f4-552be975978c"
+                ],
+                "without_role": "first"
+              },
+              "reminders": {
+                "attendance": {
+                  "after_hours": 1,
+                  "enabled": true,
+                  "interval_hours": 1
+                },
+                "consent": {
+                  "after_hours": 1,
+                  "enabled": true,
+                  "interval_hours": 1
+                },
+                "fill_fields": {
+                  "after_hours": 1,
+                  "enabled": true,
+                  "interval_hours": 1
+                }
+              },
+              "status_rules": [
+                {
+                  "anchor": "first_stage_start",
+                  "condition": "none",
+                  "from_status": "draft",
+                  "offset_minutes": 1,
+                  "to_status": "draft"
+                }
+              ]
+            },
+            "author_person_id": "5b529180-047d-54da-af01-5bb56ab593f2",
+            "before": {
+              "member_sort": {
+                "duplicates": "first",
+                "exclude_roles": [
+                  "ada9c744-accf-5923-b824-3395522244ba"
+                ],
+                "keys": [
+                  "role"
+                ],
+                "reset_on_return": true,
+                "role_order": [
+                  "abe88d47-02a0-56a1-992d-0d4c7312be7e"
+                ],
+                "without_role": "first"
+              },
+              "reminders": {
+                "attendance": {
+                  "after_hours": 1,
+                  "enabled": true,
+                  "interval_hours": 1
+                },
+                "consent": {
+                  "after_hours": 1,
+                  "enabled": true,
+                  "interval_hours": 1
+                },
+                "fill_fields": {
+                  "after_hours": 1,
+                  "enabled": true,
+                  "interval_hours": 1
+                }
+              },
+              "status_rules": [
+                {
+                  "anchor": "first_stage_start",
+                  "condition": "none",
+                  "from_status": "draft",
+                  "offset_minutes": 1,
+                  "to_status": "draft"
+                }
+              ]
+            },
+            "by_superuser": true,
+            "created_at": "2026-01-01T10:00:00Z",
+            "preset_id": "89f320a0-e2e6-5b31-8598-48bbe7a89f86",
+            "preset_title": "x",
+            "revision": 1
+          }
+        ],
+        "next_cursor": 1
+      },
+      "fields_set": [
+        "collective_id",
+        "items",
+        "next_cursor"
+      ],
+      "input": {
+        "collective_id": "a75a7bb6-3c8a-52fc-95ad-b11168f29210",
+        "items": [
+          {
+            "after": {
+              "member_sort": {
+                "duplicates": "first",
+                "exclude_roles": [
+                  "662c58d6-2a4e-5e34-a2e0-02b9e78674f1"
+                ],
+                "keys": [
+                  "role"
+                ],
+                "reset_on_return": true,
+                "role_order": [
+                  "5545998c-750b-5b63-81f4-552be975978c"
+                ],
+                "without_role": "first"
+              },
+              "reminders": {
+                "attendance": {
+                  "after_hours": 1,
+                  "enabled": true,
+                  "interval_hours": 1
+                },
+                "consent": {
+                  "after_hours": 1,
+                  "enabled": true,
+                  "interval_hours": 1
+                },
+                "fill_fields": {
+                  "after_hours": 1,
+                  "enabled": true,
+                  "interval_hours": 1
+                }
+              },
+              "status_rules": [
+                {
+                  "anchor": "first_stage_start",
+                  "condition": "none",
+                  "from_status": "draft",
+                  "offset_minutes": 1,
+                  "to_status": "draft"
+                }
+              ]
+            },
+            "author_person_id": "5b529180-047d-54da-af01-5bb56ab593f2",
+            "before": {
+              "member_sort": {
+                "duplicates": "first",
+                "exclude_roles": [
+                  "ada9c744-accf-5923-b824-3395522244ba"
+                ],
+                "keys": [
+                  "role"
+                ],
+                "reset_on_return": true,
+                "role_order": [
+                  "abe88d47-02a0-56a1-992d-0d4c7312be7e"
+                ],
+                "without_role": "first"
+              },
+              "reminders": {
+                "attendance": {
+                  "after_hours": 1,
+                  "enabled": true,
+                  "interval_hours": 1
+                },
+                "consent": {
+                  "after_hours": 1,
+                  "enabled": true,
+                  "interval_hours": 1
+                },
+                "fill_fields": {
+                  "after_hours": 1,
+                  "enabled": true,
+                  "interval_hours": 1
+                }
+              },
+              "status_rules": [
+                {
+                  "anchor": "first_stage_start",
+                  "condition": "none",
+                  "from_status": "draft",
+                  "offset_minutes": 1,
+                  "to_status": "draft"
+                }
+              ]
+            },
+            "by_superuser": true,
+            "created_at": "2026-01-01T10:00:00Z",
+            "preset_id": "89f320a0-e2e6-5b31-8598-48bbe7a89f86",
+            "preset_title": "x",
+            "revision": 1
+          }
+        ],
+        "next_cursor": 1
+      }
+    },
+    "required": {
+      "dump": {
+        "collective_id": "a75a7bb6-3c8a-52fc-95ad-b11168f29210",
+        "items": [
+          {
+            "after": {
+              "member_sort": {
+                "duplicates": "first",
+                "exclude_roles": [
+                  "662c58d6-2a4e-5e34-a2e0-02b9e78674f1"
+                ],
+                "keys": [
+                  "role"
+                ],
+                "reset_on_return": false,
+                "role_order": [
+                  "5545998c-750b-5b63-81f4-552be975978c"
+                ],
+                "without_role": "first"
+              },
+              "reminders": {
+                "attendance": {
+                  "after_hours": 1,
+                  "enabled": true,
+                  "interval_hours": 1
+                },
+                "consent": {
+                  "after_hours": 1,
+                  "enabled": true,
+                  "interval_hours": 1
+                },
+                "fill_fields": {
+                  "after_hours": 1,
+                  "enabled": true,
+                  "interval_hours": 1
+                }
+              },
+              "status_rules": [
+                {
+                  "anchor": "first_stage_start",
+                  "condition": "none",
+                  "from_status": "draft",
+                  "offset_minutes": 0,
+                  "to_status": "draft"
+                }
+              ]
+            },
+            "author_person_id": "5b529180-047d-54da-af01-5bb56ab593f2",
+            "before": {
+              "member_sort": {
+                "duplicates": "first",
+                "exclude_roles": [
+                  "ada9c744-accf-5923-b824-3395522244ba"
+                ],
+                "keys": [
+                  "role"
+                ],
+                "reset_on_return": false,
+                "role_order": [
+                  "abe88d47-02a0-56a1-992d-0d4c7312be7e"
+                ],
+                "without_role": "first"
+              },
+              "reminders": {
+                "attendance": {
+                  "after_hours": 1,
+                  "enabled": true,
+                  "interval_hours": 1
+                },
+                "consent": {
+                  "after_hours": 1,
+                  "enabled": true,
+                  "interval_hours": 1
+                },
+                "fill_fields": {
+                  "after_hours": 1,
+                  "enabled": true,
+                  "interval_hours": 1
+                }
+              },
+              "status_rules": [
+                {
+                  "anchor": "first_stage_start",
+                  "condition": "none",
+                  "from_status": "draft",
+                  "offset_minutes": 0,
+                  "to_status": "draft"
+                }
+              ]
+            },
+            "by_superuser": true,
+            "created_at": "2026-01-01T10:00:00Z",
+            "preset_id": "89f320a0-e2e6-5b31-8598-48bbe7a89f86",
+            "preset_title": "x",
+            "revision": 1
+          }
+        ],
+        "next_cursor": 1
+      },
+      "fields_set": [
+        "collective_id",
+        "items",
+        "next_cursor"
+      ],
+      "input": {
+        "collective_id": "a75a7bb6-3c8a-52fc-95ad-b11168f29210",
+        "items": [
+          {
+            "after": {
+              "member_sort": {
+                "duplicates": "first",
+                "exclude_roles": [
+                  "662c58d6-2a4e-5e34-a2e0-02b9e78674f1"
+                ],
+                "keys": [
+                  "role"
+                ],
+                "role_order": [
+                  "5545998c-750b-5b63-81f4-552be975978c"
+                ],
+                "without_role": "first"
+              },
+              "reminders": {
+                "attendance": {
+                  "after_hours": 1,
+                  "enabled": true,
+                  "interval_hours": 1
+                },
+                "consent": {
+                  "after_hours": 1,
+                  "enabled": true,
+                  "interval_hours": 1
+                },
+                "fill_fields": {
+                  "after_hours": 1,
+                  "enabled": true,
+                  "interval_hours": 1
+                }
+              },
+              "status_rules": [
+                {
+                  "from_status": "draft",
+                  "to_status": "draft"
+                }
+              ]
+            },
+            "author_person_id": "5b529180-047d-54da-af01-5bb56ab593f2",
+            "before": {
+              "member_sort": {
+                "duplicates": "first",
+                "exclude_roles": [
+                  "ada9c744-accf-5923-b824-3395522244ba"
+                ],
+                "keys": [
+                  "role"
+                ],
+                "role_order": [
+                  "abe88d47-02a0-56a1-992d-0d4c7312be7e"
+                ],
+                "without_role": "first"
+              },
+              "reminders": {
+                "attendance": {
+                  "after_hours": 1,
+                  "enabled": true,
+                  "interval_hours": 1
+                },
+                "consent": {
+                  "after_hours": 1,
+                  "enabled": true,
+                  "interval_hours": 1
+                },
+                "fill_fields": {
+                  "after_hours": 1,
+                  "enabled": true,
+                  "interval_hours": 1
+                }
+              },
+              "status_rules": [
+                {
+                  "from_status": "draft",
+                  "to_status": "draft"
+                }
+              ]
+            },
+            "by_superuser": true,
+            "created_at": "2026-01-01T10:00:00Z",
+            "preset_id": "89f320a0-e2e6-5b31-8598-48bbe7a89f86",
+            "preset_title": "x",
+            "revision": 1
+          }
+        ],
+        "next_cursor": 1
+      }
+    }
+  },
+  "settings.SettingsHistoryParams": {
+    "full": {
+      "dump": {
+        "before": 1,
+        "limit": 1
+      },
+      "fields_set": [
+        "before",
+        "limit"
+      ],
+      "input": {
+        "before": 1,
+        "limit": 1
+      }
+    },
+    "required": {
+      "dump": {
+        "before": null,
+        "limit": 20
+      },
+      "fields_set": [],
+      "input": {}
+    }
+  },
   "settings.StatusRule": {
     "full": {
       "dump": {

@@ -962,6 +962,117 @@
         "title": "SettingsCatalog",
         "type": "object"
       },
+      "SettingsChange": {
+        "description": "One saved change: the whole settings before and after it.",
+        "properties": {
+          "after": {
+            "$ref": "#/components/schemas/CollectiveSettings"
+          },
+          "author_person_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Who saved it; the client shows the name as far as it may.",
+            "title": "Author Person Id"
+          },
+          "before": {
+            "$ref": "#/components/schemas/CollectiveSettings"
+          },
+          "by_superuser": {
+            "description": "Saved by the administration.",
+            "title": "By Superuser",
+            "type": "boolean"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "preset_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The preset applied, if it was one; it may be deleted since.",
+            "title": "Preset Id"
+          },
+          "preset_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Its title when it was applied.",
+            "title": "Preset Title"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "revision",
+          "created_at",
+          "author_person_id",
+          "by_superuser",
+          "preset_id",
+          "preset_title",
+          "before",
+          "after"
+        ],
+        "title": "SettingsChange",
+        "type": "object"
+      },
+      "SettingsHistory": {
+        "properties": {
+          "collective_id": {
+            "format": "uuid",
+            "title": "Collective Id",
+            "type": "string"
+          },
+          "items": {
+            "description": "Newest first.",
+            "items": {
+              "$ref": "#/components/schemas/SettingsChange"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "`before` of the next page; none when this is the last.",
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "collective_id",
+          "items",
+          "next_cursor"
+        ],
+        "title": "SettingsHistory",
+        "type": "object"
+      },
       "SortKey": {
         "enum": [
           "role",
@@ -1962,6 +2073,158 @@
           }
         ],
         "summary": "Apply Settings Preset",
+        "tags": [
+          "collective-settings"
+        ]
+      }
+    },
+    "/event/v4/collectives/{collective_id}/settings/history": {
+      "get": {
+        "description": "Every saved change, newest first, paged by revision. The leader and\nsuperusers read it.",
+        "operationId": "get_collective_settings_history_event_v4_collectives__collective_id__settings_history_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "collective_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Collective Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Only the changes older than this revision.",
+            "in": "query",
+            "name": "before",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only the changes older than this revision.",
+              "title": "Before"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettingsHistory"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "INVALID_AUTHENTICATION_CREDENTIALS": {
+                    "summary": "Token decode failed",
+                    "value": {
+                      "detail": "INVALID_AUTHENTICATION_CREDENTIALS"
+                    }
+                  },
+                  "NOT_AUTHENTICATED": {
+                    "summary": "Missing or invalid authentication token",
+                    "value": {
+                      "detail": "NOT_AUTHENTICATED"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Missing or invalid authentication token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "FORBIDDEN": {
+                    "summary": "Not superuser or not verified",
+                    "value": {
+                      "detail": "FORBIDDEN"
+                    }
+                  },
+                  "NOT_COLLECTIVE_MEMBER": {
+                    "summary": "NOT_COLLECTIVE_MEMBER",
+                    "value": {
+                      "detail": "NOT_COLLECTIVE_MEMBER"
+                    }
+                  },
+                  "NOT_COLLECTIVE_PRINCIPAL": {
+                    "summary": "NOT_COLLECTIVE_PRINCIPAL",
+                    "value": {
+                      "detail": "NOT_COLLECTIVE_PRINCIPAL"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "FORBIDDEN, NOT_COLLECTIVE_MEMBER, NOT_COLLECTIVE_PRINCIPAL"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "COLLECTIVE_NOT_FOUND": {
+                    "summary": "COLLECTIVE_NOT_FOUND",
+                    "value": {
+                      "detail": "COLLECTIVE_NOT_FOUND"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "COLLECTIVE_NOT_FOUND"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Collective Settings History",
         "tags": [
           "collective-settings"
         ]

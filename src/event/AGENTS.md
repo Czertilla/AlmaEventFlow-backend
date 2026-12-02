@@ -143,6 +143,11 @@ Read with the root `AGENTS.md`, which holds the cross-service conventions. This 
   optional signature next to it. The list filters by `search`, `mine`, `official` and `section` (a preset that holds
   every section named) on the server; the client applies a preset or saves the settings through a preview of the
   changed fields (`utils/settingsDiff.ts`), each of which can be left out.
+- **Every saved change is in the history** (`collective_settings_change_log`, append-only, no FK so it outlives the
+  collective): `_apply` writes the document before and after, the author (`author_person_id`, `by_superuser`) and
+  the preset applied, if any, in the transaction of the change; a save that changes nothing writes nothing.
+  `GET /event/v4/collectives/{id}/settings/history` (leader and superusers) pages it newest first by `revision`
+  (`before`, `next_cursor`); the client diffs `before`/`after` with `utils/settingsDiff.ts`.
 - **A condition of a status rule is one entry of `CONDITIONS`** (`service/status_conditions.py`: a label, a check over
   `EventFacts` and the facts it needs, each loaded once per collective and only when a rule needs it).
   `GET /event/v4/settings-catalog` serves the labels, so a new condition needs no change of the client.

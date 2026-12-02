@@ -24,6 +24,7 @@ from .role import RoleORM
 from .settings import (
     CollectiveSettingsORM,
     ReminderLogORM,
+    SettingsChangeLogORM,
     SettingsPresetORM,
     StatusTransitionLogORM,
 )
@@ -55,6 +56,7 @@ __all__ = [
     "ReminderLogORM",
     "RewardORM",
     "RoleORM",
+    "SettingsChangeLogORM",
     "SettingsPresetORM",
     "StatusTransitionLogORM",
 ]

@@ -11,6 +11,8 @@ from event.dto.collective_settings import (
     CollectiveSettingsReadDTO,
     JoinedRosterDTO,
     RosterQueryDTO,
+    SettingsChangeDTO,
+    SettingsHistoryDTO,
     SettingsInvalidError,
     SettingsViewerDTO,
     check_fragment,
@@ -23,7 +25,11 @@ from event.exc.settings import (
     CollectiveSettingsInvalidException,
     PresetNotFoundException,
 )
-from event.models.settings import CollectiveSettingsORM
+from event.models.settings import (
+    CollectiveSettingsORM,
+    SettingsChangeLogORM,
+    SettingsPresetORM,
+)
 from event.service.roster import collective_spec, read_roster
 from event.uow.settings import CollectiveSettingsUOW
 
@@ -83,9 +89,42 @@ class CollectiveSettingsService(BaseService[CollectiveSettingsUOW]):
             preset = await self.uow.presets.get(preset_id)
             if preset is None:
                 raise PresetNotFoundException()
-            result = await self._apply(collective_id, viewer, preset.data)
+            result = await self._apply(collective_id, viewer, preset.data, preset)
             await uow.commit()
         return result
+
+    async def history(
+        self,
+        collective_id: UUID,
+        viewer: SettingsViewerDTO,
+        before_revision: int | None,
+        limit: int,
+    ) -> SettingsHistoryDTO:
+        """Who saved what, newest first; the leader and superusers read it."""
+        async with self.uow:
+            await self._manage(collective_id, viewer)
+            rows = await self.uow.settings_changes.page(
+                collective_id, before_revision, limit
+            )
+            items = [
+                SettingsChangeDTO(
+                    revision=row.revision,
+                    created_at=row.created_at,
+                    author_person_id=row.author_person_id,
+                    by_superuser=row.by_superuser,
+                    preset_id=row.preset_id,
+                    preset_title=row.preset_title,
+                    before=parse(row.before),
+                    after=parse(row.after),
+                )
+                for row in rows[:limit]
+            ]
+        more = len(rows) > limit
+        return SettingsHistoryDTO(
+            collective_id=collective_id,
+            items=items,
+            next_cursor=items[-1].revision if more and items else None,
+        )
 
     @required_transaction
     async def _apply(
@@ -93,6 +132,7 @@ class CollectiveSettingsService(BaseService[CollectiveSettingsUOW]):
         collective_id: UUID,
         viewer: SettingsViewerDTO,
         fragment: Mapping[str, Any],
+        preset: SettingsPresetORM | None = None,
     ) -> CollectiveSettingsReadDTO:
         try:
             check_fragment(fragment)
@@ -102,6 +142,19 @@ class CollectiveSettingsService(BaseService[CollectiveSettingsUOW]):
         settings = parse(merge_patch(row.data, fragment))
         data = dump(settings)
         if data != row.data:
+            await self.uow.settings_changes.add_entity(
+                SettingsChangeLogORM(
+                    collective_id=collective_id,
+                    revision=row.revision + 1,
+                    author_user_id=viewer.user_id,
+                    author_person_id=viewer.person_id,
+                    by_superuser=viewer.is_superuser,
+                    preset_id=preset.id if preset is not None else None,
+                    preset_title=preset.title if preset is not None else None,
+                    before=row.data,
+                    after=data,
+                )
+            )
             row.data = data
             row.revision += 1
             row.edited_by = viewer.person_id

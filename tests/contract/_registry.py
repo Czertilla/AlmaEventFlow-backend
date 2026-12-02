@@ -153,6 +153,12 @@ RESPONSES: dict[str, tuple[str, dict[str, str]]] = {
             "settings.CollectiveSettingsRead": (
                 "event.dto.collective_settings:CollectiveSettingsReadDTO"
             ),
+            "settings.SettingsHistory": (
+                "event.dto.collective_settings:SettingsHistoryDTO"
+            ),
+            "settings.SettingsChange": (
+                "event.dto.collective_settings:SettingsChangeDTO"
+            ),
         },
     ),
     "event_v5": (

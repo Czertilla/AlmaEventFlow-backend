@@ -454,3 +454,43 @@ async def test_the_defaults_automate_nothing_and_the_catalog_names_the_condition
     assert {c["key"] for c in catalog.json()["conditions"]} == {
         c.value for c in StatusCondition
     }
+
+
+async def test_every_saved_change_is_in_the_history_with_its_author(
+    api: httpx.AsyncClient, world: World
+) -> None:
+    url = f"{V4}/collectives/{world.choir}/settings"
+    consent = {"reminders": {"consent": {"enabled": True}}}
+    await api.patch(url, json=consent, headers=world.as_leader)
+    await api.patch(url, json=consent, headers=world.as_leader)
+    preset = await api.post(
+        f"{V4}/presets",
+        json={"title": "Roles first", "data": {"member_sort": {"keys": ["role"]}}},
+        headers=ADMIN,
+    )
+    await api.post(f"{url}/apply-preset/{preset.json()['id']}", headers=ADMIN)
+
+    first = await api.get(f"{url}/history", params={"limit": 1}, headers=ADMIN)
+    rest = await api.get(
+        f"{url}/history",
+        params={"limit": 1, "before": first.json()["next_cursor"]},
+        headers=world.as_leader,
+    )
+    by_member = await api.get(f"{url}/history", headers=world.as_anna)
+
+    assert first.status_code == 200, first.text
+    newest = first.json()["items"]
+    assert [c["revision"] for c in newest] == [2]
+    assert newest[0]["by_superuser"] is True
+    assert newest[0]["preset_title"] == "Roles first"
+    assert newest[0]["before"]["member_sort"]["keys"] != ["role"]
+    assert newest[0]["after"]["member_sort"]["keys"] == ["role"]
+    older = rest.json()
+    assert [c["revision"] for c in older["items"]] == [1]
+    assert older["next_cursor"] is None
+    change = older["items"][0]
+    assert change["author_person_id"] == str(world.leader)
+    assert change["by_superuser"] is False and change["preset_id"] is None
+    assert change["before"]["reminders"]["consent"]["enabled"] is False
+    assert change["after"]["reminders"]["consent"]["enabled"] is True
+    assert by_member.status_code == 403

@@ -4,6 +4,7 @@ from event.repository.settings import (
     AutomationRepo,
     CollectiveSettingsRepo,
     ReminderLogRepo,
+    SettingsChangeLogRepo,
     SettingsPresetRepo,
     StatusTransitionLogRepo,
 )
@@ -16,6 +17,7 @@ from event.uow.view import ViewMixin, ViewUOW
 class SettingsMixin:
     collective_settings: CollectiveSettingsRepo
     presets: SettingsPresetRepo
+    settings_changes: SettingsChangeLogRepo
 
 
 class AutomationMixin:

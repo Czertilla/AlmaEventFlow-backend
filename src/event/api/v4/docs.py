@@ -16,6 +16,10 @@ SETTINGS_WRITE = responses(
     codes(404, ErrorCode.COLLECTIVE_NOT_FOUND),
     codes(422, ErrorCode.COLLECTIVE_SETTINGS_INVALID),
 )
+SETTINGS_HISTORY = responses(
+    codes(403, ErrorCode.NOT_COLLECTIVE_PRINCIPAL, ErrorCode.NOT_COLLECTIVE_MEMBER),
+    codes(404, ErrorCode.COLLECTIVE_NOT_FOUND),
+)
 PRESET_APPLY = merged(SETTINGS_WRITE, codes(404, ErrorCode.PRESET_NOT_FOUND))
 PRESET_READ = responses(codes(404, ErrorCode.PRESET_NOT_FOUND))
 PRESET_CREATE = responses(

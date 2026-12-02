@@ -80,6 +80,38 @@ class CollectiveSettingsRead(FromDTOMixinV1, BaseModel):
     edited_at: datetime.datetime | None
 
 
+class SettingsChange(FromDTOMixinV1, BaseModel):
+    """One saved change: the whole settings before and after it."""
+
+    revision: int
+    created_at: datetime.datetime
+    author_person_id: UUID | None = Field(
+        description="Who saved it; the client shows the name as far as it may."
+    )
+    by_superuser: bool = Field(description="Saved by the administration.")
+    preset_id: UUID | None = Field(
+        description="The preset applied, if it was one; it may be deleted since."
+    )
+    preset_title: str | None = Field(description="Its title when it was applied.")
+    before: CollectiveSettings
+    after: CollectiveSettings
+
+
+class SettingsHistory(FromDTOMixinV1, BaseModel):
+    collective_id: UUID
+    items: list[SettingsChange] = Field(description="Newest first.")
+    next_cursor: int | None = Field(
+        description="`before` of the next page; none when this is the last."
+    )
+
+
+class SettingsHistoryParams(BaseModel):
+    limit: int = Field(default=20, ge=1, le=100)
+    before: int | None = Field(
+        default=None, ge=1, description="Only the changes older than this revision."
+    )
+
+
 class ReminderRulePatch(BaseModel):
     enabled: bool | None = None
     interval_hours: int | None = Field(default=None, ge=1, le=720)
