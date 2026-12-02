@@ -24,6 +24,11 @@ class PresetNotYoursException(VancedHTTPException):
     detail = ErrorCode.PRESET_NOT_YOURS
 
 
+class PresetOfficialAdminOnlyException(VancedHTTPException):
+    status_code = status.HTTP_403_FORBIDDEN
+    detail = ErrorCode.PRESET_OFFICIAL_ADMIN_ONLY
+
+
 class PresetLeadersOnlyException(VancedHTTPException):
     status_code = status.HTTP_403_FORBIDDEN
     detail = ErrorCode.PRESET_LEADERS_ONLY

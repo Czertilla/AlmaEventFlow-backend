@@ -18,6 +18,7 @@ from event.exc.settings import (
     PresetLimitReachedException,
     PresetNotFoundException,
     PresetNotYoursException,
+    PresetOfficialAdminOnlyException,
 )
 from event.models.settings import SettingsPresetORM
 from event.uow.settings import CollectiveSettingsUOW
@@ -82,6 +83,8 @@ class PresetService(BaseService[CollectiveSettingsUOW]):
     ) -> PresetDTO:
         if "data" in data.fields_set:
             _check(data.data or {})
+        if "is_official" in data.fields_set and not viewer.is_superuser:
+            raise PresetOfficialAdminOnlyException()
         async with self.uow as uow:
             row = await self._own(preset_id, viewer)
             if "title" in data.fields_set and data.title is not None:
@@ -92,6 +95,8 @@ class PresetService(BaseService[CollectiveSettingsUOW]):
                 row.author_label = _text(data.author_label)
             if "data" in data.fields_set and data.data is not None:
                 row.data = data.data
+            if "is_official" in data.fields_set and data.is_official is not None:
+                row.is_official = data.is_official
             await self.uow.presets.session.flush()
             result = self._dto(row, viewer)
             await uow.commit()

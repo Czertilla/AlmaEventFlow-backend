@@ -526,6 +526,18 @@
             ],
             "title": "Description"
           },
+          "is_official": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Superusers only: mark or unmark it as official.",
+            "title": "Is Official"
+          },
           "title": {
             "anyOf": [
               {
@@ -954,10 +966,15 @@
             },
             "title": "Conditions",
             "type": "array"
+          },
+          "defaults": {
+            "$ref": "#/components/schemas/CollectiveSettings",
+            "description": "The settings of a collective that has changed nothing."
           }
         },
         "required": [
-          "conditions"
+          "conditions",
+          "defaults"
         ],
         "title": "SettingsCatalog",
         "type": "object"
@@ -2582,6 +2599,12 @@
                     "value": {
                       "detail": "PRESET_NOT_YOURS"
                     }
+                  },
+                  "PRESET_OFFICIAL_ADMIN_ONLY": {
+                    "summary": "PRESET_OFFICIAL_ADMIN_ONLY",
+                    "value": {
+                      "detail": "PRESET_OFFICIAL_ADMIN_ONLY"
+                    }
                   }
                 },
                 "schema": {
@@ -2589,7 +2612,7 @@
                 }
               }
             },
-            "description": "FORBIDDEN, PRESET_NOT_YOURS"
+            "description": "FORBIDDEN, PRESET_NOT_YOURS, PRESET_OFFICIAL_ADMIN_ONLY"
           },
           "404": {
             "content": {
@@ -2818,6 +2841,12 @@
                     "value": {
                       "detail": "PRESET_NOT_YOURS"
                     }
+                  },
+                  "PRESET_OFFICIAL_ADMIN_ONLY": {
+                    "summary": "PRESET_OFFICIAL_ADMIN_ONLY",
+                    "value": {
+                      "detail": "PRESET_OFFICIAL_ADMIN_ONLY"
+                    }
                   }
                 },
                 "schema": {
@@ -2825,7 +2854,7 @@
                 }
               }
             },
-            "description": "FORBIDDEN, PRESET_NOT_YOURS"
+            "description": "FORBIDDEN, PRESET_NOT_YOURS, PRESET_OFFICIAL_ADMIN_ONLY"
           },
           "404": {
             "content": {

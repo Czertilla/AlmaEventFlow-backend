@@ -53,6 +53,9 @@ class PresetPatch(BaseModel):
     description: str | None = Field(default=None, max_length=500)
     author_label: str | None = Field(default=None, max_length=80)
     data: CollectiveSettingsPatch | None = None
+    is_official: bool | None = Field(
+        default=None, description="Superusers only: mark or unmark it as official."
+    )
 
     def to_dto(self) -> PresetPatchDTO:
         data: dict[str, Any] | None = self.data.fragment() if self.data else None
@@ -61,5 +64,6 @@ class PresetPatch(BaseModel):
             description=self.description,
             author_label=self.author_label,
             data=data,
+            is_official=self.is_official,
             fields_set=frozenset(self.model_fields_set),
         )

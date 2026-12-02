@@ -454,6 +454,10 @@ async def test_the_defaults_automate_nothing_and_the_catalog_names_the_condition
     assert {c["key"] for c in catalog.json()["conditions"]} == {
         c.value for c in StatusCondition
     }
+    defaults = catalog.json()["defaults"]
+    assert defaults["status_rules"] == []
+    assert not any(r["enabled"] for r in defaults["reminders"].values())
+    assert defaults["member_sort"]["keys"]
 
 
 async def test_every_saved_change_is_in_the_history_with_its_author(
@@ -494,3 +498,26 @@ async def test_every_saved_change_is_in_the_history_with_its_author(
     assert change["before"]["reminders"]["consent"]["enabled"] is False
     assert change["after"]["reminders"]["consent"]["enabled"] is True
     assert by_member.status_code == 403
+
+
+async def test_only_the_administration_marks_a_preset_official_or_drops_any(
+    api: httpx.AsyncClient, world: World
+) -> None:
+    body = {"title": "Roles", "data": {"member_sort": {"keys": ["role"]}}}
+    created = await api.post(f"{V4}/presets", json=body, headers=world.as_leader)
+    preset = f"{V4}/presets/{created.json()['id']}"
+
+    by_leader = await api.patch(
+        preset, json={"is_official": True}, headers=world.as_leader
+    )
+    by_admin = await api.patch(preset, json={"is_official": True}, headers=ADMIN)
+    unmarked = await api.patch(preset, json={"is_official": False}, headers=ADMIN)
+    dropped = await api.delete(preset, headers=ADMIN)
+
+    assert by_leader.status_code == 403
+    assert by_leader.json()["detail"] == "PRESET_OFFICIAL_ADMIN_ONLY"
+    assert by_admin.status_code == 200 and by_admin.json()["is_official"] is True
+    assert by_admin.json()["author_person_id"] == str(world.leader)
+    assert unmarked.json()["is_official"] is False
+    assert dropped.status_code == 204
+    assert (await api.get(preset, headers=world.as_leader)).status_code == 404

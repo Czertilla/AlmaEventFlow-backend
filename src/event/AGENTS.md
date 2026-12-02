@@ -138,7 +138,9 @@ Read with the root `AGENTS.md`, which holds the cross-service conventions. This 
 - **Presets** (`collective_settings_preset`, `/event/v4/presets`, `service/preset.py`) are parts of the document,
   public to everyone, the caller's own first. Applying one is the same merge patch, so what it leaves out stays. A
   leader may keep `COLLECTIVE_PRESETS_PER_USER`, counted only when one is made; a superuser's are unlimited and
-  `is_official`. The author is the person who made it (`author_person_id`); the client shows the name only as far
+  `is_official`; only a superuser changes `is_official` of any preset afterwards (`PATCH`, 403
+  `PRESET_OFFICIAL_ADMIN_ONLY` for anyone else) and deletes anyone's. `GET /event/v4/settings-catalog` serves the
+  `defaults` too, so a preset can be made without a collective (the admin page «Пресеты»). The author is the person who made it (`author_person_id`); the client shows the name only as far
   as its audience allows (`POST /profile/v2/persons/names`), else «Руководитель коллектива»; `author_label` is an
   optional signature next to it. The list filters by `search`, `mine`, `official` and `section` (a preset that holds
   every section named) on the server; the client applies a preset or saves the settings through a preview of the

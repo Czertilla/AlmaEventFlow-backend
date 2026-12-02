@@ -7,10 +7,53 @@
             "key": "none",
             "label": "x"
           }
-        ]
+        ],
+        "defaults": {
+          "member_sort": {
+            "duplicates": "first",
+            "exclude_roles": [
+              "56d3113d-76df-5a21-92e7-39922d991969"
+            ],
+            "keys": [
+              "role"
+            ],
+            "reset_on_return": true,
+            "role_order": [
+              "8771841a-7d08-552b-98e9-6672fb4b649d"
+            ],
+            "without_role": "first"
+          },
+          "reminders": {
+            "attendance": {
+              "after_hours": 1,
+              "enabled": true,
+              "interval_hours": 1
+            },
+            "consent": {
+              "after_hours": 1,
+              "enabled": true,
+              "interval_hours": 1
+            },
+            "fill_fields": {
+              "after_hours": 1,
+              "enabled": true,
+              "interval_hours": 1
+            }
+          },
+          "status_rules": [
+            {
+              "anchor": "first_stage_start",
+              "condition": "none",
+              "from_status": "draft",
+              "offset_minutes": 1,
+              "to_status": "draft"
+            }
+          ]
+        }
       },
       "fields_set": [
-        "conditions"
+        "conditions",
+        "defaults"
       ],
       "input": {
         "conditions": [
@@ -18,7 +61,49 @@
             "key": "none",
             "label": "x"
           }
-        ]
+        ],
+        "defaults": {
+          "member_sort": {
+            "duplicates": "first",
+            "exclude_roles": [
+              "56d3113d-76df-5a21-92e7-39922d991969"
+            ],
+            "keys": [
+              "role"
+            ],
+            "reset_on_return": true,
+            "role_order": [
+              "8771841a-7d08-552b-98e9-6672fb4b649d"
+            ],
+            "without_role": "first"
+          },
+          "reminders": {
+            "attendance": {
+              "after_hours": 1,
+              "enabled": true,
+              "interval_hours": 1
+            },
+            "consent": {
+              "after_hours": 1,
+              "enabled": true,
+              "interval_hours": 1
+            },
+            "fill_fields": {
+              "after_hours": 1,
+              "enabled": true,
+              "interval_hours": 1
+            }
+          },
+          "status_rules": [
+            {
+              "anchor": "first_stage_start",
+              "condition": "none",
+              "from_status": "draft",
+              "offset_minutes": 1,
+              "to_status": "draft"
+            }
+          ]
+        }
       }
     },
     "required": {
@@ -28,10 +113,53 @@
             "key": "none",
             "label": "x"
           }
-        ]
+        ],
+        "defaults": {
+          "member_sort": {
+            "duplicates": "first",
+            "exclude_roles": [
+              "56d3113d-76df-5a21-92e7-39922d991969"
+            ],
+            "keys": [
+              "role"
+            ],
+            "reset_on_return": false,
+            "role_order": [
+              "8771841a-7d08-552b-98e9-6672fb4b649d"
+            ],
+            "without_role": "first"
+          },
+          "reminders": {
+            "attendance": {
+              "after_hours": 1,
+              "enabled": true,
+              "interval_hours": 1
+            },
+            "consent": {
+              "after_hours": 1,
+              "enabled": true,
+              "interval_hours": 1
+            },
+            "fill_fields": {
+              "after_hours": 1,
+              "enabled": true,
+              "interval_hours": 1
+            }
+          },
+          "status_rules": [
+            {
+              "anchor": "first_stage_start",
+              "condition": "none",
+              "from_status": "draft",
+              "offset_minutes": 0,
+              "to_status": "draft"
+            }
+          ]
+        }
       },
       "fields_set": [
-        "conditions"
+        "conditions",
+        "defaults"
       ],
       "input": {
         "conditions": [
@@ -39,7 +167,45 @@
             "key": "none",
             "label": "x"
           }
-        ]
+        ],
+        "defaults": {
+          "member_sort": {
+            "duplicates": "first",
+            "exclude_roles": [
+              "56d3113d-76df-5a21-92e7-39922d991969"
+            ],
+            "keys": [
+              "role"
+            ],
+            "role_order": [
+              "8771841a-7d08-552b-98e9-6672fb4b649d"
+            ],
+            "without_role": "first"
+          },
+          "reminders": {
+            "attendance": {
+              "after_hours": 1,
+              "enabled": true,
+              "interval_hours": 1
+            },
+            "consent": {
+              "after_hours": 1,
+              "enabled": true,
+              "interval_hours": 1
+            },
+            "fill_fields": {
+              "after_hours": 1,
+              "enabled": true,
+              "interval_hours": 1
+            }
+          },
+          "status_rules": [
+            {
+              "from_status": "draft",
+              "to_status": "draft"
+            }
+          ]
+        }
       }
     }
   },
@@ -264,6 +430,7 @@
           "author_label",
           "data",
           "description",
+          "is_official",
           "title"
         ],
         "mapped": {
@@ -311,6 +478,7 @@
             ]
           },
           "description": "x",
+          "is_official": true,
           "title": "x"
         }
       },
@@ -359,12 +527,14 @@
           ]
         },
         "description": "x",
+        "is_official": true,
         "title": "x"
       },
       "fields_set": [
         "author_label",
         "data",
         "description",
+        "is_official",
         "title"
       ],
       "input": {
@@ -412,6 +582,7 @@
           ]
         },
         "description": "x",
+        "is_official": true,
         "title": "x"
       }
     },
@@ -423,6 +594,7 @@
           "author_label": null,
           "data": null,
           "description": null,
+          "is_official": null,
           "title": null
         }
       },
@@ -430,6 +602,7 @@
         "author_label": null,
         "data": null,
         "description": null,
+        "is_official": null,
         "title": null
       },
       "fields_set": [],

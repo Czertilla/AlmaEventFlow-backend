@@ -28,7 +28,7 @@ PRESET_CREATE = responses(
     codes(422, ErrorCode.COLLECTIVE_SETTINGS_INVALID),
 )
 PRESET_CHANGE = responses(
-    codes(403, ErrorCode.PRESET_NOT_YOURS),
+    codes(403, ErrorCode.PRESET_NOT_YOURS, ErrorCode.PRESET_OFFICIAL_ADMIN_ONLY),
     codes(404, ErrorCode.PRESET_NOT_FOUND),
     codes(422, ErrorCode.COLLECTIVE_SETTINGS_INVALID),
 )

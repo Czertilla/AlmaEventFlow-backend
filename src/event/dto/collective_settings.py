@@ -338,6 +338,7 @@ class PresetPatchDTO:
     description: str | None = None
     author_label: str | None = None
     data: dict[str, Any] | None = None
+    is_official: bool | None = None
     fields_set: frozenset[str] = frozenset()
 
 
